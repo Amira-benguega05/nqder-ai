@@ -92,6 +92,25 @@ Setup:
 - One retry on failure/malformed output, then keyword fallback, labelled `fallback` (never presented as live AI).
 - Every result records provider, model, prompt version, registry version, latency and attempts.
 
+## Fallback hierarchy and the demo switch
+
+`live` → `recorded` → `fallback`. If the live call fails (after one retry), the
+service replays a **real earlier Gemini answer** for the same input from
+`functions/recordings/recordings.json`, labelled `meta.mode = "recorded"` with
+`meta.recordedAt`. If there is no recording, the keyword fallback runs
+(`"fallback"`, no photo reading). Replays go through the same validation as live answers.
+
+- Record (1 live call each): `AI_RECORD=1 AI_PROVIDER=gemini npm run ai:inspect -- --section entrance --image <photo> --review "<text>"`
+  or `AI_RECORD=1 AI_PROVIDER=gemini npm run ai:search -- "<query>"`.
+- Demo on bad Wi-Fi: set `AI_PROVIDER=offline` → no model calls, recordings then keyword fallback.
+- Matching: exact input first (text + photo hash); else same text with another photo
+  (apps may re-encode images) → `recordedMatch: "same_text"`.
+- UI rule (M3/M4): show a visible label for `recorded` ("Réponse IA enregistrée le …") and
+  `fallback` ("Analyse sans IA"). Never present them as live.
+- Current recordings (11 Dec 2026, gemini-3.5-flash-lite): demo inspection (dev ramp photo +
+  "Kayen ramp f lmedkhal, bessah lbab dayeq."), searches "quiet café near Didouche, no steps" and
+  "café calme près de Didouche, sans marches". **Re-record with M6's real demo photo before the demo.**
+
 ## Run locally
 
 ```bash

@@ -6,8 +6,12 @@ export type Localized = Partial<Record<'fr' | 'ar' | 'en', string>>;
 export type Section = 'entrance' | 'interior' | 'wc' | 'parking' | 'seating';
 export const SECTIONS: Section[] = ['entrance', 'interior', 'wc', 'parking', 'seating'];
 
-/** How the result was produced. Never present "mock"/"fallback" as live inference. */
-export type AiMode = 'live' | 'mock' | 'fallback';
+/**
+ * How the result was produced. Only "live" is a fresh model answer.
+ * recorded = a real earlier model answer replayed during an outage (show the date);
+ * fallback = keyword rules, no AI; mock = offline development.
+ */
+export type AiMode = 'live' | 'recorded' | 'mock' | 'fallback';
 
 export interface AiMeta {
   mode: AiMode;
@@ -18,8 +22,11 @@ export interface AiMeta {
   createdAt: string; // ISO
   latencyMs: number;
   attempts: number;
-  /** Set when live inference failed and a fallback was used. */
+  /** Set when live inference failed and a recorded or fallback result was used. */
   error?: { code: string; message: string };
+  /** mode "recorded": when the replayed model answer was produced, and how the input matched. */
+  recordedAt?: string;
+  recordedMatch?: 'exact' | 'same_text';
 }
 
 // ---------------------------------------------------------------- inspection

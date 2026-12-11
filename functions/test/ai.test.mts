@@ -9,6 +9,15 @@ import { improvementPlan } from '../src/ai/improvementPlan.js';
 import { AiError, withOneRetry, type LlmProvider } from '../src/ai/provider.js';
 import type { InspectRequest } from '../src/ai/types.js';
 
+// Tests never read or write the real functions/recordings file.
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { resetRecordingsCache } from '../src/ai/recordings.js';
+import { OfflineProvider } from '../src/ai/provider.js';
+process.env.NQDER_RECORDINGS = join(mkdtempSync(join(tmpdir(), 'nqder-rec-')), 'recordings.json');
+resetRecordingsCache();
+
 const reg = loadRegistry();
 const img = { mimeType: 'image/jpeg', base64: 'AAAA' };
 const req = (o: Partial<InspectRequest> = {}): InspectRequest => ({ venueId: 'v1', section: 'entrance', ...o });
@@ -263,4 +272,49 @@ test('every checklist item has Arabic action and rationale', () => {
   assert.ok(plan.items.length >= 8);
   for (const i of plan.items) assert.ok(i.action.ar && i.rationale.ar, i.feature_id);
   for (const n of plan.notes) assert.ok(n.ar);
+});
+
+// ---------------------------------------------------------------- recorded inference
+
+test('recorded: a live answer is saved with AI_RECORD=1 and replayed (labelled) when live fails', async () => {
+  const review = 'Kayen ramp f lmedkhal, bessah lbab dayeq.';
+  const image = { mimeType: 'image/jpeg', base64: 'UkVDT1JERUQ=' };
+  const liveOut = { observations: [
+    { feature_id: 'ramp', observation: 'ramp_candidate', polarity: 'positive', value: null, source: 'photo', quote: null, visible_cue: 'ramp' },
+    { feature_id: 'made_up', observation: 'x', polarity: 'positive', value: null, source: 'photo', quote: null, visible_cue: 'x' },
+  ], requests: [], unsupported: [] };
+  process.env.AI_RECORD = '1';
+  const live = await inspectContribution(req({ reviewText: review, image }), fakeProvider(liveOut), reg);
+  delete process.env.AI_RECORD;
+  assert.equal(live.meta.mode, 'live');
+
+  const res = await inspectContribution(req({ reviewText: review, image }), new OfflineProvider(), reg);
+  assert.equal(res.meta.mode, 'recorded');
+  assert.equal(res.meta.recordedMatch, 'exact');
+  assert.equal(res.meta.model, 'fake-1');
+  assert.ok(res.meta.recordedAt);
+  assert.equal(res.meta.attempts, 1); // offline: no retry
+  assert.deepEqual(res.observations.map((o) => o.feature_id), ['ramp']); // replay is re-validated
+  assert.ok(res.rejected.some((r) => r.reason === 'unknown feature_id'));
+
+  // Same text, re-encoded photo bytes: still the recording, but marked as a text match.
+  const loose = await inspectContribution(req({ reviewText: review, image: { mimeType: 'image/jpeg', base64: 'T1RIRVI=' } }), new OfflineProvider(), reg);
+  assert.equal(loose.meta.mode, 'recorded');
+  assert.equal(loose.meta.recordedMatch, 'same_text');
+});
+
+test('recorded: no recording for this input -> keyword fallback, never mislabelled', async () => {
+  const res = await inspectContribution(req({ reviewText: 'Une autre phrase, lbab dayeq.' }), new OfflineProvider(), reg);
+  assert.equal(res.meta.mode, 'fallback');
+  assert.equal(res.meta.recordedAt, undefined);
+});
+
+test('recorded search: one recording serves any profile; profile essentials still merged', async () => {
+  process.env.AI_RECORD = '1';
+  await parseSearch({ query: 'quiet café near Didouche, no steps' }, fakeProvider({ category: 'cafe', area_id: 'didouche',
+    essential: [{ feature_id: 'step_free_entrance', min_value: null }], preferred: [{ feature_id: 'quiet_hours', min_value: null }], unresolved: [] }), reg);
+  delete process.env.AI_RECORD;
+  const r = await parseSearch({ query: 'Quiet café near Didouche, no steps', profile: [{ feature_id: 'door_clearance', level: 'essential', min_value: 90 }] }, new OfflineProvider(), reg);
+  assert.equal(r.meta.mode, 'recorded');
+  assert.deepEqual(r.essential.map((n) => n.feature_id).sort(), ['door_clearance', 'step_free_entrance']);
 });

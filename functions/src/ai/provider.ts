@@ -32,7 +32,7 @@ export interface LlmProvider {
 }
 
 export interface AiConfig {
-  provider: 'gemini' | 'mock';
+  provider: 'gemini' | 'mock' | 'offline';
   apiKey: string | null;
   model: string;
   timeoutMs: number;
@@ -41,7 +41,7 @@ export interface AiConfig {
 export function readConfig(env: NodeJS.ProcessEnv = process.env): AiConfig {
   const provider = (env.AI_PROVIDER ?? (env.GEMINI_API_KEY ? 'gemini' : 'mock')) as AiConfig['provider'];
   return {
-    provider: provider === 'gemini' ? 'gemini' : 'mock',
+    provider: provider === 'gemini' || provider === 'offline' ? provider : 'mock',
     apiKey: env.GEMINI_API_KEY || null,
     model: env.AI_MODEL || 'gemini-3.5-flash-lite',
     timeoutMs: Number(env.AI_TIMEOUT_MS) || 20000,
@@ -113,6 +113,15 @@ export class GeminiProvider implements LlmProvider {
     } catch {
       throw new AiError('invalid_output', 'Model output is not valid JSON');
     }
+  }
+}
+
+/** Demo switch for a bad network: never calls the model, so recordings or the keyword fallback are used. */
+export class OfflineProvider implements LlmProvider {
+  name = 'offline';
+  model = null;
+  async generateJson(): Promise<unknown> {
+    throw new AiError('provider', 'Offline mode (AI_PROVIDER=offline): live AI disabled', false);
   }
 }
 

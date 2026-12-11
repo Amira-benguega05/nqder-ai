@@ -7,6 +7,7 @@ import { INSPECT_PROMPT_VERSION, inspectModelSchema, inspectSystemPrompt, inspec
 import { keywordInspect, type ModelInspectOutput } from './mock.js';
 import { SECTIONS } from './types.js';
 import { RULE_TEXT, withArabic } from './i18n.js';
+import { findRecording, inspectKeys, recordingEnabled, saveRecording } from './recordings.js';
 import type {
   AiMeta, FollowUpRequest, InspectRequest, InspectResponse, Localized, Observation, Polarity, RequestKind,
 } from './types.js';
@@ -241,6 +242,8 @@ export async function inspectContribution(
   let attempts = 0;
   let mode: AiMeta['mode'] = provider.name === 'mock' ? 'mock' : 'live';
   let error: AiMeta['error'];
+  let recorded: { at: string; match: 'exact' | 'same_text'; model: string | null } | null = null;
+  const keys = inspectKeys(req.section, req.reviewText, req.image?.base64);
 
   try {
     const r = await withOneRetry(() =>
@@ -259,11 +262,25 @@ export async function inspectContribution(
     raw = r.value;
     attempts = r.attempts;
   } catch (e: any) {
-    // Manual fallback: keyword reading of the review (no photo reading) + deterministic requests.
-    attempts = 2;
-    mode = 'fallback';
+    // Fallback hierarchy: 1) a real recorded answer for this input, 2) keyword reading of the review.
+    attempts = e instanceof AiError && !e.retryable ? 1 : 2;
     error = { code: e?.code ?? 'provider', message: String(e?.message ?? e).slice(0, 300) };
-    raw = keywordInspect(req.reviewText);
+    const hit = findRecording(keys.key, keys.looseKey);
+    if (hit && hit.rec.kind === 'inspect') {
+      mode = 'recorded';
+      raw = hit.rec.output;
+      recorded = { at: hit.rec.recordedAt, match: hit.match, model: hit.rec.model };
+    } else {
+      mode = 'fallback';
+      raw = keywordInspect(req.reviewText);
+    }
+  }
+  if (mode === 'live' && recordingEnabled()) {
+    saveRecording({
+      kind: 'inspect', key: keys.key, looseKey: keys.looseKey,
+      input: { section: req.section, reviewText: req.reviewText ?? null, imageSha256: keys.imageSha256 },
+      output: raw, model: provider.model, promptVersion: INSPECT_PROMPT_VERSION, recordedAt: new Date().toISOString(),
+    });
   }
 
   const clean = sanitizeInspection(raw, req, reg);
@@ -280,14 +297,15 @@ export async function inspectContribution(
     rejected: clean.rejected,
     meta: {
       mode,
-      provider: mode === 'fallback' ? 'keyword-fallback' : provider.name,
-      model: mode === 'live' ? provider.model : null,
+      provider: mode === 'fallback' ? 'keyword-fallback' : mode === 'recorded' ? 'recording' : provider.name,
+      model: mode === 'live' ? provider.model : recorded?.model ?? null,
       promptVersion: INSPECT_PROMPT_VERSION,
       registryVersion: reg.version,
       createdAt: new Date().toISOString(),
       latencyMs: Date.now() - started,
       attempts,
       ...(error ? { error } : {}),
+      ...(recorded ? { recordedAt: recorded.at, recordedMatch: recorded.match } : {}),
     },
   };
 }

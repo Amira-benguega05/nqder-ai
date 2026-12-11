@@ -9,7 +9,7 @@
 // Results are proposals: the backend stores observations as "pending" and
 // only a moderator can change verified state.
 import { loadRegistry, type Registry } from './registry.js';
-import { GeminiProvider, readConfig, type AiConfig, type LlmProvider } from './provider.js';
+import { GeminiProvider, OfflineProvider, readConfig, type AiConfig, type LlmProvider } from './provider.js';
 import { MockProvider } from './mock.js';
 import { inspectContribution } from './inspectContribution.js';
 import { parseSearch } from './parseSearch.js';
@@ -34,7 +34,9 @@ export function toErrorEnvelope(e: unknown): { code: string; message: string; re
 }
 
 export function createProvider(cfg: AiConfig = readConfig(), reg: Registry = loadRegistry()): LlmProvider {
-  return cfg.provider === 'gemini' ? new GeminiProvider(cfg) : new MockProvider(reg);
+  if (cfg.provider === 'gemini') return new GeminiProvider(cfg);
+  if (cfg.provider === 'offline') return new OfflineProvider();
+  return new MockProvider(reg);
 }
 
 export function createAi(opts: { provider?: LlmProvider; registry?: Registry } = {}) {

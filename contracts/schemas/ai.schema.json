@@ -6,180 +6,627 @@
   "$defs": {
     "Localized": {
       "type": "object",
-      "properties": { "fr": { "type": "string" }, "ar": { "type": "string" }, "en": { "type": "string" } },
+      "properties": {
+        "fr": {
+          "type": "string"
+        },
+        "ar": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      },
       "additionalProperties": false
     },
-    "Section": { "enum": ["entrance", "interior", "wc", "parking", "seating"] },
+    "Section": {
+      "enum": [
+        "entrance",
+        "interior",
+        "wc",
+        "parking",
+        "seating"
+      ]
+    },
     "AiMeta": {
       "type": "object",
-      "required": ["mode", "provider", "model", "promptVersion", "registryVersion", "createdAt", "latencyMs", "attempts"],
+      "required": [
+        "mode",
+        "provider",
+        "model",
+        "promptVersion",
+        "registryVersion",
+        "createdAt",
+        "latencyMs",
+        "attempts"
+      ],
       "properties": {
-        "mode": { "enum": ["live", "mock", "fallback"], "description": "UI must label 'mock'/'fallback' results; never present them as live AI." },
-        "provider": { "type": "string" },
-        "model": { "type": ["string", "null"] },
-        "promptVersion": { "type": "string" },
-        "registryVersion": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "latencyMs": { "type": "integer" },
-        "attempts": { "type": "integer" },
-        "error": { "type": "object", "properties": { "code": { "type": "string" }, "message": { "type": "string" } } }
-      }
-    },
-
-    "InspectRequest": {
-      "type": "object",
-      "required": ["venueId", "section"],
-      "description": "At least one of reviewText or image is required. The backend resolves mediaId to image bytes before calling the AI.",
-      "properties": {
-        "venueId": { "type": "string" },
-        "section": { "$ref": "#/$defs/Section" },
-        "reviewText": { "type": ["string", "null"], "maxLength": 4000 },
-        "image": {
-          "type": ["object", "null"],
-          "required": ["mimeType", "base64"],
+        "mode": {
+          "enum": [
+            "live",
+            "recorded",
+            "mock",
+            "fallback"
+          ],
+          "description": "Only 'live' is a fresh model answer. UI must label the others: 'recorded' = real earlier model answer replayed during an outage (show recordedAt); 'fallback' = keyword rules, no AI; 'mock' = offline development."
+        },
+        "provider": {
+          "type": "string"
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "promptVersion": {
+          "type": "string"
+        },
+        "registryVersion": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "latencyMs": {
+          "type": "integer"
+        },
+        "attempts": {
+          "type": "integer"
+        },
+        "error": {
+          "type": "object",
           "properties": {
-            "mimeType": { "enum": ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"] },
-            "base64": { "type": "string" }
+            "code": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            }
           }
         },
-        "mediaId": { "type": ["string", "null"] },
-        "reviewId": { "type": ["string", "null"] }
+        "recordedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "mode=recorded: when the replayed model answer was produced"
+        },
+        "recordedMatch": {
+          "enum": [
+            "exact",
+            "same_text"
+          ],
+          "description": "mode=recorded: exact input, or same text with different photo bytes"
+        }
+      }
+    },
+    "InspectRequest": {
+      "type": "object",
+      "required": [
+        "venueId",
+        "section"
+      ],
+      "description": "At least one of reviewText or image is required. The backend resolves mediaId to image bytes before calling the AI.",
+      "properties": {
+        "venueId": {
+          "type": "string"
+        },
+        "section": {
+          "$ref": "#/$defs/Section"
+        },
+        "reviewText": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4000
+        },
+        "image": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "mimeType",
+            "base64"
+          ],
+          "properties": {
+            "mimeType": {
+              "enum": [
+                "image/jpeg",
+                "image/png",
+                "image/webp",
+                "image/heic",
+                "image/heif"
+              ]
+            },
+            "base64": {
+              "type": "string"
+            }
+          }
+        },
+        "mediaId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reviewId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
       }
     },
     "Observation": {
       "type": "object",
-      "required": ["feature_id", "observation", "polarity", "value", "unit", "source", "quote", "visible_cue", "status"],
+      "required": [
+        "feature_id",
+        "observation",
+        "polarity",
+        "value",
+        "unit",
+        "source",
+        "quote",
+        "visible_cue",
+        "status"
+      ],
       "properties": {
-        "feature_id": { "type": "string", "description": "An id from contracts/features.json" },
-        "observation": { "type": "string", "description": "snake_case label, e.g. steps_visible, ramp_candidate, reported_narrow" },
-        "polarity": { "enum": ["positive", "negative", "uncertain"] },
-        "value": { "type": ["number", "null"], "description": "Never a dimension estimated from a photo. Review numbers only when literally stated." },
-        "unit": { "type": ["string", "null"] },
-        "source": { "enum": ["photo", "review"] },
-        "quote": { "type": ["string", "null"], "description": "Exact words from the review (source=review)" },
-        "visible_cue": { "type": ["string", "null"], "description": "What is visible (source=photo)" },
-        "status": { "const": "pending" }
+        "feature_id": {
+          "type": "string",
+          "description": "An id from contracts/features.json"
+        },
+        "observation": {
+          "type": "string",
+          "description": "snake_case label, e.g. steps_visible, ramp_candidate, reported_narrow"
+        },
+        "polarity": {
+          "enum": [
+            "positive",
+            "negative",
+            "uncertain"
+          ]
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Never a dimension estimated from a photo. Review numbers only when literally stated."
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "enum": [
+            "photo",
+            "review"
+          ]
+        },
+        "quote": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Exact words from the review (source=review)"
+        },
+        "visible_cue": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "What is visible (source=photo)"
+        },
+        "status": {
+          "const": "pending"
+        }
       }
     },
     "FollowUpRequest": {
       "type": "object",
-      "required": ["feature_id", "kind", "unit", "instruction", "reason"],
+      "required": [
+        "feature_id",
+        "kind",
+        "unit",
+        "instruction",
+        "reason"
+      ],
       "properties": {
-        "feature_id": { "type": "string" },
-        "kind": { "enum": ["photo", "measurement", "count", "note"] },
-        "unit": { "type": ["string", "null"] },
-        "instruction": { "$ref": "#/$defs/Localized" },
-        "reason": { "type": "string" }
+        "feature_id": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "photo",
+            "measurement",
+            "count",
+            "note"
+          ]
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "instruction": {
+          "$ref": "#/$defs/Localized"
+        },
+        "reason": {
+          "type": "string"
+        }
       }
     },
     "InspectResponse": {
       "type": "object",
-      "required": ["venueId", "section", "mediaId", "reviewId", "observations", "requests", "unsupported", "rejected", "meta"],
+      "required": [
+        "venueId",
+        "section",
+        "mediaId",
+        "reviewId",
+        "observations",
+        "requests",
+        "unsupported",
+        "rejected",
+        "meta"
+      ],
       "properties": {
-        "venueId": { "type": "string" },
-        "section": { "$ref": "#/$defs/Section" },
-        "mediaId": { "type": ["string", "null"] },
-        "reviewId": { "type": ["string", "null"] },
-        "observations": { "type": "array", "items": { "$ref": "#/$defs/Observation" } },
-        "requests": { "type": "array", "items": { "$ref": "#/$defs/FollowUpRequest" } },
-        "unsupported": { "type": "array", "items": { "type": "string" }, "description": "Topics mentioned outside the registry, e.g. elevator" },
-        "rejected": { "type": "array", "description": "Model items removed by server guardrails (debug/transparency)" },
-        "meta": { "$ref": "#/$defs/AiMeta" }
+        "venueId": {
+          "type": "string"
+        },
+        "section": {
+          "$ref": "#/$defs/Section"
+        },
+        "mediaId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reviewId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "observations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Observation"
+          }
+        },
+        "requests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FollowUpRequest"
+          }
+        },
+        "unsupported": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Topics mentioned outside the registry, e.g. elevator"
+        },
+        "rejected": {
+          "type": "array",
+          "description": "Model items removed by server guardrails (debug/transparency)"
+        },
+        "meta": {
+          "$ref": "#/$defs/AiMeta"
+        }
       }
     },
-
     "ProfileNeed": {
       "type": "object",
-      "required": ["feature_id", "level"],
+      "required": [
+        "feature_id",
+        "level"
+      ],
       "properties": {
-        "feature_id": { "type": "string" },
-        "level": { "enum": ["essential", "preferred"] },
-        "min_value": { "type": ["number", "null"], "description": "In the feature unit, e.g. door_clearance 90 (cm)" }
+        "feature_id": {
+          "type": "string"
+        },
+        "level": {
+          "enum": [
+            "essential",
+            "preferred"
+          ]
+        },
+        "min_value": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "In the feature unit, e.g. door_clearance 90 (cm)"
+        }
       }
     },
     "SearchRequest": {
       "type": "object",
-      "required": ["query"],
+      "required": [
+        "query"
+      ],
       "properties": {
-        "query": { "type": "string", "maxLength": 500 },
-        "profile": { "type": "array", "items": { "$ref": "#/$defs/ProfileNeed" } }
+        "query": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "profile": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ProfileNeed"
+          }
+        }
       }
     },
     "FilterNeed": {
       "type": "object",
-      "required": ["feature_id", "value", "unit", "origin"],
+      "required": [
+        "feature_id",
+        "value",
+        "unit",
+        "origin"
+      ],
       "properties": {
-        "feature_id": { "type": "string" },
-        "value": { "type": ["boolean", "number", "string"], "description": "true = presence; number = minimum in unit; 'quiet' for quiet_hours" },
-        "unit": { "type": ["string", "null"] },
-        "origin": { "enum": ["profile", "query", "profile+query"] }
+        "feature_id": {
+          "type": "string"
+        },
+        "value": {
+          "type": [
+            "boolean",
+            "number",
+            "string"
+          ],
+          "description": "true = presence; number = minimum in unit; 'quiet' for quiet_hours"
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "origin": {
+          "enum": [
+            "profile",
+            "query",
+            "profile+query"
+          ]
+        }
       }
     },
     "SearchResponse": {
       "type": "object",
-      "required": ["query", "category", "area_id", "essential", "preferred", "unresolved", "notes", "meta"],
+      "required": [
+        "query",
+        "category",
+        "area_id",
+        "essential",
+        "preferred",
+        "unresolved",
+        "notes",
+        "meta"
+      ],
       "properties": {
-        "query": { "type": "string" },
-        "category": { "type": ["string", "null"], "description": "Id from contracts/areas.json categories" },
-        "area_id": { "type": ["string", "null"], "description": "Id from contracts/areas.json areas" },
-        "essential": { "type": "array", "items": { "$ref": "#/$defs/FilterNeed" } },
-        "preferred": { "type": "array", "items": { "$ref": "#/$defs/FilterNeed" } },
-        "unresolved": { "type": "array", "items": { "type": "string" } },
-        "notes": { "type": "array", "items": { "type": "string" } },
-        "meta": { "$ref": "#/$defs/AiMeta" }
+        "query": {
+          "type": "string"
+        },
+        "category": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Id from contracts/areas.json categories"
+        },
+        "area_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Id from contracts/areas.json areas"
+        },
+        "essential": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FilterNeed"
+          }
+        },
+        "preferred": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FilterNeed"
+          }
+        },
+        "unresolved": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "meta": {
+          "$ref": "#/$defs/AiMeta"
+        }
       }
     },
-
     "ImprovementRequest": {
       "type": "object",
-      "required": ["venueId", "features"],
+      "required": [
+        "venueId",
+        "features"
+      ],
       "properties": {
-        "venueId": { "type": "string" },
+        "venueId": {
+          "type": "string"
+        },
         "features": {
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["featureId", "state"],
+            "required": [
+              "featureId",
+              "state"
+            ],
             "properties": {
-              "featureId": { "type": "string" },
-              "state": { "enum": ["unknown", "reported", "ai_observed", "user_reported", "verified_available", "verified_unavailable", "conflicting", "stale", "not_applicable"] },
+              "featureId": {
+                "type": "string"
+              },
+              "state": {
+                "enum": [
+                  "unknown",
+                  "reported",
+                  "ai_observed",
+                  "user_reported",
+                  "verified_available",
+                  "verified_unavailable",
+                  "conflicting",
+                  "stale",
+                  "not_applicable"
+                ]
+              },
               "value": {},
-              "unit": { "type": ["string", "null"] },
-              "validUntil": { "type": ["string", "null"], "format": "date-time" }
+              "unit": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "validUntil": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              }
             }
           }
         },
-        "observations": { "type": "array", "items": { "$ref": "#/$defs/Observation" } },
-        "requests": { "type": "array", "items": { "$ref": "#/$defs/FollowUpRequest" } }
+        "observations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Observation"
+          }
+        },
+        "requests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FollowUpRequest"
+          }
+        }
       }
     },
     "ImprovementItem": {
       "type": "object",
-      "required": ["id", "venueId", "feature_id", "issue", "action", "rationale", "priority", "status", "evidence_request", "guideline_ref"],
+      "required": [
+        "id",
+        "venueId",
+        "feature_id",
+        "issue",
+        "action",
+        "rationale",
+        "priority",
+        "status",
+        "evidence_request",
+        "guideline_ref"
+      ],
       "properties": {
-        "id": { "type": "string", "description": "venueId:featureId" },
-        "venueId": { "type": "string" },
-        "feature_id": { "type": "string" },
-        "issue": { "type": "string" },
-        "action": { "$ref": "#/$defs/Localized" },
-        "rationale": { "$ref": "#/$defs/Localized" },
-        "priority": { "enum": ["critical_barrier", "critical_gap", "evidence_gap", "preference"] },
-        "status": { "enum": ["open", "resubmitted", "reviewed", "resolved"] },
+        "id": {
+          "type": "string",
+          "description": "venueId:featureId"
+        },
+        "venueId": {
+          "type": "string"
+        },
+        "feature_id": {
+          "type": "string"
+        },
+        "issue": {
+          "type": "string"
+        },
+        "action": {
+          "$ref": "#/$defs/Localized"
+        },
+        "rationale": {
+          "$ref": "#/$defs/Localized"
+        },
+        "priority": {
+          "enum": [
+            "critical_barrier",
+            "critical_gap",
+            "evidence_gap",
+            "preference"
+          ]
+        },
+        "status": {
+          "enum": [
+            "open",
+            "resubmitted",
+            "reviewed",
+            "resolved"
+          ]
+        },
         "evidence_request": {},
         "guideline_ref": {
-          "type": ["object", "null"],
-          "properties": { "id": { "type": "string" }, "source": { "type": "string" }, "section": { "type": ["string", "null"] }, "status": { "type": "string" } }
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "source": {
+              "type": "string"
+            },
+            "section": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "type": "string"
+            }
+          }
         }
       }
     },
     "ImprovementResponse": {
       "type": "object",
-      "required": ["venueId", "items", "notes", "meta"],
+      "required": [
+        "venueId",
+        "items",
+        "notes",
+        "meta"
+      ],
       "properties": {
-        "venueId": { "type": "string" },
-        "items": { "type": "array", "items": { "$ref": "#/$defs/ImprovementItem" } },
-        "notes": { "type": "array", "items": { "$ref": "#/$defs/Localized" } },
-        "meta": { "$ref": "#/$defs/AiMeta" }
+        "venueId": {
+          "type": "string"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ImprovementItem"
+          }
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Localized"
+          }
+        },
+        "meta": {
+          "$ref": "#/$defs/AiMeta"
+        }
       }
     }
   }

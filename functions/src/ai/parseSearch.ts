@@ -5,6 +5,7 @@ import { loadRegistry, type Registry } from './registry.js';
 import { AiError, withOneRetry, type LlmProvider } from './provider.js';
 import { SEARCH_PROMPT_VERSION, searchModelSchema, searchSystemPrompt, searchUserText } from './prompts.js';
 import { keywordSearch, type ModelSearchOutput } from './mock.js';
+import { findRecording, recordingEnabled, saveRecording, searchKeys } from './recordings.js';
 import type { AiMeta, FilterNeed, ProfileNeed, SearchRequest, SearchResponse } from './types.js';
 
 const MAX_QUERY = 500;
@@ -113,6 +114,8 @@ export async function parseSearch(
   let attempts = 0;
   let mode: AiMeta['mode'] = provider.name === 'mock' ? 'mock' : 'live';
   let error: AiMeta['error'];
+  let recorded: { at: string; match: 'exact' | 'same_text'; model: string | null } | null = null;
+  const keys = searchKeys(req.query);
 
   if (!req.query.trim()) {
     raw = { category: null, area_id: null, essential: [], preferred: [], unresolved: [] };
@@ -133,10 +136,24 @@ export async function parseSearch(
       raw = r.value;
       attempts = r.attempts;
     } catch (e: any) {
-      attempts = 2;
-      mode = 'fallback';
+      attempts = e instanceof AiError && !e.retryable ? 1 : 2;
       error = { code: e?.code ?? 'provider', message: String(e?.message ?? e).slice(0, 300) };
-      raw = keywordSearch(req.query, reg);
+      const hit = findRecording(keys.key, keys.looseKey);
+      if (hit && hit.rec.kind === 'search') {
+        mode = 'recorded';
+        raw = hit.rec.output;
+        recorded = { at: hit.rec.recordedAt, match: hit.match, model: hit.rec.model };
+      } else {
+        mode = 'fallback';
+        raw = keywordSearch(req.query, reg);
+      }
+    }
+    if (mode === 'live' && recordingEnabled()) {
+      // The raw model output does not include the profile merge, so one recording serves any profile.
+      saveRecording({
+        kind: 'search', key: keys.key, looseKey: keys.looseKey, input: { query: req.query },
+        output: raw, model: provider.model, promptVersion: SEARCH_PROMPT_VERSION, recordedAt: new Date().toISOString(),
+      });
     }
   }
 
@@ -145,14 +162,15 @@ export async function parseSearch(
     ...buildFilters(raw, req, reg),
     meta: {
       mode,
-      provider: mode === 'fallback' ? 'keyword-fallback' : provider.name,
-      model: mode === 'live' ? provider.model : null,
+      provider: mode === 'fallback' ? 'keyword-fallback' : mode === 'recorded' ? 'recording' : provider.name,
+      model: mode === 'live' ? provider.model : recorded?.model ?? null,
       promptVersion: SEARCH_PROMPT_VERSION,
       registryVersion: reg.version,
       createdAt: new Date().toISOString(),
       latencyMs: Date.now() - started,
       attempts,
       ...(error ? { error } : {}),
+      ...(recorded ? { recordedAt: recorded.at, recordedMatch: recorded.match } : {}),
     },
   };
 }

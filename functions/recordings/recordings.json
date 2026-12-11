@@ -1,0 +1,116 @@
+{
+  "note": "Real Gemini outputs replayed only when live AI is unavailable, always labelled \"recorded\". Photos stored as SHA-256 only.",
+  "recordings": [
+    {
+      "kind": "inspect",
+      "key": "0cf9befa46dc628903c969884c3b8f3b7276297947356f4e61b64266174ff655",
+      "looseKey": "418fcc937c530f3b9c85e9da4af1561a811da88ab74ca202ddbf56648f7baec9",
+      "input": {
+        "section": "entrance",
+        "reviewText": "Kayen ramp f lmedkhal, bessah lbab dayeq.",
+        "imageSha256": "497e1d48cf13f8bdd623297bf57a47e601e09e192fa0074763a249b376fe4466"
+      },
+      "output": {
+        "observations": [
+          {
+            "feature_id": "ramp",
+            "source": "photo",
+            "observation": "ramp_visible",
+            "polarity": "positive",
+            "quote": null,
+            "visible_cue": "Concrete ramp with metal handrails leading to the entrance area",
+            "value": null
+          },
+          {
+            "feature_id": "ramp",
+            "source": "review",
+            "observation": "reported_ramp",
+            "polarity": "positive",
+            "quote": "Kayen ramp f lmedkhal",
+            "visible_cue": null,
+            "value": null
+          },
+          {
+            "feature_id": "door_clearance",
+            "source": "review",
+            "observation": "reported_narrow",
+            "polarity": "negative",
+            "quote": "bessah lbab dayeq",
+            "visible_cue": null,
+            "value": null
+          }
+        ],
+        "requests": [
+          {
+            "feature_id": "door_clearance",
+            "kind": "measurement",
+            "instruction_en": "Please provide the door clearance width in centimeters using a tape measure.",
+            "instruction_fr": "Veuillez fournir la largeur de passage de la porte en centimètres à l'aide d'un mètre ruban.",
+            "instruction_ar": "يرجى توفير عرض خلوص الباب بالسنتيمتر باستخدام شريط القياس.",
+            "reason": "The review stated the door is narrow, but a precise measurement is needed."
+          }
+        ],
+        "unsupported": []
+      },
+      "model": "gemini-3.5-flash-lite",
+      "promptVersion": "inspect.v2",
+      "recordedAt": "2026-12-11T21:43:50.234Z"
+    },
+    {
+      "kind": "search",
+      "key": "1f264ec1a0a032f695f76288c471fb0b6b8e325596ef69e8359dd44d0c3bc946",
+      "looseKey": "b533e4e89a50ec8c50f8e85611bf15f60925ceccf5ed2146f2971ead6d4a803a",
+      "input": {
+        "query": "quiet café near Didouche, no steps"
+      },
+      "output": {
+        "category": "cafe",
+        "area_id": "didouche",
+        "essential": [
+          {
+            "feature_id": "step_free_entrance",
+            "min_value": 1
+          }
+        ],
+        "preferred": [
+          {
+            "feature_id": "quiet_hours",
+            "min_value": null
+          }
+        ],
+        "unresolved": []
+      },
+      "model": "gemini-3.5-flash-lite",
+      "promptVersion": "search.v2",
+      "recordedAt": "2026-12-11T21:43:53.570Z"
+    },
+    {
+      "kind": "search",
+      "key": "c46d0278577139099b7a9972c83954471f5471ffebae1c059f879bcc2ddc4a1e",
+      "looseKey": "3bdd2d9e6749a3ee3c8c052dcfb0c4caf9ef5129730869a07511835f1bcca154",
+      "input": {
+        "query": "café calme près de Didouche, sans marches"
+      },
+      "output": {
+        "category": "cafe",
+        "area_id": "didouche",
+        "essential": [
+          {
+            "feature_id": "step_free_entrance",
+            "min_value": 1
+          }
+        ],
+        "preferred": [
+          {
+            "feature_id": "quiet_hours",
+            "min_value": null
+          }
+        ],
+        "unresolved": []
+      },
+      "model": "gemini-3.5-flash-lite",
+      "promptVersion": "search.v2",
+      "recordedAt": "2026-12-11T21:43:56.715Z"
+    }
+  ]
+}
