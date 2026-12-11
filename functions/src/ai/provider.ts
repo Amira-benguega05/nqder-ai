@@ -41,7 +41,7 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): AiConfig {
   return {
     provider: provider === 'gemini' ? 'gemini' : 'mock',
     apiKey: env.GEMINI_API_KEY || null,
-    model: env.AI_MODEL || 'gemini-2.5-flash',
+    model: env.AI_MODEL || 'gemini-3.5-flash-lite',
     timeoutMs: Number(env.AI_TIMEOUT_MS) || 20000,
   };
 }

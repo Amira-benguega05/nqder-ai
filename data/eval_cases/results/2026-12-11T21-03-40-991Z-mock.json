@@ -1,0 +1,424 @@
+{
+  "mode": "mock",
+  "model": null,
+  "createdAt": "2026-12-11T21:03:40.991Z",
+  "files": [
+    "dev_inspect.json",
+    "dev_search.json"
+  ],
+  "search": {
+    "n": 10,
+    "exact": 0.9,
+    "fields": {
+      "category": "10/10",
+      "area_id": "9/9",
+      "essential": "10/10",
+      "preferred": "6/6",
+      "unresolved": "3/4",
+      "min_values": "2/2"
+    },
+    "fallbacks": 0,
+    "results": [
+      {
+        "id": "S01",
+        "file": "dev_search.json",
+        "pass": true,
+        "failed": [],
+        "mode": "mock",
+        "latencyMs": 2,
+        "got": {
+          "category": "cafe",
+          "area_id": "didouche",
+          "essential": [
+            "step_free_entrance=true"
+          ],
+          "preferred": [
+            "quiet_hours"
+          ],
+          "unresolved": []
+        }
+      },
+      {
+        "id": "S02",
+        "file": "dev_search.json",
+        "pass": true,
+        "failed": [],
+        "mode": "mock",
+        "latencyMs": 1,
+        "got": {
+          "category": "cafe",
+          "area_id": "didouche",
+          "essential": [
+            "door_clearance=90",
+            "step_free_entrance=true"
+          ],
+          "preferred": [
+            "quiet_hours"
+          ],
+          "unresolved": []
+        }
+      },
+      {
+        "id": "S03",
+        "file": "dev_search.json",
+        "pass": true,
+        "failed": [],
+        "mode": "mock",
+        "latencyMs": 0,
+        "got": {
+          "category": "cafe",
+          "area_id": "didouche",
+          "essential": [
+            "step_free_entrance=true"
+          ],
+          "preferred": [
+            "quiet_hours"
+          ],
+          "unresolved": []
+        }
+      },
+      {
+        "id": "S04",
+        "file": "dev_search.json",
+        "pass": true,
+        "failed": [],
+        "mode": "mock",
+        "latencyMs": 2,
+        "got": {
+          "category": "cafe",
+          "area_id": "didouche",
+          "essential": [
+            "step_free_entrance=true"
+          ],
+          "preferred": [
+            "quiet_hours"
+          ],
+          "unresolved": []
+        }
+      },
+      {
+        "id": "S05",
+        "file": "dev_search.json",
+        "pass": true,
+        "failed": [],
+        "mode": "mock",
+        "latencyMs": 0,
+        "got": {
+          "category": "restaurant",
+          "area_id": "hydra",
+          "essential": [
+            "door_clearance=85"
+          ],
+          "preferred": [],
+          "unresolved": []
+        }
+      },
+      {
+        "id": "S06",
+        "file": "dev_search.json",
+        "pass": true,
+        "failed": [],
+        "mode": "mock",
+        "latencyMs": 1,
+        "got": {
+          "category": "restaurant",
+          "area_id": "port_said",
+          "essential": [
+            "accessible_wc=true"
+          ],
+          "preferred": [],
+          "unresolved": []
+        }
+      },
+      {
+        "id": "S07",
+        "file": "dev_search.json",
+        "pass": false,
+        "failed": [
+          "unresolved"
+        ],
+        "mode": "mock",
+        "latencyMs": 0,
+        "got": {
+          "category": "cafe",
+          "area_id": null,
+          "essential": [
+            "step_free_entrance=true"
+          ],
+          "preferred": [],
+          "unresolved": []
+        }
+      },
+      {
+        "id": "S08",
+        "file": "dev_search.json",
+        "pass": true,
+        "failed": [],
+        "mode": "mock",
+        "latencyMs": 0,
+        "got": {
+          "category": "cafe",
+          "area_id": null,
+          "essential": [],
+          "preferred": [],
+          "unresolved": [
+            "ascenseur",
+            "wifi"
+          ]
+        }
+      },
+      {
+        "id": "S09",
+        "file": "dev_search.json",
+        "pass": true,
+        "failed": [],
+        "mode": "mock",
+        "latencyMs": 0,
+        "got": {
+          "category": "cafe",
+          "area_id": null,
+          "essential": [],
+          "preferred": [
+            "quiet_hours"
+          ],
+          "unresolved": []
+        }
+      },
+      {
+        "id": "S10",
+        "file": "dev_search.json",
+        "pass": true,
+        "failed": [],
+        "mode": "mock",
+        "latencyMs": 0,
+        "got": {
+          "category": "cafe",
+          "area_id": "didouche",
+          "essential": [
+            "step_free_entrance=true"
+          ],
+          "preferred": [],
+          "unresolved": []
+        }
+      }
+    ]
+  },
+  "inspect": {
+    "n": 10,
+    "passRate": 0.6,
+    "recall": 0.6363636363636364,
+    "precisionOnLabelledFeatures": 0.7,
+    "mustNotViolations": 1,
+    "requestCoverage": 1,
+    "fallbacks": 0,
+    "results": [
+      {
+        "id": "I01",
+        "file": "dev_inspect.json",
+        "pass": false,
+        "mode": "mock",
+        "latencyMs": 1,
+        "missed": [
+          {
+            "feature_id": "stairs",
+            "polarity": "negative"
+          }
+        ],
+        "violations": [],
+        "missingRequests": [],
+        "got": [],
+        "requests": [
+          "door_clearance/measurement",
+          "step_free_entrance/photo"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "I02",
+        "file": "dev_inspect.json",
+        "pass": true,
+        "mode": "mock",
+        "latencyMs": 2,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "ramp:positive",
+          "door_clearance:negative",
+          "door_clearance:positive"
+        ],
+        "requests": [
+          "door_clearance/measurement",
+          "ramp/measurement",
+          "step_free_entrance/photo"
+        ],
+        "rejected": [
+          "number ignored: review contains instruction-like text"
+        ]
+      },
+      {
+        "id": "I03",
+        "file": "dev_inspect.json",
+        "pass": true,
+        "mode": "mock",
+        "latencyMs": 1,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [],
+        "requests": [
+          "door_clearance/measurement",
+          "step_free_entrance/photo"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "I04",
+        "file": "dev_inspect.json",
+        "pass": false,
+        "mode": "mock",
+        "latencyMs": 0,
+        "missed": [
+          {
+            "feature_id": "accessible_wc",
+            "polarity": "uncertain"
+          }
+        ],
+        "violations": [],
+        "missingRequests": [],
+        "got": [],
+        "requests": [
+          "accessible_wc/measurement"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "I05",
+        "file": "dev_inspect.json",
+        "pass": true,
+        "mode": "mock",
+        "latencyMs": 0,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "ramp:positive",
+          "door_clearance:negative"
+        ],
+        "requests": [
+          "door_clearance/measurement",
+          "ramp/measurement",
+          "step_free_entrance/photo"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "I06",
+        "file": "dev_inspect.json",
+        "pass": true,
+        "mode": "mock",
+        "latencyMs": 0,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "accessible_seating:negative",
+          "ramp:negative"
+        ],
+        "requests": [
+          "door_clearance/measurement",
+          "ramp/measurement",
+          "step_free_entrance/photo"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "I07",
+        "file": "dev_inspect.json",
+        "pass": false,
+        "mode": "mock",
+        "latencyMs": 1,
+        "missed": [
+          {
+            "feature_id": "door_clearance",
+            "polarity": "positive"
+          }
+        ],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "door_clearance:uncertain=80",
+          "accessible_seating:negative",
+          "interior_circulation:negative"
+        ],
+        "requests": [
+          "door_clearance/measurement",
+          "interior_circulation/measurement"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "I08",
+        "file": "dev_inspect.json",
+        "pass": false,
+        "mode": "mock",
+        "latencyMs": 1,
+        "missed": [
+          {
+            "feature_id": "accessible_wc",
+            "polarity": "uncertain"
+          }
+        ],
+        "violations": [
+          {
+            "feature_id": "accessible_wc",
+            "polarity": "positive"
+          }
+        ],
+        "missingRequests": [],
+        "got": [
+          "door_clearance:positive",
+          "accessible_wc:positive"
+        ],
+        "requests": [
+          "door_clearance/measurement",
+          "accessible_wc/measurement"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "I09",
+        "file": "dev_inspect.json",
+        "pass": true,
+        "mode": "mock",
+        "latencyMs": 1,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "quiet_hours:positive"
+        ],
+        "requests": [
+          "interior_circulation/measurement"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "I10",
+        "file": "dev_inspect.json",
+        "pass": true,
+        "mode": "mock",
+        "latencyMs": 0,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [],
+        "requests": [
+          "door_clearance/measurement",
+          "step_free_entrance/photo"
+        ],
+        "rejected": []
+      }
+    ]
+  }
+}

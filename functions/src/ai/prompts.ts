@@ -5,7 +5,7 @@ import type { ModelSchema } from './provider.js';
 import type { Section } from './types.js';
 
 export const INSPECT_PROMPT_VERSION = 'inspect.v1';
-export const SEARCH_PROMPT_VERSION = 'search.v1';
+export const SEARCH_PROMPT_VERSION = 'search.v2';
 
 const DARIJA_GLOSSARY = `Darija / Arabic hints (Algerian, Latin or Arabic script):
 - drouj, daraj, madrouj, درج = steps/stairs; "bla drouj" = no steps
@@ -123,7 +123,7 @@ Rules:
 4. "quiet"/"calme"/"hadi" => quiet_hours with value "quiet". quiet_hours is always preferred, never essential.
 5. Numeric requirements: put the number in min_value using the feature unit (convert m to cm). Otherwise min_value null.
 6. A wheelchair or mobility-device mention alone does not define dimensions: do not guess numbers; add "wheelchair" to unresolved so the user can choose their actual needs.
-7. Put every meaningful word or phrase you cannot map (other areas, cuisines, prices, opening hours, unsupported features) in "unresolved", copied from the query.
+7. Put every meaningful word or phrase you cannot map (other areas, cuisines, prices, opening hours, unsupported features) in "unresolved", copied from the query. Do NOT put filler or linking words there (near, close to, in, with, près de, à côté de, dans, avec, f, fi, qrib men, حذا, قرب, في, مع).
 8. If the area mentioned is not in the list, area_id = null and add the phrase to unresolved.
 
 ${DARIJA_GLOSSARY}`;

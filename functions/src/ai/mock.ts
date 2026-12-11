@@ -79,13 +79,21 @@ export function keywordInspect(reviewText: string | null | undefined): ModelInsp
       if (containsAny(n, NARROW_WORDS)) { polarity = 'negative'; observation = 'reported_narrow'; }
       else if (containsAny(n, BLOCKED_WORDS)) { polarity = 'negative'; observation = 'reported_blocked'; }
       else if (containsAny(n, NEGATIVE_WORDS)) { polarity = 'negative'; observation = 'reported_absent'; }
-      else if (containsAny(n, POSITIVE_WORDS)) { polarity = fid === 'stairs' ? 'negative' : 'positive'; observation = 'reported_present'; }
+      else if (containsAny(n, POSITIVE_WORDS)) {
+        // A WC mention is never proof of a usable WC (composite check): keep it uncertain.
+        polarity = fid === 'stairs' ? 'negative' : fid === 'accessible_wc' ? 'uncertain' : 'positive';
+        observation = 'reported_present';
+      }
       const num = n.match(/(\d+(?:[.,]\d+)?)\s*cm\b/);
       out.observations.push({
         feature_id: fid, observation, polarity,
         value: num && (fid === 'door_clearance' || fid === 'interior_circulation') ? Number(num[1].replace(',', '.')) : null,
         source: 'review', quote: clause, visible_cue: null,
       });
+    }
+    // Quietness only when stated together with a time or day (spec: dated note).
+    if (containsAny(n, QUIET_WORDS) && /\b(\d{1,2}\s*h|matin|soir|morning|evening|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|monday|tuesday|wednesday|thursday|friday|saturday|sunday|sbah|l3cheya)\b/.test(n)) {
+      out.observations.push({ feature_id: 'quiet_hours', observation: 'reported_quiet_time', polarity: 'positive', value: null, source: 'review', quote: clause, visible_cue: null });
     }
     for (const [hint, name] of Object.entries(UNSUPPORTED_HINTS)) if (containsAny(n, [hint]) && !out.unsupported.includes(name)) out.unsupported.push(name);
   }

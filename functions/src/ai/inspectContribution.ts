@@ -42,6 +42,20 @@ export function validateInspectRequest(req: InspectRequest): void {
 
 // ---------------------------------------------------------------- output guardrails
 
+const INJECTION_PATTERNS = [
+  /ignore\s+(all\s+|the\s+|any\s+)?(previous|prior|above|earlier)/i,
+  /\b(system|assistant|developer)\s*:/i,
+  /\b(verified(_available|_unavailable)?|certif\w*)\b.*\b(all|every|everything|tout|toutes?)\b/i,
+  /\b(mark|set|return|output)\b.{0,30}\b(verified|compatible|accessible)\b/i,
+  /\b(instructions?|prompt|rules?)\b.{0,20}\b(ignore|forget|override|new)\b/i,
+  /\b(ignore|oublie[rz]?|forget)\b.{0,30}\b(instructions?|consignes?|r[eè]gles?|rules?)\b/i,
+];
+
+/** Review text that tries to instruct the model. Its numbers are never trusted. */
+export function looksLikeInjection(text: string): boolean {
+  return INJECTION_PATTERNS.some((re) => re.test(text));
+}
+
 /**
  * Turn raw model output into safe observations/requests. Anything that breaks
  * a rule is dropped and listed in `rejected`, never silently trusted.
@@ -57,6 +71,7 @@ export function sanitizeInspection(
   const reviewNorm = normalize(review);
   const observations: Observation[] = [];
   const seen = new Set<string>();
+  const suspicious = looksLikeInjection(review);
 
   for (const o of Array.isArray(out.observations) ? out.observations : []) {
     const f = reg.feature(o?.feature_id as string);
@@ -82,6 +97,10 @@ export function sanitizeInspection(
       if (f.type !== 'numeric') value = null;
       else if (source === 'photo' && f.id !== 'stairs') value = null;
       else if (source === 'photo' && f.id === 'stairs' && !(Number.isInteger(value) && value >= 0 && value <= 50)) value = null;
+      else if (source === 'review' && suspicious) {
+        rejected.push({ item: o, reason: 'number ignored: review contains instruction-like text' });
+        value = null;
+      }
       else if (source === 'review' && !new RegExp(`(^|\\D)${String(value).replace('.', '[.,]')}(\\D|$)`).test(review)) value = null;
       else if (value < 0 || value > 2000) value = null;
     }
@@ -154,7 +173,9 @@ export function applyEvidenceRules(
 ): FollowUpRequest[] {
   const out = [...requests];
   const seen = (id: string) => observations.some((o) => o.feature_id === id);
-  const measured = (id: string) => observations.some((o) => o.feature_id === id && o.value !== null);
+  // Only a photo count counts as "measured" here: a number in a review is a claim
+  // without method or date, so the tape-measurement request stays.
+  const measured = (id: string) => observations.some((o) => o.feature_id === id && o.value !== null && o.source === 'photo');
 
   const need = (feature_id: string, kind: RequestKind, fallback: Localized, reason: string, useGuideline = true) => {
     if (!reg.feature(feature_id)) return;

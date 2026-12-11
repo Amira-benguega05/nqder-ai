@@ -24,13 +24,13 @@ export const FEATURE_WORDS: Record<string, string[]> = {
   accessible_wc: ['toilet', 'toilets', 'wc', 'restroom', 'toilettes', 'twalet', 'toilette', 'bit lma', 'مرحاض', 'حمام', 'دورة المياه'],
   accessible_parking: ['parking', 'stationnement', 'blasa', 'park', 'موقف', 'باركينغ'],
   accessible_seating: ['table', 'tables', 'seating', 'chaise', 'chaises', 'tabla', 'tawla', 'طاولة', 'كراسي'],
-  interior_circulation: ['aisle', 'allee', 'passage', 'espace interieur', 'circulation', 'mamar', 'ممر'],
+  interior_circulation: ['aisle', 'aisles', 'allee', 'allees', 'passage', 'espace interieur', 'circulation', 'mamar', 'ممر'],
   ramp: ['ramp', 'rampe', 'pente', 'mounta', 'منحدر'],
   stairs: ['stairs', 'steps', 'step', 'escalier', 'escaliers', 'marche', 'marches', 'drouj', 'daraj', 'madrouj', 'درج', 'درجات', 'سلالم'],
 };
 
 /** Review cues that a door/aisle is narrow or a route is blocked. */
-export const NARROW_WORDS = ['dayeq', 'dayqa', 'dayka', 'diq', 'etroit', 'etroite', 'narrow', 'ضيق', 'ضيقة'];
+export const NARROW_WORDS = ['dayeq', 'dayqa', 'dayka', 'diq', 'etroit', 'etroite', 'etroits', 'etroites', 'narrow', 'ضيق', 'ضيقة'];
 export const BLOCKED_WORDS = ['blocked', 'bloque', 'bloquee', 'msdoud', 'masdoud', 'mabloqui', 'encombre', 'مسدود', 'مغلق'];
 export const POSITIVE_WORDS = ['kayen', 'kayna', 'il y a', 'there is', 'available', 'disponible', 'يوجد', 'كاين', 'كاينة'];
 export const NEGATIVE_WORDS = ['makach', 'makanch', 'pas de', 'no ', 'none', 'aucun', 'لا يوجد', 'ماكاش'];
