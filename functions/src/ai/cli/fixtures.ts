@@ -19,7 +19,7 @@ const save = (name: string, data: unknown) => {
 const stable = <T extends { meta: any }>(r: T): T => ({ ...r, meta: { ...r.meta, createdAt: '2026-12-11T10:00:00.000Z', latencyMs: 0 } });
 
 const inspectReq = {
-  venueId: 'cafe_atlas', section: 'entrance' as const, mediaId: 'media_demo_entrance', reviewId: null,
+  venueId: 'ven_cafe_atlas', section: 'entrance' as const, mediaId: 'media_demo_entrance', reviewId: null,
   reviewText: 'Kayen ramp f lmedkhal, bessah lbab dayeq.',
   image: { mimeType: 'image/jpeg', base64: '<base64 bytes, resolved by the backend from mediaId>' },
 };
@@ -32,7 +32,7 @@ save('ai.search.request.json', searchReq);
 save('ai.search.response.json', stable(await ai.parseSearch(searchReq)));
 
 const improveReq = {
-  venueId: 'cafe_atlas',
+  venueId: 'ven_cafe_atlas',
   features: [
     { featureId: 'step_free_entrance', state: 'verified_available' as const, validUntil: '2027-03-01T00:00:00Z' },
     { featureId: 'accessible_parking', state: 'not_applicable' as const },
