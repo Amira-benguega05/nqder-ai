@@ -7,8 +7,10 @@ import { onCall, type CallableRequest } from 'firebase-functions/v2/https';
 import { defineSecret } from 'firebase-functions/params';
 import { initializeApp } from 'firebase-admin/app';
 import { getStorage } from 'firebase-admin/storage';
-import { createAi, SECTIONS, type ImageInput, type ProfileNeed, type Section } from './ai/index.js';
+import { createAi, loadRegistry, SECTIONS, type ImageInput, type ProfileNeed, type Section } from './ai/index.js';
 import { appError, withEnvelope } from './common/errors.js';
+import { findMatches as runMatching, type MatchQuery, type NeedInput } from './matching/engine.js';
+import { loadVenues } from './venues/source.js';
 
 initializeApp();
 setGlobalOptions({ region: 'europe-west1', maxInstances: 10 });
@@ -113,5 +115,60 @@ export const inspectContribution = onCall(
 
     const image = mediaId ? await loadImage(req.auth.uid, mediaId) : null;
     return getAi().inspectContribution({ venueId, section, reviewText, image, mediaId });
+  }),
+);
+
+// ------------------------------------------------------------ matching
+
+let registry: ReturnType<typeof loadRegistry> | undefined;
+const getRegistry = () => (registry ??= loadRegistry());
+
+function optRegistryId(v: unknown, field: string, allowed: string[]): string | null {
+  if (v === undefined || v === null || v === '') return null;
+  if (typeof v !== 'string' || !allowed.includes(v)) throw appError('INVALID_ARGUMENT', `${field} must be one of ${allowed.join(', ')}`);
+  return v;
+}
+
+function needs(v: unknown, field: string): NeedInput[] {
+  if (v === undefined || v === null) return [];
+  if (!Array.isArray(v)) throw appError('INVALID_ARGUMENT', `${field} must be an array`);
+  const reg = getRegistry();
+  return v.map((raw, i) => {
+    const n = obj(raw);
+    const def = typeof n.feature_id === 'string' ? reg.feature(n.feature_id) : undefined;
+    if (!def) throw appError('INVALID_FEATURE_ID', `${field}[${i}].feature_id is not in the feature registry`);
+    const value = n.value ?? true;
+    const ok =
+      value === true ||
+      (typeof value === 'number' && Number.isFinite(value) && value >= 0 && def.type === 'numeric') ||
+      (typeof value === 'string' && def.preferenceOnly === true && value.length <= 40);
+    if (!ok) throw appError('INVALID_ARGUMENT', `${field}[${i}].value is not valid for ${def.id}`);
+    return { feature_id: def.id, value: value as NeedInput['value'] };
+  });
+}
+
+/**
+ * findMatches: the confirmed filters (parseSearch output after the user edits
+ * it, or manual filters) -> every candidate venue with matches /
+ * needs_confirmation / incompatible and per-need reasons. Guests allowed.
+ *
+ * Input: { category?, area_id?, essential: [{feature_id, value}], preferred: [...] }
+ *   value: true (presence), a number in the feature's unit (door_clearance 90 = at least 90 cm;
+ *   stairs 0 = at most 0 steps), or "quiet" for quiet_hours (preference only).
+ */
+export const findMatches = onCall(
+  { timeoutSeconds: 30 },
+  withEnvelope(async (req: CallableRequest) => {
+    const d = obj(req.data);
+    const reg = getRegistry();
+    const query: MatchQuery = {
+      category: optRegistryId(d.category, 'category', reg.categories.map((c) => c.id)),
+      area_id: optRegistryId(d.area_id, 'area_id', reg.areas.map((a) => a.id)),
+      essential: needs(d.essential, 'essential'),
+      preferred: needs(d.preferred, 'preferred'),
+    };
+    const now = new Date();
+    const results = runMatching(await loadVenues(), query, now);
+    return { query, evaluatedAt: now.toISOString(), results };
   }),
 );
