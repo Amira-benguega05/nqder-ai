@@ -14,7 +14,8 @@
     "ai:inspect": "tsx scripts/ai/inspect.mts",
     "ai:search": "tsx scripts/ai/search.mts",
     "ai:eval": "tsx scripts/ai/eval.mts",
-    "ai:fixtures": "tsx scripts/ai/fixtures.mts"
+    "ai:fixtures": "tsx scripts/ai/fixtures.mts",
+    "ai:console": "tsx scripts/ai/console.mts"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

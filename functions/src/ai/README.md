@@ -113,6 +113,9 @@ service replays a **real earlier Gemini answer** for the same input from
 
 ## Run locally
 
+Test console (real module in your browser, binds to localhost only): `npm run ai:console` → http://localhost:8787.
+Offline and mock runs are free; each live run is one Gemini call.
+
 ```bash
 cd functions
 npm install
