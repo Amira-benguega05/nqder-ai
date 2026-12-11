@@ -6,6 +6,7 @@ import { AiError, withOneRetry, type LlmProvider } from './provider.js';
 import { INSPECT_PROMPT_VERSION, inspectModelSchema, inspectSystemPrompt, inspectUserText } from './prompts.js';
 import { keywordInspect, type ModelInspectOutput } from './mock.js';
 import { SECTIONS } from './types.js';
+import { RULE_TEXT, withArabic } from './i18n.js';
 import type {
   AiMeta, FollowUpRequest, InspectRequest, InspectResponse, Localized, Observation, Polarity, RequestKind,
 } from './types.js';
@@ -131,12 +132,13 @@ export function sanitizeInspection(
     if (!kind) { rejected.push({ item: r, reason: 'invalid request kind' }); continue; }
     const en = clip(r.instruction_en);
     const fr = clip(r.instruction_fr);
-    if (!en && !fr) { rejected.push({ item: r, reason: 'empty instruction' }); continue; }
+    const ar = clip((r as any).instruction_ar);
+    if (!en && !fr && !ar) { rejected.push({ item: r, reason: 'empty instruction' }); continue; }
     addRequest(requests, {
       feature_id: f.id,
       kind,
       unit: kind === 'measurement' || kind === 'count' ? f.unit ?? (kind === 'measurement' ? 'cm' : null) : null,
-      instruction: { ...(en ? { en } : {}), ...(fr ? { fr } : {}) },
+      instruction: { ...(en ? { en } : {}), ...(fr ? { fr } : {}), ...(ar ? { ar } : {}) },
       reason: clip(r.reason) ?? 'Requested by the inspection assistant.',
     });
   }
@@ -157,7 +159,7 @@ function addRequest(list: FollowUpRequest[], r: FollowUpRequest) {
 function guidelineInstruction(reg: Registry, featureId: string, fallback: Localized): Localized {
   const g = reg.guidelines.find((s) => s.feature_id === featureId && s.priority === 'critical')
     ?? reg.guidelines.find((s) => s.feature_id === featureId);
-  return g ? { ...fallback, ...g.action } : fallback;
+  return g ? { ...fallback, ...withArabic(g.id, g.action) } : fallback;
 }
 
 /**
@@ -189,47 +191,38 @@ export function applyEvidenceRules(
     });
   };
 
-  const doorText = {
-    en: 'Open the door fully and measure the clear opening in cm with a tape measure.',
-    fr: "Ouvrez la porte en grand et mesurez l'ouverture libre en cm avec un mètre ruban.",
-  };
-  const approachText = {
-    en: 'Upload one wide photo showing the full route from the street to inside the entrance.',
-    fr: "Ajoutez une photo large montrant tout le trajet, de la rue jusqu'à l'intérieur de l'entrée.",
-  };
-
   if ((seen('door_clearance') || section === 'entrance') && !measured('door_clearance')) {
-    need('door_clearance', 'measurement', doorText, 'Door width cannot be read from a photo or review; a tape measurement is needed to compare with each person’s needs.');
+    need('door_clearance', 'measurement', RULE_TEXT.door, 'Door width cannot be read from a photo or review; a tape measurement is needed to compare with each person’s needs.');
   }
   if (seen('ramp')) {
-    need('ramp', 'measurement', { en: 'Measure the ramp rise and length in cm.', fr: 'Mesurez la hauteur et la longueur de la rampe en cm.' },
+    need('ramp', 'measurement', RULE_TEXT.ramp,
       'A ramp is visible or reported, but its gradient, width and landings are unknown.');
   }
   if (seen('ramp') || seen('stairs') || section === 'entrance') {
     const stepFreeKnown = observations.some((o) => o.feature_id === 'step_free_entrance' && o.polarity !== 'uncertain' && o.source === 'photo');
     if (!stepFreeKnown) {
-      need('step_free_entrance', 'photo', approachText,
+      need('step_free_entrance', 'photo', RULE_TEXT.approach,
         'A ramp or steps alone do not show whether the whole route is step-free.', false);
     }
   }
   if (seen('stairs') && !measured('stairs')) {
-    need('stairs', 'count', { en: 'Count the steps and say if another entrance avoids them.', fr: "Comptez les marches et indiquez si une autre entrée permet de les éviter." },
+    need('stairs', 'count', RULE_TEXT.stairs,
       'Step count and any alternative entrance are needed.');
   }
   if (seen('accessible_wc') || section === 'wc') {
-    need('accessible_wc', 'measurement', { en: 'Measure the WC door width and the free turning space inside, and photograph the grab bars.', fr: "Mesurez la largeur de la porte des WC et l'espace libre de rotation, et photographiez les barres d'appui." },
+    need('accessible_wc', 'measurement', RULE_TEXT.wc,
       'A usable WC needs door width, turning space and grab bars checked separately.');
   }
   if ((seen('interior_circulation') || section === 'interior') && !measured('interior_circulation')) {
-    need('interior_circulation', 'measurement', { en: 'Measure the narrowest point between the entrance, tables and WC in cm.', fr: "Mesurez en cm le passage le plus étroit entre l'entrée, les tables et les WC." },
+    need('interior_circulation', 'measurement', RULE_TEXT.interior,
       'Aisle width cannot be judged from a photo.');
   }
   if (section === 'seating' && !seen('accessible_seating')) {
-    need('accessible_seating', 'measurement', { en: 'Measure the free height under one table in cm.', fr: "Mesurez en cm la hauteur libre sous une table." },
+    need('accessible_seating', 'measurement', RULE_TEXT.seating,
       'Table clearance is needed for seating information.');
   }
   if (section === 'parking' && !seen('accessible_parking')) {
-    need('accessible_parking', 'photo', { en: 'Photograph the reserved bay and the path to the entrance.', fr: "Photographiez la place réservée et le chemin jusqu'à l'entrée." },
+    need('accessible_parking', 'photo', RULE_TEXT.parking,
       'Parking information is missing.');
   }
   return out;

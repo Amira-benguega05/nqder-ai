@@ -8,6 +8,8 @@ export class AiError extends Error {
     public code: 'config' | 'timeout' | 'provider' | 'rate_limited' | 'invalid_output' | 'blocked',
     message: string,
     public retryable = true,
+    /** For rate limits: how long the provider asked us to wait. */
+    public retryAfterMs: number | null = null,
   ) {
     super(message);
   }
@@ -86,8 +88,13 @@ export class GeminiProvider implements LlmProvider {
     const raw = await res.text();
     if (!res.ok) {
       // Never echo the key; the body from Google does not contain it.
-      const code = res.status === 429 ? 'rate_limited' : 'provider';
-      throw new AiError(code, `Gemini HTTP ${res.status}: ${raw.slice(0, 300)}`, res.status === 429 || res.status >= 500);
+      if (res.status === 429) {
+        // Google sends RetryInfo, e.g. "retryDelay": "17s"
+        const m = raw.match(/"retryDelay"\s*:\s*"(\d+(?:\.\d+)?)s"/);
+        const after = m ? Math.ceil(Number(m[1]) * 1000) : null;
+        throw new AiError('rate_limited', `Gemini rate limit (HTTP 429)${after ? `, retry after ${after} ms` : ''}`, true, after);
+      }
+      throw new AiError('provider', `Gemini HTTP ${res.status}: ${raw.slice(0, 300)}`, res.status >= 500);
     }
     let data: any;
     try {
@@ -109,12 +116,31 @@ export class GeminiProvider implements LlmProvider {
   }
 }
 
-/** Run a model call; on failure retry once (spec AI-06), then rethrow. */
-export async function withOneRetry<T>(fn: () => Promise<T>): Promise<{ value: T; attempts: number }> {
+export const RATE_LIMIT_WAIT_MS = 2000;
+export const RATE_LIMIT_MAX_WAIT_MS = 5000;
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Run a model call; on failure retry once (spec AI-06), then rethrow so the
+ * caller falls back. On a rate limit we wait before the retry (2 s, or what the
+ * provider asks if that is at most 5 s). If the provider asks for longer, we do
+ * not retry: the person gets the fallback at once instead of a frozen screen.
+ */
+export async function withOneRetry<T>(
+  fn: () => Promise<T>,
+  opts: { wait?: (ms: number) => Promise<void> } = {},
+): Promise<{ value: T; attempts: number }> {
+  const wait = opts.wait ?? sleep;
   try {
     return { value: await fn(), attempts: 1 };
   } catch (e) {
     if (e instanceof AiError && !e.retryable) throw e;
+    if (e instanceof AiError && e.code === 'rate_limited') {
+      const ms = e.retryAfterMs ?? RATE_LIMIT_WAIT_MS;
+      if (ms > RATE_LIMIT_MAX_WAIT_MS) throw e;
+      await wait(ms);
+    }
     return { value: await fn(), attempts: 2 };
   }
 }

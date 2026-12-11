@@ -113,12 +113,16 @@ if (only !== 'search') {
   };
 }
 
+// Only live runs (or --save) are written: they are the evidence for the test report.
+const save = live || process.argv.includes('--save');
 const outDir = resolve(casesDir, 'results');
-mkdirSync(outDir, { recursive: true });
 const out = resolve(outDir, `${report.createdAt.replace(/[:.]/g, '-')}-${report.mode}.json`);
-writeFileSync(out, JSON.stringify(report, null, 2) + '\n');
+if (save) {
+  mkdirSync(outDir, { recursive: true });
+  writeFileSync(out, JSON.stringify(report, null, 2) + '\n');
+}
 const pct = (x: number | null) => (x === null ? '-' : `${Math.round(x * 100)}%`);
 console.log('\n==== summary', report.mode, report.model ?? '');
 if (report.search) console.log(`search  n=${report.search.n} exact=${pct(report.search.exact)} fields=${JSON.stringify(report.search.fields)} fallbacks=${report.search.fallbacks}`);
 if (report.inspect) console.log(`inspect n=${report.inspect.n} pass=${pct(report.inspect.passRate)} recall=${pct(report.inspect.recall)} precision(labelled)=${pct(report.inspect.precisionOnLabelledFeatures)} must_not_violations=${report.inspect.mustNotViolations} request_coverage=${pct(report.inspect.requestCoverage)} fallbacks=${report.inspect.fallbacks}`);
-console.log('saved', out.replace(root + '/', ''));
+console.log(save ? `saved ${out.replace(root + '/', '')}` : 'not saved (offline run; add --save to keep it)');

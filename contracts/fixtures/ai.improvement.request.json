@@ -42,7 +42,8 @@
       "unit": "cm",
       "instruction": {
         "en": "Open the door to 90° and measure the clear opening between the door face and the opposite stop.",
-        "fr": "Ouvrez la porte à 90° et mesurez l'ouverture libre entre la face de la porte et la butée opposée."
+        "fr": "Ouvrez la porte à 90° et mesurez l'ouverture libre entre la face de la porte et la butée opposée.",
+        "ar": "افتح الباب بزاوية 90° وقِس الفتحة الصافية بين وجه الباب والحاجز المقابل."
       },
       "reason": "Door width cannot be read from a photo or review; a tape measurement is needed to compare with each person’s needs."
     },
@@ -52,7 +53,8 @@
       "unit": "cm",
       "instruction": {
         "en": "Measure the ramp's total rise and horizontal length; the server computes the slope.",
-        "fr": "Mesurez la hauteur totale et la longueur horizontale de la rampe ; la pente est calculée par le serveur."
+        "fr": "Mesurez la hauteur totale et la longueur horizontale de la rampe ; la pente est calculée par le serveur.",
+        "ar": "قِس الارتفاع الكلي للمنحدر وطوله الأفقي؛ يحسب الخادم الميل."
       },
       "reason": "A ramp is visible or reported, but its gradient, width and landings are unknown."
     },
@@ -62,7 +64,8 @@
       "unit": null,
       "instruction": {
         "en": "Upload one wide photo showing the full route from the street to inside the entrance.",
-        "fr": "Ajoutez une photo large montrant tout le trajet, de la rue jusqu'à l'intérieur de l'entrée."
+        "fr": "Ajoutez une photo large montrant tout le trajet, de la rue jusqu'à l'intérieur de l'entrée.",
+        "ar": "أضف صورة واسعة تُظهر المسار كاملًا من الشارع إلى داخل المدخل."
       },
       "reason": "A ramp or steps alone do not show whether the whole route is step-free."
     }

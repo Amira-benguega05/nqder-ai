@@ -4,7 +4,7 @@ import type { Registry } from './registry.js';
 import type { ModelSchema } from './provider.js';
 import type { Section } from './types.js';
 
-export const INSPECT_PROMPT_VERSION = 'inspect.v1';
+export const INSPECT_PROMPT_VERSION = 'inspect.v2';
 export const SEARCH_PROMPT_VERSION = 'search.v2';
 
 const DARIJA_GLOSSARY = `Darija / Arabic hints (Algerian, Latin or Arabic script):
@@ -39,7 +39,7 @@ Rules:
 6. A ramp does not prove a step-free entrance. A WC sign or grab bar does not prove a usable WC. When only part is visible, add an observation with polarity "uncertain" and a follow-up request.
 7. Never claim legal compliance, certification or that a venue "is accessible".
 8. Quietness (quiet_hours) can only come from a review that states it with a time; never from a photo.
-9. "requests": concrete follow-up evidence the owner should provide (a specific photo angle, a tape measurement in cm, a step count, or a dated note). Write instruction_en and instruction_fr.
+9. "requests": concrete follow-up evidence the owner should provide (a specific photo angle, a tape measurement in cm, a step count, or a dated note). Write instruction_en, instruction_fr and instruction_ar (Modern Standard Arabic), short and concrete.
 10. "unsupported": short names of accessibility topics mentioned that are not in the allowed list (e.g. "elevator", "braille").
 11. If nothing relevant is visible or stated, return empty lists.
 
@@ -88,9 +88,10 @@ export function inspectModelSchema(reg: Registry): ModelSchema {
             kind: { type: 'STRING', enum: ['photo', 'measurement', 'count', 'note'] },
             instruction_en: { type: 'STRING' },
             instruction_fr: { type: 'STRING' },
+            instruction_ar: { type: 'STRING' },
             reason: { type: 'STRING' },
           },
-          required: ['feature_id', 'kind', 'instruction_en', 'instruction_fr', 'reason'],
+          required: ['feature_id', 'kind', 'instruction_en', 'instruction_fr', 'instruction_ar', 'reason'],
         },
       },
       unsupported: { type: 'ARRAY', items: { type: 'STRING' } },

@@ -60,7 +60,7 @@ export interface ModelInspectOutput {
     feature_id: string; observation: string; polarity: string; value: number | null;
     source: string; quote: string | null; visible_cue: string | null;
   }[];
-  requests: { feature_id: string; kind: string; instruction_en: string; instruction_fr: string; reason: string }[];
+  requests: { feature_id: string; kind: string; instruction_en: string; instruction_fr: string; instruction_ar?: string; reason: string }[];
   unsupported: string[];
 }
 

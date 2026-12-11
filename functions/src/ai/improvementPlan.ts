@@ -4,6 +4,7 @@
 // No model call: the spec makes AI wording optional, and this keeps every
 // action traceable to a vetted snippet.
 import { loadRegistry, type GuidelineSnippet, type Registry } from './registry.js';
+import { RATIONALE, withArabic } from './i18n.js';
 import type {
   EvidenceState, ImprovementItem, ImprovementPriority, ImprovementRequest, ImprovementResponse, Localized,
 } from './types.js';
@@ -12,32 +13,6 @@ export const IMPROVEMENT_TEMPLATE_VERSION = 'improve.v1';
 
 const ORDER: ImprovementPriority[] = ['critical_barrier', 'critical_gap', 'evidence_gap', 'preference'];
 
-const RATIONALE: Record<string, Localized> = {
-  barrier: {
-    en: 'A moderator verified this barrier. People who need this feature are told the venue is incompatible.',
-    fr: 'Un modérateur a vérifié cet obstacle. Les personnes qui ont besoin de ce critère voient le lieu comme incompatible.',
-  },
-  reported: {
-    en: 'A problem was reported but not verified. Current evidence cannot establish compatibility.',
-    fr: "Un problème a été signalé mais pas vérifié. Les preuves actuelles ne permettent pas d'établir la compatibilité.",
-  },
-  conflict: {
-    en: 'Reports disagree, so this feature cannot count as a match until it is rechecked.',
-    fr: "Les signalements se contredisent : ce critère ne peut pas compter tant qu'il n'est pas revérifié.",
-  },
-  stale: {
-    en: 'The last verification has expired. People see "needs recheck" until new evidence is verified.',
-    fr: 'La dernière vérification a expiré. Les personnes voient « à revérifier » tant que de nouvelles preuves ne sont pas vérifiées.',
-  },
-  unknown: {
-    en: 'No verified evidence yet. Anyone who needs this feature sees "needs confirmation".',
-    fr: "Aucune preuve vérifiée. Toute personne qui a besoin de ce critère voit « à confirmer ».",
-  },
-  preference: {
-    en: 'Optional information that helps people choose; it never blocks a match.',
-    fr: "Information facultative qui aide à choisir ; elle ne bloque jamais une correspondance.",
-  },
-};
 
 function pickSnippet(reg: Registry, featureId: string): GuidelineSnippet | undefined {
   const all = reg.guidelines.filter((g) => g.feature_id === featureId);
@@ -96,7 +71,7 @@ export function improvementPlan(req: ImprovementRequest, reg: Registry = loadReg
       venueId: req.venueId,
       feature_id: f.id,
       issue,
-      action: snippet?.action ?? aiRequest?.instruction ?? { en: `Provide verified evidence for ${f.labels.en ?? f.id}.` },
+      action: snippet ? withArabic(snippet.id, snippet.action) : aiRequest?.instruction ?? { en: `Provide verified evidence for ${f.labels.en ?? f.id}.` },
       rationale,
       priority,
       status: 'open',
@@ -111,7 +86,7 @@ export function improvementPlan(req: ImprovementRequest, reg: Registry = loadReg
     ORDER.indexOf(a.priority) - ORDER.indexOf(b.priority)
     || (reg.feature(a.feature_id)!.priority - reg.feature(b.feature_id)!.priority));
 
-  const notes = reg.guidelines.filter((g) => g.feature_id === '*').map((g) => g.action);
+  const notes = reg.guidelines.filter((g) => g.feature_id === '*').map((g) => withArabic(g.id, g.action));
 
   return {
     venueId: req.venueId,

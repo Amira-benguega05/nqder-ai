@@ -6,7 +6,7 @@ import { loadRegistry } from '../src/ai/registry.js';
 import { sanitizeInspection, applyEvidenceRules, inspectContribution } from '../src/ai/inspectContribution.js';
 import { buildFilters, parseSearch } from '../src/ai/parseSearch.js';
 import { improvementPlan } from '../src/ai/improvementPlan.js';
-import { AiError, type LlmProvider } from '../src/ai/provider.js';
+import { AiError, withOneRetry, type LlmProvider } from '../src/ai/provider.js';
 import type { InspectRequest } from '../src/ai/types.js';
 
 const reg = loadRegistry();
@@ -204,4 +204,63 @@ test('a normal review number is kept but does not cancel the tape-measurement re
   ], requests: [], unsupported: [] }), reg);
   assert.equal(res.observations[0].value, 80);
   assert.ok(res.requests.some((q) => q.feature_id === 'door_clearance' && q.kind === 'measurement'));
+});
+
+// ---------------------------------------------------------------- rate limits
+
+test('rate limit: waits 2 s (or the provider delay up to 5 s) before the single retry', async () => {
+  const waits: number[] = [];
+  let calls = 0;
+  const r = await withOneRetry(async () => {
+    if (++calls === 1) throw new AiError('rate_limited', '429', true, null);
+    return 'ok';
+  }, { wait: async (ms) => { waits.push(ms); } });
+  assert.equal(r.value, 'ok');
+  assert.equal(r.attempts, 2);
+  assert.deepEqual(waits, [2000]);
+
+  calls = 0;
+  await withOneRetry(async () => { if (++calls === 1) throw new AiError('rate_limited', '429', true, 4000); return 'ok'; },
+    { wait: async (ms) => { waits.push(ms); } });
+  assert.equal(waits.at(-1), 4000);
+});
+
+test('rate limit asking for a long wait: no retry, caller falls back immediately', async () => {
+  let calls = 0;
+  await assert.rejects(() => withOneRetry(async () => { calls++; throw new AiError('rate_limited', '429', true, 30000); },
+    { wait: async () => { throw new Error('should not wait'); } }));
+  assert.equal(calls, 1);
+});
+
+test('other errors retry immediately without waiting', async () => {
+  let calls = 0;
+  const r = await withOneRetry(async () => { if (++calls === 1) throw new AiError('invalid_output', 'bad'); return 1; },
+    { wait: async () => { throw new Error('should not wait'); } });
+  assert.equal(r.attempts, 2);
+});
+
+// ---------------------------------------------------------------- Arabic
+
+test('every fixed follow-up request has fr, en and ar instructions', () => {
+  for (const section of ['entrance', 'interior', 'wc', 'parking', 'seating'] as const) {
+    const obs = [{ feature_id: 'ramp', observation: 'x', polarity: 'positive' as const, value: null, unit: null, source: 'photo' as const, quote: null, visible_cue: 'x', status: 'pending' as const },
+      { feature_id: 'stairs', observation: 'x', polarity: 'negative' as const, value: null, unit: 'steps', source: 'photo' as const, quote: null, visible_cue: 'x', status: 'pending' as const }];
+    for (const q of applyEvidenceRules(section, obs, [], reg)) {
+      assert.ok(q.instruction.fr && q.instruction.en && q.instruction.ar, `${section}/${q.feature_id}/${q.kind}`);
+    }
+  }
+});
+
+test('model instruction_ar is kept on model requests', () => {
+  const r = sanitizeInspection({ observations: [], requests: [
+    { feature_id: 'door_clearance', kind: 'measurement', instruction_en: 'Measure', instruction_fr: 'Mesurez', instruction_ar: 'قِس عرض الباب', reason: 'x' },
+  ], unsupported: [] }, req({ reviewText: 'x' }), reg);
+  assert.equal(r.requests[0].instruction.ar, 'قِس عرض الباب');
+});
+
+test('every checklist item has Arabic action and rationale', () => {
+  const plan = improvementPlan({ venueId: 'v1', features: [], now: '2026-12-11T12:00:00Z' }, reg);
+  assert.ok(plan.items.length >= 8);
+  for (const i of plan.items) assert.ok(i.action.ar && i.rationale.ar, i.feature_id);
+  for (const n of plan.notes) assert.ok(n.ar);
 });

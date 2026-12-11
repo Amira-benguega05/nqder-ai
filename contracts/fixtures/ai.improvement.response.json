@@ -8,11 +8,13 @@
       "issue": "reported: reported_narrow (\"lbab dayeq\")",
       "action": {
         "fr": "Ouvrez la porte à 90° et mesurez l'ouverture libre entre la face de la porte et la butée opposée.",
-        "en": "Open the door to 90° and measure the clear opening between the door face and the opposite stop."
+        "en": "Open the door to 90° and measure the clear opening between the door face and the opposite stop.",
+        "ar": "افتح الباب بزاوية 90° وقِس الفتحة الصافية بين وجه الباب والحاجز المقابل."
       },
       "rationale": {
         "en": "A problem was reported but not verified. Current evidence cannot establish compatibility.",
-        "fr": "Un problème a été signalé mais pas vérifié. Les preuves actuelles ne permettent pas d'établir la compatibilité."
+        "fr": "Un problème a été signalé mais pas vérifié. Les preuves actuelles ne permettent pas d'établir la compatibilité.",
+        "ar": "تم الإبلاغ عن مشكلة دون التحقق منها. الأدلة الحالية لا تكفي لإثبات الملاءمة."
       },
       "priority": "critical_gap",
       "status": "open",
@@ -36,11 +38,13 @@
       "issue": "no evidence",
       "action": {
         "fr": "Comptez les marches sur chaque accès et indiquez si une autre entrée les évite.",
-        "en": "Count steps on each route and say whether another entrance avoids them."
+        "en": "Count steps on each route and say whether another entrance avoids them.",
+        "ar": "عُدّ الدرجات في كل مسار وبيّن إن كان هناك مدخل آخر يتجنبها."
       },
       "rationale": {
         "en": "No verified evidence yet. Anyone who needs this feature sees \"needs confirmation\".",
-        "fr": "Aucune preuve vérifiée. Toute personne qui a besoin de ce critère voit « à confirmer »."
+        "fr": "Aucune preuve vérifiée. Toute personne qui a besoin de ce critère voit « à confirmer ».",
+        "ar": "لا توجد أدلة متحقق منها بعد. من يحتاج هذا المعيار يرى «يحتاج تأكيدًا»."
       },
       "priority": "critical_gap",
       "status": "open",
@@ -65,11 +69,13 @@
       "issue": "no evidence",
       "action": {
         "fr": "Vérifiez séparément trois éléments : largeur de porte, espace de rotation intérieur, barres d'appui latérale et arrière. Un panneau seul ne suffit pas.",
-        "en": "Check three parts separately: door width, turning space inside, grab bars on side and rear walls. A sign alone does not count."
+        "en": "Check three parts separately: door width, turning space inside, grab bars on side and rear walls. A sign alone does not count.",
+        "ar": "تحقق من ثلاثة عناصر بشكل منفصل: عرض الباب، مساحة الدوران في الداخل، مقابض الاستناد على الجدار الجانبي والخلفي. اللافتة وحدها لا تكفي."
       },
       "rationale": {
         "en": "No verified evidence yet. Anyone who needs this feature sees \"needs confirmation\".",
-        "fr": "Aucune preuve vérifiée. Toute personne qui a besoin de ce critère voit « à confirmer »."
+        "fr": "Aucune preuve vérifiée. Toute personne qui a besoin de ce critère voit « à confirmer ».",
+        "ar": "لا توجد أدلة متحقق منها بعد. من يحتاج هذا المعيار يرى «يحتاج تأكيدًا»."
       },
       "priority": "critical_gap",
       "status": "open",
@@ -97,11 +103,13 @@
       "issue": "reported, needs verification: reported_present",
       "action": {
         "fr": "Mesurez la hauteur totale et la longueur horizontale de la rampe ; la pente est calculée par le serveur.",
-        "en": "Measure the ramp's total rise and horizontal length; the server computes the slope."
+        "en": "Measure the ramp's total rise and horizontal length; the server computes the slope.",
+        "ar": "قِس الارتفاع الكلي للمنحدر وطوله الأفقي؛ يحسب الخادم الميل."
       },
       "rationale": {
         "en": "No verified evidence yet. Anyone who needs this feature sees \"needs confirmation\".",
-        "fr": "Aucune preuve vérifiée. Toute personne qui a besoin de ce critère voit « à confirmer »."
+        "fr": "Aucune preuve vérifiée. Toute personne qui a besoin de ce critère voit « à confirmer ».",
+        "ar": "لا توجد أدلة متحقق منها بعد. من يحتاج هذا المعيار يرى «يحتاج تأكيدًا»."
       },
       "priority": "critical_gap",
       "status": "open",
@@ -129,11 +137,13 @@
       "issue": "no evidence",
       "action": {
         "fr": "Mesurez le point le plus étroit entre l'entrée, les tables et les toilettes.",
-        "en": "Measure the narrowest point on the route from entrance to seating and WC."
+        "en": "Measure the narrowest point on the route from entrance to seating and WC.",
+        "ar": "قِس أضيق نقطة على المسار من المدخل إلى الطاولات والمرحاض."
       },
       "rationale": {
         "en": "No verified evidence yet. Anyone who needs this feature sees \"needs confirmation\".",
-        "fr": "Aucune preuve vérifiée. Toute personne qui a besoin de ce critère voit « à confirmer »."
+        "fr": "Aucune preuve vérifiée. Toute personne qui a besoin de ce critère voit « à confirmer ».",
+        "ar": "لا توجد أدلة متحقق منها بعد. من يحتاج هذا المعيار يرى «يحتاج تأكيدًا»."
       },
       "priority": "evidence_gap",
       "status": "open",
@@ -157,11 +167,13 @@
       "issue": "no evidence",
       "action": {
         "fr": "Mesurez la hauteur libre sous une table et l'espace au sol à côté.",
-        "en": "Measure the free height under one table and the floor space beside it."
+        "en": "Measure the free height under one table and the floor space beside it.",
+        "ar": "قِس الارتفاع الحر تحت إحدى الطاولات والمساحة الأرضية بجانبها."
       },
       "rationale": {
         "en": "No verified evidence yet. Anyone who needs this feature sees \"needs confirmation\".",
-        "fr": "Aucune preuve vérifiée. Toute personne qui a besoin de ce critère voit « à confirmer »."
+        "fr": "Aucune preuve vérifiée. Toute personne qui a besoin de ce critère voit « à confirmer ».",
+        "ar": "لا توجد أدلة متحقق منها بعد. من يحتاج هذا المعيار يرى «يحتاج تأكيدًا»."
       },
       "priority": "evidence_gap",
       "status": "open",
@@ -189,11 +201,13 @@
       "issue": "no dated information",
       "action": {
         "fr": "Ajoutez des créneaux calmes datés (par exemple les matins en semaine).",
-        "en": "Add dated quiet periods (for example weekday mornings)."
+        "en": "Add dated quiet periods (for example weekday mornings).",
+        "ar": "أضف فترات هادئة مؤرخة (مثلًا صباح أيام الأسبوع)."
       },
       "rationale": {
         "en": "Optional information that helps people choose; it never blocks a match.",
-        "fr": "Information facultative qui aide à choisir ; elle ne bloque jamais une correspondance."
+        "fr": "Information facultative qui aide à choisir ; elle ne bloque jamais une correspondance.",
+        "ar": "معلومة اختيارية تساعد على الاختيار، ولا تمنع أي تطابق أبدًا."
       },
       "priority": "preference",
       "status": "open",
@@ -214,7 +228,8 @@
   "notes": [
     {
       "fr": "Les normes techniques algériennes s'appliquent. Consultez un expert qualifié avant toute déclaration de conformité.",
-      "en": "Algerian technical norms apply. Ask a qualified assessor before any compliance statement."
+      "en": "Algerian technical norms apply. Ask a qualified assessor before any compliance statement.",
+      "ar": "تنطبق المعايير التقنية الجزائرية. استشر خبيرًا مؤهلًا قبل أي تصريح بالمطابقة."
     }
   ],
   "meta": {

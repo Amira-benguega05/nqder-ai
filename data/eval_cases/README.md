@@ -9,7 +9,7 @@ Options: `--only search|inspect`, `--file <name>.json`, `--delay 1500` (ms betwe
 | `dev_search.json`, `dev_inspect.json` | M1 | Development cases from the V3 test table. Used while writing prompts, so **not** a fair accuracy measure. |
 | `heldout_search.json`, `heldout_inspect.json` | **M6** | Held-out cases (≥20 inspection, 8–12 search), never shown to M1 while tuning prompts. Report these numbers. |
 
-Results are written to `results/<timestamp>-<mode>.json` with sample size, per-case pass/fail and metrics.
+Live runs (or `--save`) are written to `results/<timestamp>-<mode>.json` with sample size, per-case pass/fail and metrics.
 
 ## Format
 
