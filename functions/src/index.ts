@@ -24,6 +24,8 @@ let ai: ReturnType<typeof createAi> | undefined;
 const getAi = () => (ai ??= createAi()); // lazily, once the secret is in process.env
 
 const ID_RE = /^[A-Za-z0-9_-]{1,128}$/;
+// Storage file name: an id plus an optional image extension (abc123 or abc123.jpg). No other dots, so no "../".
+const MEDIA_ID_RE = /^[A-Za-z0-9_-]{1,128}(\.(jpg|jpeg|png|webp|heic))?$/i;
 const MAX_QUERY_CHARS = 500;
 
 // ------------------------------------------------------------ input helpers
@@ -35,6 +37,13 @@ function obj(data: unknown): Record<string, unknown> {
 
 function id(v: unknown, field: string): string {
   if (typeof v !== 'string' || !ID_RE.test(v)) throw appError('INVALID_ARGUMENT', `${field} must be an id ([A-Za-z0-9_-], max 128)`);
+  return v;
+}
+
+function mediaIdOf(v: unknown): string {
+  if (typeof v !== 'string' || !MEDIA_ID_RE.test(v)) {
+    throw appError('INVALID_ARGUMENT', 'mediaId must be an id with an optional image extension (e.g. abc123.jpg)');
+  }
   return v;
 }
 
@@ -95,7 +104,8 @@ export const parseSearch = onCall(
  * (status "pending"); nothing here changes verified venue state.
  *
  * Input: { venueId, section, reviewText?, mediaId? }
- *   mediaId = file name the app uploaded to Storage at media/{uid}/{mediaId}.
+ *   mediaId = file name the app uploaded to Storage at media/{uid}/{mediaId},
+ *   with or without an image extension (abc123 or abc123.jpg).
  * TODO(BE-04): role check (venue owner or citizen), write pending observations
  * + modelVersion/promptVersion to Firestore.
  */
@@ -110,7 +120,7 @@ export const inspectContribution = onCall(
     }
     const section = d.section as Section;
     const reviewText = optString(d.reviewText, 'reviewText');
-    const mediaId = d.mediaId === undefined || d.mediaId === null ? null : id(d.mediaId, 'mediaId');
+    const mediaId = d.mediaId === undefined || d.mediaId === null ? null : mediaIdOf(d.mediaId);
     if (!reviewText && !mediaId) throw appError('INVALID_ARGUMENT', 'Send a photo (mediaId), a review, or both');
 
     const image = mediaId ? await loadImage(req.auth.uid, mediaId) : null;
