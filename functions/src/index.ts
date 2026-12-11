@@ -1,0 +1,117 @@
+// Nqder AI backend: callable entry points (M2).
+//
+// Region: europe-west1 (close to the eur3 Firestore). The Flutter app must use
+//   FirebaseFunctions.instanceFor(region: 'europe-west1').
+import { setGlobalOptions } from 'firebase-functions/v2';
+import { onCall, type CallableRequest } from 'firebase-functions/v2/https';
+import { defineSecret } from 'firebase-functions/params';
+import { initializeApp } from 'firebase-admin/app';
+import { getStorage } from 'firebase-admin/storage';
+import { createAi, SECTIONS, type ImageInput, type ProfileNeed, type Section } from './ai/index.js';
+import { appError, withEnvelope } from './common/errors.js';
+
+initializeApp();
+setGlobalOptions({ region: 'europe-west1', maxInstances: 10 });
+
+// Emulator: put GEMINI_API_KEY=... in functions/.secret.local (git-ignored).
+// Deployed: firebase functions:secrets:set GEMINI_API_KEY
+// AI_PROVIDER / AI_MODEL / AI_TIMEOUT_MS are plain settings in functions/.env.
+const GEMINI_API_KEY = defineSecret('GEMINI_API_KEY');
+
+let ai: ReturnType<typeof createAi> | undefined;
+const getAi = () => (ai ??= createAi()); // lazily, once the secret is in process.env
+
+const ID_RE = /^[A-Za-z0-9_-]{1,128}$/;
+const MAX_QUERY_CHARS = 500;
+
+// ------------------------------------------------------------ input helpers
+
+function obj(data: unknown): Record<string, unknown> {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) throw appError('INVALID_ARGUMENT', 'Request body must be an object');
+  return data as Record<string, unknown>;
+}
+
+function id(v: unknown, field: string): string {
+  if (typeof v !== 'string' || !ID_RE.test(v)) throw appError('INVALID_ARGUMENT', `${field} must be an id ([A-Za-z0-9_-], max 128)`);
+  return v;
+}
+
+function optString(v: unknown, field: string): string | null {
+  if (v === undefined || v === null || v === '') return null;
+  if (typeof v !== 'string') throw appError('INVALID_ARGUMENT', `${field} must be a string`);
+  return v;
+}
+
+function profile(v: unknown): ProfileNeed[] {
+  if (v === undefined || v === null) return [];
+  if (!Array.isArray(v)) throw appError('INVALID_ARGUMENT', 'profile must be an array');
+  const known = new Set(getAi().registry.featureIds);
+  return v.map((raw, i) => {
+    const n = obj(raw);
+    if (typeof n.feature_id !== 'string' || !known.has(n.feature_id)) {
+      throw appError('INVALID_FEATURE_ID', `profile[${i}].feature_id is not in the feature registry`);
+    }
+    if (n.level !== 'essential' && n.level !== 'preferred') throw appError('INVALID_ARGUMENT', `profile[${i}].level must be essential or preferred`);
+    const min = n.min_value;
+    if (min !== undefined && min !== null && (typeof min !== 'number' || !Number.isFinite(min) || min < 0)) {
+      throw appError('INVALID_ARGUMENT', `profile[${i}].min_value must be a positive number`);
+    }
+    return { feature_id: n.feature_id, level: n.level, min_value: (min as number | null | undefined) ?? null };
+  });
+}
+
+/** Reads the uploaded photo from Storage: media/{uid}/{mediaId} (see storage.rules). */
+async function loadImage(uid: string, mediaId: string): Promise<ImageInput> {
+  const file = getStorage().bucket().file(`media/${uid}/${mediaId}`);
+  const [exists] = await file.exists();
+  if (!exists) throw appError('NOT_FOUND', `No uploaded photo ${mediaId} for this user`);
+  const [[bytes], [meta]] = await Promise.all([file.download(), file.getMetadata()]);
+  return { mimeType: String(meta.contentType ?? 'image/jpeg'), base64: bytes.toString('base64') };
+}
+
+// ------------------------------------------------------------ callables
+
+/**
+ * parseSearch: free text + saved profile -> editable draft filters.
+ * Guests allowed (anonymous auth or none). The app shows the result for the
+ * user to confirm/edit before calling findMatches.
+ */
+export const parseSearch = onCall(
+  { secrets: [GEMINI_API_KEY], timeoutSeconds: 30 },
+  withEnvelope(async (req: CallableRequest) => {
+    const d = obj(req.data);
+    const query = typeof d.query === 'string' ? d.query.trim() : '';
+    if (!query) throw appError('INVALID_ARGUMENT', 'query is required');
+    if (query.length > MAX_QUERY_CHARS) throw appError('INVALID_ARGUMENT', `query longer than ${MAX_QUERY_CHARS} characters`);
+    return getAi().parseSearch({ query, profile: profile(d.profile) });
+  }),
+);
+
+/**
+ * inspectContribution: photo (mediaId) and/or review -> candidate observations,
+ * evidence gaps and follow-up requests. Everything returned is a proposal
+ * (status "pending"); nothing here changes verified venue state.
+ *
+ * Input: { venueId, section, reviewText?, mediaId? }
+ *   mediaId = file name the app uploaded to Storage at media/{uid}/{mediaId}.
+ * TODO(BE-04): role check (venue owner or citizen), write pending observations
+ * + modelVersion/promptVersion to Firestore.
+ */
+export const inspectContribution = onCall(
+  { secrets: [GEMINI_API_KEY], timeoutSeconds: 60, memory: '512MiB' },
+  withEnvelope(async (req: CallableRequest) => {
+    if (!req.auth) throw appError('UNAUTHENTICATED', 'Sign in to submit evidence');
+    const d = obj(req.data);
+    const venueId = id(d.venueId, 'venueId');
+    if (typeof d.section !== 'string' || !SECTIONS.includes(d.section as Section)) {
+      throw appError('INVALID_ARGUMENT', `section must be one of ${SECTIONS.join(', ')}`);
+    }
+    const section = d.section as Section;
+    const reviewText = optString(d.reviewText, 'reviewText');
+    const mediaId = d.mediaId === undefined || d.mediaId === null ? null : id(d.mediaId, 'mediaId');
+    if (!reviewText && !mediaId) throw appError('INVALID_ARGUMENT', 'Send a photo (mediaId), a review, or both');
+
+    const image = mediaId ? await loadImage(req.auth.uid, mediaId) : null;
+    return getAi().inspectContribution({ venueId, section, reviewText, image, mediaId });
+  }),
+);

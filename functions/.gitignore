@@ -4,3 +4,5 @@ lib/
 .env.*
 !.env.example
 shared/
+.secret.local
+*.local
