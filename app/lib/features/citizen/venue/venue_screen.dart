@@ -6,6 +6,8 @@ import '../../../core/state/app_state.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../contribute/contribute_screen.dart';
+import '../../../core/widgets/venue_photo.dart';
+import '../../../core/theme/app_icons.dart';
 
 /// S3: venue detail. Compatibility reasons, then every fact with its source,
 /// date and expiry, then community stars kept separate.
@@ -82,12 +84,14 @@ class _VenueScreenState extends State<VenueScreen> {
             onPressed: () => Navigator.of(context).push(MaterialPageRoute(
               builder: (_) => ContributeScreen(venue: v),
             )),
-            icon: const Icon(Icons.rate_review_outlined),
+            icon: const Icon(AppIcons.review),
             label: Text(s.addReview),
           ),
           body: ListView(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
             children: [
+              _Gallery(venueId: v.id),
+              const SizedBox(height: Space.xl),
               _Header(venue: v),
               if (data.match != null && data.match!.reasons.isNotEmpty) ...[
                 const SizedBox(height: 20),
@@ -105,8 +109,7 @@ class _VenueScreenState extends State<VenueScreen> {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.info_outline_rounded,
-                      size: 18, color: Tokens.inkSoft),
+                  const Icon(AppIcons.info, size: 18, color: Tokens.inkSoft),
                   const SizedBox(width: 8),
                   Expanded(
                       child: Text(s.notCertification,
@@ -178,7 +181,7 @@ class _Verdict extends StatelessWidget {
       decoration: BoxDecoration(
         color: Tokens.surface,
         borderRadius: BorderRadius.circular(Tokens.radiusL),
-        border: Border.all(color: style.fg, width: 2),
+        boxShadow: Tokens.shadow,
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -304,7 +307,7 @@ class _NeedRow extends StatelessWidget {
             padding: const EdgeInsetsDirectional.only(start: 40, top: 6),
             child: requested
                 ? Row(children: [
-                    const Icon(Icons.schedule_send_rounded,
+                    const Icon(AppIcons.requestSent,
                         size: 18, color: Tokens.inkSoft),
                     const SizedBox(width: 6),
                     Flexible(
@@ -312,7 +315,7 @@ class _NeedRow extends StatelessWidget {
                   ])
                 : TextButton.icon(
                     onPressed: onRequest,
-                    icon: const Icon(Icons.mark_email_unread_outlined),
+                    icon: const Icon(AppIcons.mail),
                     label: Text(s.requestInfo),
                     style: TextButton.styleFrom(padding: EdgeInsets.zero),
                   ),
@@ -336,7 +339,7 @@ class _Ledger extends StatelessWidget {
       decoration: BoxDecoration(
         color: Tokens.surface,
         borderRadius: BorderRadius.circular(Tokens.radiusM),
-        border: Border.all(color: Tokens.line, width: 1.5),
+        boxShadow: Tokens.shadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -461,8 +464,8 @@ class _Community extends StatelessWidget {
                         for (var i = 1; i <= 5; i++)
                           Icon(
                               i <= r.rating
-                                  ? Icons.star_rounded
-                                  : Icons.star_outline_rounded,
+                                  ? AppIcons.star
+                                  : AppIcons.starOutline,
                               size: 18,
                               color: const Color(0xFFB07800)),
                         if (r.visitDate != null) ...[
@@ -485,7 +488,7 @@ class _Community extends StatelessWidget {
           MergeSemantics(
             child: Row(
               children: [
-                const Icon(Icons.call_outlined, color: Tokens.sea),
+                const Icon(AppIcons.phone, color: Tokens.sea),
                 const SizedBox(width: 10),
                 Text('${s.contact}: ', style: t.titleMedium),
                 Directionality(
@@ -497,6 +500,68 @@ class _Community extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// Swipeable photos with a "1 / 3" counter; a calm placeholder when none.
+class _Gallery extends StatefulWidget {
+  const _Gallery({required this.venueId});
+  final String venueId;
+
+  @override
+  State<_Gallery> createState() => _GalleryState();
+}
+
+class _GalleryState extends State<_Gallery> {
+  int _page = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<List<String>>(
+      future: VenuePhotos.of(widget.venueId),
+      builder: (context, snap) {
+        final n = (snap.data ?? const []).length;
+        return AspectRatio(
+          aspectRatio: 4 / 3,
+          child: ExcludeSemantics(
+            child: Stack(
+              children: [
+                if (n <= 1)
+                  VenuePhoto(venueId: widget.venueId)
+                else
+                  PageView.builder(
+                    itemCount: n,
+                    onPageChanged: (i) => setState(() => _page = i),
+                    itemBuilder: (_, i) => Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 2),
+                      child: VenuePhoto(venueId: widget.venueId, index: i),
+                    ),
+                  ),
+                if (n > 1)
+                  PositionedDirectional(
+                    bottom: Space.m,
+                    end: Space.m,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: const Color(0xB317201E),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text('${_page + 1} / $n',
+                          textDirection: TextDirection.ltr,
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600)),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

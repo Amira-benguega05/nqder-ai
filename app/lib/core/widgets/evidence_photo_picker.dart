@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import '../data/repository.dart';
 import '../l10n/strings.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_icons.dart';
 
 /// Shared upload component (M3 and M4): section, photo and explicit consent.
 /// Reports the current photo through [onChanged]; null when there is none.
@@ -15,11 +16,22 @@ class EvidencePhotoPicker extends StatefulWidget {
     required this.onChanged,
     this.showConsentError = false,
     this.initialSection = 'entrance',
+    this.showSection = true,
+    this.showConsent = true,
+    this.externalConsent = false,
   });
 
   final ValueChanged<EvidencePhoto?> onChanged;
   final bool showConsentError;
   final String initialSection;
+
+  /// Hide the section menu when the screen already asks for the section.
+  final bool showSection;
+
+  /// Hide the checkbox when the screen asks for one consent covering photo
+  /// and text; [externalConsent] then carries that answer.
+  final bool showConsent;
+  final bool externalConsent;
 
   static const sections = ['entrance', 'interior', 'wc', 'parking', 'seating'];
 
@@ -54,8 +66,8 @@ class _EvidencePhotoPickerState extends State<EvidencePhotoPicker> {
     widget.onChanged(EvidencePhoto(
       bytes: _bytes!,
       fileName: _file!.name,
-      section: _section,
-      consent: _consent,
+      section: widget.showSection ? _section : widget.initialSection,
+      consent: widget.showConsent ? _consent : widget.externalConsent,
     ));
   }
 
@@ -70,7 +82,7 @@ class _EvidencePhotoPickerState extends State<EvidencePhotoPicker> {
           children: [
             ListTile(
               minTileHeight: 56,
-              leading: const Icon(Icons.photo_camera_outlined),
+              leading: const Icon(AppIcons.camera),
               title: Text(s.takePhoto),
               onTap: () {
                 Navigator.pop(ctx);
@@ -79,7 +91,7 @@ class _EvidencePhotoPickerState extends State<EvidencePhotoPicker> {
             ),
             ListTile(
               minTileHeight: 56,
-              leading: const Icon(Icons.photo_library_outlined),
+              leading: const Icon(AppIcons.gallery),
               title: Text(s.chooseFromGallery),
               onTap: () {
                 Navigator.pop(ctx);
@@ -94,6 +106,17 @@ class _EvidencePhotoPickerState extends State<EvidencePhotoPicker> {
   }
 
   @override
+  void didUpdateWidget(EvidencePhotoPicker old) {
+    super.didUpdateWidget(old);
+    if (old.externalConsent != widget.externalConsent ||
+        old.initialSection != widget.initialSection) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _emit();
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final s = S.of(context);
     final t = Theme.of(context).textTheme;
@@ -101,23 +124,24 @@ class _EvidencePhotoPickerState extends State<EvidencePhotoPicker> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        DropdownButtonFormField<String>(
-          value: _section,
-          decoration: InputDecoration(labelText: s.photoSection),
-          items: [
-            for (final sec in EvidencePhotoPicker.sections)
-              DropdownMenuItem(value: sec, child: Text(s.section(sec))),
-          ],
-          onChanged: (v) {
-            setState(() => _section = v ?? _section);
-            _emit();
-          },
-        ),
-        const SizedBox(height: 12),
+        if (widget.showSection)
+          DropdownButtonFormField<String>(
+            value: _section,
+            decoration: InputDecoration(labelText: s.photoSection),
+            items: [
+              for (final sec in EvidencePhotoPicker.sections)
+                DropdownMenuItem(value: sec, child: Text(s.section(sec))),
+            ],
+            onChanged: (v) {
+              setState(() => _section = v ?? _section);
+              _emit();
+            },
+          ),
+        if (widget.showSection) const SizedBox(height: 12),
         if (_file == null)
           OutlinedButton.icon(
             onPressed: _chooseSource,
-            icon: const Icon(Icons.add_a_photo_outlined),
+            icon: const Icon(AppIcons.addPhoto),
             label: Text(s.addPhoto),
           )
         else ...[
@@ -143,33 +167,34 @@ class _EvidencePhotoPickerState extends State<EvidencePhotoPicker> {
                 });
                 _emit();
               },
-              icon: const Icon(Icons.delete_outline_rounded),
+              icon: const Icon(AppIcons.delete),
               label: Text(s.removePhoto),
             ),
           ),
-          Container(
-            decoration: BoxDecoration(
-              color: Tokens.surface,
-              borderRadius: BorderRadius.circular(Tokens.radiusM),
-              border: Border.all(
-                color: widget.showConsentError && !_consent
-                    ? Tokens.noFg
-                    : Tokens.line,
-                width: 1.5,
+          if (widget.showConsent)
+            Container(
+              decoration: BoxDecoration(
+                color: Tokens.surface,
+                borderRadius: BorderRadius.circular(Tokens.radiusM),
+                border: Border.all(
+                  color: widget.showConsentError && !_consent
+                      ? Tokens.noFg
+                      : Tokens.line,
+                  width: 1.5,
+                ),
+              ),
+              child: CheckboxListTile(
+                value: _consent,
+                onChanged: (v) {
+                  setState(() => _consent = v ?? false);
+                  _emit();
+                },
+                controlAffinity: ListTileControlAffinity.leading,
+                title: Text(s.consentLabel, style: t.bodyLarge),
+                subtitle: Text(s.consentHelp, style: t.bodyMedium),
               ),
             ),
-            child: CheckboxListTile(
-              value: _consent,
-              onChanged: (v) {
-                setState(() => _consent = v ?? false);
-                _emit();
-              },
-              controlAffinity: ListTileControlAffinity.leading,
-              title: Text(s.consentLabel, style: t.bodyLarge),
-              subtitle: Text(s.consentHelp, style: t.bodyMedium),
-            ),
-          ),
-          if (widget.showConsentError && !_consent)
+          if (widget.showConsent && widget.showConsentError && !_consent)
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Semantics(

@@ -1,0 +1,485 @@
+import '../models/models.dart';
+import 'strings.dart';
+
+/// Establishment and moderation copy. Fixed texts (consent, AI label,
+/// non-certification, recognition) follow docs/product_decisions/trust.md.
+extension OwnerStrings on S {
+  String get modeCitizen => tr('modeCitizen');
+  String get modeOwner => tr('modeOwner');
+  String get modeModerator => tr('modeModerator');
+
+  String get ownerTitle => tr('ownerTitle');
+  String ownerSignedIn(String venue) =>
+      tr('ownerSignedIn').replaceAll('{v}', venue);
+  String coverage(int n, int m) =>
+      tr('coverage').replaceAll('{n}', '$n').replaceAll('{m}', '$m');
+  String get startInspection => tr('startInspection');
+  String get inspectionIntro => tr('inspectionIntro');
+  String get checklistTitle => tr('checklistTitle');
+  String get checklistIntro => tr('checklistIntro');
+  String get seeChecklist => tr('seeChecklist');
+  String get recognitionTitle => tr('recognitionTitle');
+  String get recognitionNone => tr('recognitionNone');
+  String get recognitionNoneTitle => tr('recognitionNoneTitle');
+  String recognitionText(String date, String criteria, String until) =>
+      tr('recognitionText')
+          .replaceAll('{d}', date)
+          .replaceAll('{c}', criteria)
+          .replaceAll('{e}', until);
+  String get noOwnedVenue => tr('noOwnedVenue');
+
+  String get inspectTitle => tr('inspectTitle');
+  String get inspectSection => tr('inspectSection');
+  String get inspectReview => tr('inspectReview');
+  String get inspectReviewHint => tr('inspectReviewHint');
+  String get analyze => tr('analyze');
+  String get analyzing => tr('analyzing');
+  String get needInput => tr('needInput');
+  String get inspectConsentRequired => tr('inspectConsentRequired');
+
+  String get findingsTitle => tr('findingsTitle');
+  String get aiLabel => tr('aiLabel');
+  String get recordedBadge => tr('recordedBadge');
+  String obsSource(String source) => tr('obsSource_$source');
+  String obsLabel(String observation) => tr('obs_$observation');
+  String get notEstablished => tr('notEstablished');
+  String get keepFinding => tr('keepFinding');
+  String get discardFinding => tr('discardFinding');
+  String get discarded => tr('discarded');
+  String get requestsTitle => tr('requestsTitle');
+  String get provide => tr('provide');
+  String get provided => tr('provided');
+  String get submitFindings => tr('submitFindings');
+  String get findingsSent => tr('findingsSent');
+  String get noFindings => tr('noFindings');
+  String get kindPhoto => tr('kindPhoto');
+  String get kindMeasurement => tr('kindMeasurement');
+
+  String get followTitle => tr('followTitle');
+  String get valueLabel => tr('valueLabel');
+  String get measuredOnLabel => tr('measuredOnLabel');
+  String get notesLabel => tr('notesLabel');
+  String get ownerCannotVerify => tr('ownerCannotVerify');
+  String get submitMeasure => tr('submitMeasure');
+  String get measureSent => tr('measureSent');
+  String get valueInvalid => tr('valueInvalid');
+  String get addEvidencePhoto => tr('addEvidencePhoto');
+
+  String priority(ChecklistPriority p) => tr('prio_${p.name}');
+  String status(ChecklistStatus st) => tr('status_${st.name}');
+  String get actionLabel => tr('actionLabel');
+  String get evidenceNeeded => tr('evidenceNeeded');
+  String get referenceLabel => tr('referenceLabel');
+  String get referenceNote => tr('referenceNote');
+  String get provideEvidence => tr('provideEvidence');
+  String get doneSection => tr('doneSection');
+
+  String get modTitle => tr('modTitle');
+  String get modIntro => tr('modIntro');
+  String get modEmpty => tr('modEmpty');
+  String get modEmptyBody => tr('modEmptyBody');
+  String get modSignedIn => tr('modSignedIn');
+  String submittedByOwnerOn(String d) =>
+      tr('submittedByOwnerOn').replaceAll('{d}', d);
+  String submittedByOn(String who, String d) =>
+      tr('submittedByOn').replaceAll('{w}', who).replaceAll('{d}', d);
+  String get approve => tr('approve');
+  String get reject => tr('reject');
+  String get decisionReason => tr('decisionReason');
+  String get reasonHint => tr('reasonHint');
+  String get reasonRequired => tr('reasonRequired');
+  String get approvedMsg => tr('approvedMsg');
+  String get rejectedMsg => tr('rejectedMsg');
+  String get correctedValue => tr('correctedValue');
+  String evidenceKind(String kind) => tr('kind_$kind');
+  String get photoAttached => tr('photoAttached');
+  String get selfReviewError => tr('selfReviewError');
+}
+
+const ownerStrings = <String, Map<String, String>>{
+  'modeCitizen': {'fr': 'Citoyen', 'ar': 'مواطن', 'en': 'Citizen'},
+  'modeOwner': {'fr': 'Établissement', 'ar': 'المؤسسة', 'en': 'Venue'},
+  'modeModerator': {'fr': 'Modération', 'ar': 'المراجعة', 'en': 'Moderation'},
+  'ownerTitle': {'fr': 'Mon établissement', 'ar': 'مؤسستي', 'en': 'My venue'},
+  'ownerSignedIn': {
+    'fr': 'Compte de démonstration : propriétaire de {v}',
+    'ar': 'حساب تجريبي: صاحب {v}',
+    'en': 'Demo account: owner of {v}',
+  },
+  'coverage': {
+    'fr': '{n} contrôles vérifiés sur {m}',
+    'ar': 'تم التحقق من {n} من أصل {m}',
+    'en': '{n} of {m} checks verified',
+  },
+  'startInspection': {
+    'fr': 'Nouvelle inspection',
+    'ar': 'فحص جديد',
+    'en': 'New inspection'
+  },
+  'inspectionIntro': {
+    'fr':
+        'Montrez une partie du lieu. L’IA repère ce qui est visible et vous dit quelle preuve manque.',
+    'ar':
+        'أظهر جزءاً من المكان. يرصد الذكاء الاصطناعي ما هو ظاهر ويخبرك بالدليل الناقص.',
+    'en':
+        'Show part of your venue. The AI spots what is visible and tells you which evidence is missing.',
+  },
+  'checklistTitle': {
+    'fr': 'Plan d’amélioration',
+    'ar': 'خطة التحسين',
+    'en': 'Improvement plan'
+  },
+  'checklistIntro': {
+    'fr':
+        'Les actions les plus importantes d’abord, établies à partir de vos preuves actuelles.',
+    'ar': 'الإجراءات الأهم أولاً، بناءً على أدلتك الحالية.',
+    'en': 'Most important actions first, based on your current evidence.',
+  },
+  'seeChecklist': {
+    'fr': 'Voir tout le plan',
+    'ar': 'عرض الخطة كاملة',
+    'en': 'See the full plan'
+  },
+  'recognitionTitle': {
+    'fr': 'Reconnaissance',
+    'ar': 'الاعتراف',
+    'en': 'Recognition'
+  },
+  'recognitionNoneTitle': {
+    'fr': 'Pas encore de reconnaissance',
+    'ar': 'لا يوجد اعتراف بعد',
+    'en': 'No recognition yet',
+  },
+  'recognitionNone': {
+    'fr':
+        'Elle apparaît quand un modérateur indépendant a vérifié vos preuves. Elle ne s’achète pas.',
+    'ar': 'يظهر عندما يتحقق مشرف مستقل من أدلتك، ولا يمكن شراؤه.',
+    'en':
+        'It appears once an independent moderator has checked your evidence. It cannot be bought.',
+  },
+  'recognitionText': {
+    'fr':
+        'Vérifié par un modérateur indépendant le {d} pour : {c}. Valable jusqu’au {e}.',
+    'ar': 'تحقق منه مراجع مستقل في {d} للمعايير التالية: {c}. صالح حتى {e}.',
+    'en':
+        'Checked by an independent moderator on {d} for: {c}. Valid until {e}.',
+  },
+  'noOwnedVenue': {
+    'fr': 'Aucun établissement n’est lié à ce compte.',
+    'ar': 'لا توجد مؤسسة مرتبطة بهذا الحساب.',
+    'en': 'No venue is linked to this account.',
+  },
+  'inspectTitle': {
+    'fr': 'Inspection guidée',
+    'ar': 'فحص موجّه',
+    'en': 'Guided inspection'
+  },
+  'inspectSection': {
+    'fr': 'Partie inspectée',
+    'ar': 'الجزء المفحوص',
+    'en': 'Part inspected'
+  },
+  'inspectReview': {
+    'fr': 'Ce que vous voulez signaler',
+    'ar': 'ما تريد الإبلاغ عنه',
+    'en': 'What you want to report'
+  },
+  'inspectReviewHint': {
+    'fr':
+        'En darja, en français ou en arabe. Ex. : Kayen ramp f lmedkhal, bessah lbab dayeq.',
+    'ar':
+        'بالدارجة أو الفرنسية أو العربية. مثال: Kayen ramp f lmedkhal, bessah lbab dayeq.',
+    'en':
+        'In Darja, French, Arabic or English. E.g. Kayen ramp f lmedkhal, bessah lbab dayeq.',
+  },
+  'analyze': {
+    'fr': 'Analyser avec l’IA',
+    'ar': 'حلل بالذكاء الاصطناعي',
+    'en': 'Analyse with AI'
+  },
+  'analyzing': {
+    'fr': 'L’IA analyse la photo et le texte',
+    'ar': 'يحلل الذكاء الاصطناعي الصورة والنص',
+    'en': 'The AI is analysing the photo and text',
+  },
+  'needInput': {
+    'fr': 'Ajoutez une photo ou un texte.',
+    'ar': 'أضف صورة أو نصاً.',
+    'en': 'Add a photo or some text.'
+  },
+  'inspectConsentRequired': {
+    'fr': 'Cochez l’autorisation pour lancer l’analyse.',
+    'ar': 'ضع علامة على الموافقة لبدء التحليل.',
+    'en': 'Tick the consent box to start the analysis.',
+  },
+  'findingsTitle': {
+    'fr': 'Ce que l’IA a relevé',
+    'ar': 'ما رصده الذكاء الاصطناعي',
+    'en': 'What the AI found'
+  },
+  'aiLabel': {
+    'fr': 'Suggestion de l’IA : non vérifiée. Un modérateur doit la confirmer.',
+    'ar': 'اقتراح من الذكاء الاصطناعي: غير مُتحقَّق منه. يجب أن يؤكده مشرف.',
+    'en': 'AI suggestion: not verified. A moderator must confirm it.',
+  },
+  'recordedBadge': {
+    'fr': 'Réponse de démonstration enregistrée, IA non connectée',
+    'ar': 'رد تجريبي مسجل، الذكاء الاصطناعي غير متصل',
+    'en': 'Recorded demo response, AI not connected',
+  },
+  'obsSource_photo': {
+    'fr': 'Vu sur la photo',
+    'ar': 'ظاهر في الصورة',
+    'en': 'Seen in the photo'
+  },
+  'obsSource_review': {
+    'fr': 'Dans votre texte',
+    'ar': 'في نصك',
+    'en': 'In your text'
+  },
+  'obs_ramp_candidate': {
+    'fr': 'Rampe possible',
+    'ar': 'منحدر محتمل',
+    'en': 'Possible ramp'
+  },
+  'obs_visible_steps': {
+    'fr': 'Marches visibles',
+    'ar': 'درجات ظاهرة',
+    'en': 'Visible steps'
+  },
+  'obs_reported_narrow': {
+    'fr': 'Signalée étroite',
+    'ar': 'أُبلغ أنه ضيق',
+    'en': 'Reported narrow'
+  },
+  'obs_reported_present': {
+    'fr': 'Signalé présent',
+    'ar': 'أُبلغ عن وجوده',
+    'en': 'Reported present'
+  },
+  'notEstablished': {
+    'fr': 'Ce que l’IA ne peut pas affirmer',
+    'ar': 'ما لا يستطيع الذكاء الاصطناعي تأكيده',
+    'en': 'What the AI cannot confirm'
+  },
+  'keepFinding': {'fr': 'Correct', 'ar': 'صحيح', 'en': 'Correct'},
+  'discardFinding': {'fr': 'Incorrect', 'ar': 'غير صحيح', 'en': 'Wrong'},
+  'discarded': {
+    'fr': 'Retiré, ne sera pas envoyé',
+    'ar': 'أزيل، لن يُرسل',
+    'en': 'Removed, will not be sent'
+  },
+  'requestsTitle': {
+    'fr': 'Preuves demandées par l’IA',
+    'ar': 'أدلة يطلبها الذكاء الاصطناعي',
+    'en': 'Evidence the AI asks for'
+  },
+  'provide': {'fr': 'Fournir', 'ar': 'قدّم', 'en': 'Provide'},
+  'provided': {
+    'fr': 'Envoyé, en vérification',
+    'ar': 'أُرسل، قيد التحقق',
+    'en': 'Sent, being checked'
+  },
+  'submitFindings': {
+    'fr': 'Envoyer pour vérification',
+    'ar': 'أرسل للتحقق',
+    'en': 'Send for checking'
+  },
+  'findingsSent': {
+    'fr':
+        'Observations envoyées. Elles restent des suggestions jusqu’à la vérification.',
+    'ar': 'تم إرسال الملاحظات. تبقى اقتراحات حتى يتم التحقق منها.',
+    'en': 'Findings sent. They stay suggestions until they are checked.',
+  },
+  'noFindings': {
+    'fr':
+        'L’IA n’a rien relevé avec certitude. Ajoutez une photo plus large ou décrivez l’accès.',
+    'ar':
+        'لم يرصد الذكاء الاصطناعي شيئاً مؤكداً. أضف صورة أوسع أو صف طريق الوصول.',
+    'en':
+        'The AI found nothing it can stand behind. Add a wider photo or describe the access.',
+  },
+  'kindPhoto': {'fr': 'Photo', 'ar': 'صورة', 'en': 'Photo'},
+  'kindMeasurement': {'fr': 'Mesure', 'ar': 'قياس', 'en': 'Measurement'},
+  'followTitle': {
+    'fr': 'Ajouter une preuve',
+    'ar': 'أضف دليلاً',
+    'en': 'Add evidence'
+  },
+  'valueLabel': {
+    'fr': 'Valeur mesurée',
+    'ar': 'القيمة المقاسة',
+    'en': 'Measured value'
+  },
+  'measuredOnLabel': {
+    'fr': 'Date de la mesure',
+    'ar': 'تاريخ القياس',
+    'en': 'Date measured'
+  },
+  'notesLabel': {
+    'fr': 'Remarques (facultatif)',
+    'ar': 'ملاحظات (اختياري)',
+    'en': 'Notes (optional)'
+  },
+  'ownerCannotVerify': {
+    'fr':
+        'Vous ne pouvez pas valider vos propres preuves. Un modérateur indépendant les vérifie avant tout changement public.',
+    'ar':
+        'لا يمكنك التحقق من أدلتك بنفسك. يراجعها مشرف مستقل قبل أي تغيير علني.',
+    'en':
+        'You cannot verify your own evidence. An independent moderator checks it before anything public changes.',
+  },
+  'submitMeasure': {
+    'fr': 'Envoyer la preuve',
+    'ar': 'أرسل الدليل',
+    'en': 'Send evidence'
+  },
+  'measureSent': {
+    'fr': 'Preuve envoyée. En attente d’un modérateur indépendant.',
+    'ar': 'تم إرسال الدليل. في انتظار مشرف مستقل.',
+    'en': 'Evidence sent. Waiting for an independent moderator.',
+  },
+  'valueInvalid': {
+    'fr': 'Entrez une valeur entre 1 et 1000.',
+    'ar': 'أدخل قيمة بين 1 و1000.',
+    'en': 'Enter a value between 1 and 1000.'
+  },
+  'addEvidencePhoto': {
+    'fr': 'Photo de la mesure (facultatif)',
+    'ar': 'صورة القياس (اختياري)',
+    'en': 'Photo of the measurement (optional)'
+  },
+  'prio_criticalBarrier': {
+    'fr': 'Obstacle critique',
+    'ar': 'عائق حرج',
+    'en': 'Critical barrier'
+  },
+  'prio_criticalGap': {
+    'fr': 'Preuve critique manquante',
+    'ar': 'دليل حرج ناقص',
+    'en': 'Critical evidence gap'
+  },
+  'prio_preferred': {
+    'fr': 'Amélioration souhaitée',
+    'ar': 'تحسين مرغوب',
+    'en': 'Preferred improvement'
+  },
+  'status_open': {'fr': 'À faire', 'ar': 'للإنجاز', 'en': 'To do'},
+  'status_resubmitted': {
+    'fr': 'Envoyé, en vérification',
+    'ar': 'أُرسل، قيد التحقق',
+    'en': 'Sent, being checked'
+  },
+  'status_reviewed': {'fr': 'Relu', 'ar': 'تمت المراجعة', 'en': 'Reviewed'},
+  'status_resolved': {'fr': 'Vérifié', 'ar': 'محقق', 'en': 'Verified'},
+  'actionLabel': {'fr': 'Action', 'ar': 'الإجراء', 'en': 'Action'},
+  'evidenceNeeded': {
+    'fr': 'Preuve demandée',
+    'ar': 'الدليل المطلوب',
+    'en': 'Evidence needed'
+  },
+  'referenceLabel': {'fr': 'Référence', 'ar': 'المرجع', 'en': 'Reference'},
+  'referenceNote': {
+    'fr':
+        'Référence externe indicative, à valider. Ce n’est pas une norme algérienne.',
+    'ar': 'مرجع خارجي للاسترشاد، يجب التحقق منه. ليس معياراً جزائرياً.',
+    'en':
+        'External reference for guidance, to be validated. Not an Algerian norm.',
+  },
+  'provideEvidence': {
+    'fr': 'Fournir la preuve',
+    'ar': 'قدّم الدليل',
+    'en': 'Provide evidence'
+  },
+  'doneSection': {
+    'fr': 'Déjà vérifié',
+    'ar': 'تم التحقق منه',
+    'en': 'Already verified'
+  },
+  'modTitle': {
+    'fr': 'Preuves à vérifier',
+    'ar': 'أدلة للمراجعة',
+    'en': 'Evidence to check'
+  },
+  'modIntro': {
+    'fr':
+        'Vous vérifiez en modérateur indépendant. Chaque décision est enregistrée avec son motif.',
+    'ar': 'أنت تراجع كمشرف مستقل. كل قرار يُسجل مع سببه.',
+    'en':
+        'You are checking as an independent moderator. Every decision is recorded with its reason.',
+  },
+  'modEmptyBody': {
+    'fr':
+        'Les preuves envoyées par les établissements et les visiteurs apparaîtront ici.',
+    'ar': 'ستظهر هنا الأدلة التي ترسلها المؤسسات والزوار.',
+    'en': 'Evidence sent by venues and visitors will appear here.',
+  },
+  'modEmpty': {
+    'fr': 'Rien à vérifier pour l’instant.',
+    'ar': 'لا شيء للمراجعة حالياً.',
+    'en': 'Nothing to check right now.'
+  },
+  'modSignedIn': {
+    'fr': 'Compte de démonstration : modérateur',
+    'ar': 'حساب تجريبي: مشرف',
+    'en': 'Demo account: moderator'
+  },
+  'submittedByOwnerOn': {
+    'fr': 'Envoyé par l’établissement le {d}',
+    'ar': 'أرسلته المؤسسة في {d}',
+    'en': 'Sent by the venue on {d}',
+  },
+  'submittedByOn': {
+    'fr': 'Envoyé par {w} le {d}',
+    'ar': 'أرسله {w} في {d}',
+    'en': 'Sent by {w} on {d}'
+  },
+  'approve': {'fr': 'Approuver', 'ar': 'وافق', 'en': 'Approve'},
+  'reject': {'fr': 'Refuser', 'ar': 'ارفض', 'en': 'Reject'},
+  'decisionReason': {
+    'fr': 'Motif de la décision',
+    'ar': 'سبب القرار',
+    'en': 'Reason for the decision'
+  },
+  'reasonHint': {
+    'fr': 'Ex. Mètre ruban visible sur la photo, ouverture à 90°',
+    'ar': 'مثال: شريط القياس ظاهر في الصورة، الباب مفتوح بزاوية 90°',
+    'en': 'E.g. Tape measure visible in the photo, door open at 90°',
+  },
+  'reasonRequired': {
+    'fr': 'Indiquez un motif.',
+    'ar': 'اذكر سبباً.',
+    'en': 'Give a reason.'
+  },
+  'approvedMsg': {
+    'fr': 'Approuvé. La fiche publique et la compatibilité sont mises à jour.',
+    'ar': 'تمت الموافقة. تم تحديث صفحة المكان والملاءمة.',
+    'en': 'Approved. The public page and matching are updated.',
+  },
+  'rejectedMsg': {
+    'fr': 'Refusé. L’établissement verra le motif.',
+    'ar': 'تم الرفض. سترى المؤسسة السبب.',
+    'en': 'Rejected. The venue will see the reason.',
+  },
+  'correctedValue': {
+    'fr': 'Valeur retenue',
+    'ar': 'القيمة المعتمدة',
+    'en': 'Value to record'
+  },
+  'kind_measurement': {'fr': 'Mesure', 'ar': 'قياس', 'en': 'Measurement'},
+  'kind_observation': {
+    'fr': 'Observation',
+    'ar': 'ملاحظة',
+    'en': 'Observation'
+  },
+  'photoAttached': {
+    'fr': 'Photo jointe',
+    'ar': 'صورة مرفقة',
+    'en': 'Photo attached'
+  },
+  'selfReviewError': {
+    'fr': 'Vous ne pouvez pas vérifier votre propre envoi.',
+    'ar': 'لا يمكنك مراجعة ما أرسلته بنفسك.',
+    'en': 'You cannot review your own submission.',
+  },
+};

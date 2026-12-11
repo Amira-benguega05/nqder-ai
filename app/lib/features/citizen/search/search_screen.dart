@@ -6,6 +6,7 @@ import '../../../core/state/app_state.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import 'results_screen.dart';
+import '../../../core/theme/app_icons.dart';
 
 /// S2: search. Natural language is a convenience, not a gate: the same
 /// editable filters work without it, and profile essentials are locked in.
@@ -107,7 +108,7 @@ class _SearchScreenState extends State<SearchScreen> {
             : () => Navigator.of(context).push(MaterialPageRoute(
                   builder: (_) => ResultsScreen(filters: _draft),
                 )),
-        icon: const Icon(Icons.search_rounded),
+        icon: const Icon(AppIcons.search),
         label: Text(s.runSearch),
       ),
       body: ListView(
@@ -125,7 +126,7 @@ class _SearchScreenState extends State<SearchScreen> {
               labelText: s.searchFieldLabel,
               hintText: s.searchHint,
               alignLabelWithHint: true,
-              prefixIcon: const Icon(Icons.auto_awesome_outlined),
+              prefixIcon: const Icon(AppIcons.ai),
             ),
           ),
           const SizedBox(height: 12),
@@ -136,13 +137,13 @@ class _SearchScreenState extends State<SearchScreen> {
                     width: 20,
                     height: 20,
                     child: CircularProgressIndicator(strokeWidth: 2.5))
-                : const Icon(Icons.manage_search_rounded),
+                : const Icon(AppIcons.manualSearch),
             label: Text(_parsing ? s.understanding : s.understand),
           ),
           if (_parseFailed) ...[
             const SizedBox(height: 12),
             _Notice(
-                icon: Icons.info_outline_rounded,
+                icon: AppIcons.info,
                 fg: Tokens.waitFg,
                 bg: Tokens.waitBg,
                 text: s.parserFailed),
@@ -296,7 +297,7 @@ class _NeedGroup extends StatelessWidget {
                     hint: s.fromProfileLocked,
                     child: ExcludeSemantics(
                       child: Chip(
-                        avatar: const Icon(Icons.lock_rounded,
+                        avatar: const Icon(AppIcons.lock,
                             size: 18, color: Tokens.sea),
                         label: Text(label(n)),
                         backgroundColor: Tokens.seaWash,
@@ -310,7 +311,7 @@ class _NeedGroup extends StatelessWidget {
                   label: Text(label(n)),
                   onDeleted: () => onRemove(n),
                   deleteButtonTooltipMessage: '${s.removeNeed}: ${label(n)}',
-                  deleteIcon: const Icon(Icons.close_rounded, size: 20),
+                  deleteIcon: const Icon(AppIcons.close, size: 20),
                   materialTapTargetSize: MaterialTapTargetSize.padded,
                 ),
             if (addable.isNotEmpty)
@@ -329,7 +330,7 @@ class _NeedGroup extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.add_rounded, color: Tokens.sea),
+                      const Icon(AppIcons.add, color: Tokens.sea),
                       const SizedBox(width: 4),
                       Text(s.addNeed,
                           style: const TextStyle(
@@ -366,7 +367,7 @@ class _UnresolvedCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.text_fields_rounded, color: Tokens.unkFg),
+              const Icon(AppIcons.text, color: Tokens.unkFg),
               const SizedBox(width: 8),
               Expanded(child: Text(s.unresolvedTitle, style: t.titleMedium)),
             ],

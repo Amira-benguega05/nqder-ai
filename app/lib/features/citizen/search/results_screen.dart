@@ -5,7 +5,10 @@ import '../../../core/models/models.dart';
 import '../../../core/state/app_state.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
+import '../../../core/widgets/empty_state.dart';
 import '../venue/venue_screen.dart';
+import '../../../core/widgets/venue_photo.dart';
+import '../../../core/theme/app_icons.dart';
 
 /// Results grouped by compatibility. Ratings never move a venue between
 /// groups: a five-star place with an unmet essential stays "not compatible".
@@ -63,7 +66,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
                   const SizedBox(height: 10),
                   for (final m in groups[st]!)
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
+                      padding: const EdgeInsets.only(bottom: Space.xxl),
                       child: VenueCard(match: m, filters: widget.filters),
                     ),
                 ],
@@ -112,10 +115,37 @@ class _GroupHeader extends StatelessWidget {
   }
 }
 
+/// Photo first, verdict on the photo, then name, place and stars.
 class VenueCard extends StatelessWidget {
   const VenueCard({super.key, required this.match, required this.filters});
   final VenueMatch match;
   final SearchDraft filters;
+
+  @override
+  Widget build(BuildContext context) {
+    return VenueTile(
+        match: match,
+        filters: filters,
+        showVerdict: true,
+        showReasons: true,
+        aspectRatio: 16 / 10);
+  }
+}
+
+class VenueTile extends StatelessWidget {
+  const VenueTile({
+    super.key,
+    required this.match,
+    required this.filters,
+    this.showVerdict = true,
+    this.showReasons = false,
+    this.aspectRatio = 4 / 3,
+  });
+  final VenueMatch match;
+  final SearchDraft filters;
+  final bool showVerdict;
+  final bool showReasons;
+  final double aspectRatio;
 
   @override
   Widget build(BuildContext context) {
@@ -129,58 +159,87 @@ class VenueCard extends StatelessWidget {
 
     return Semantics(
       button: true,
-      child: Material(
-        color: Tokens.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Tokens.radiusM),
-          side: const BorderSide(color: Tokens.line, width: 1.5),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => Navigator.of(context).push(MaterialPageRoute(
-            builder: (_) => VenueScreen(venueId: v.id, filters: filters),
-          )),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(v.name, style: t.titleLarge),
-                          const SizedBox(height: 2),
-                          Text(place, style: t.bodyMedium),
-                        ],
+      label: '${v.name}, ${showVerdict ? s.matchLabel(match.state) : ''}',
+      child: InkWell(
+        borderRadius: BorderRadius.circular(Tokens.radiusL),
+        onTap: () => Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => VenueScreen(venueId: v.id, filters: filters),
+        )),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AspectRatio(
+              aspectRatio: aspectRatio,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  VenuePhoto(venueId: v.id),
+                  if (showVerdict)
+                    PositionedDirectional(
+                      top: Space.m,
+                      start: Space.m,
+                      end: Space.m,
+                      child: Align(
+                        alignment: AlignmentDirectional.topStart,
+                        child: Container(
+                          padding: const EdgeInsets.fromLTRB(10, 6, 12, 6),
+                          decoration: BoxDecoration(
+                            color: Tokens.surface,
+                            borderRadius: BorderRadius.circular(999),
+                            boxShadow: Tokens.shadow,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(style.icon, size: 18, color: style.fg),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(s.matchLabel(match.state),
+                                    style: TextStyle(
+                                        color: style.fg,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600)),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
-                    const Icon(Icons.chevron_right_rounded,
-                        color: Tokens.inkSoft),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                StatusPill(label: s.matchLabel(match.state), style: style),
-                if (match.reasons.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  for (final r in match.reasons.take(4)) _ReasonLine(reason: r),
                 ],
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 16,
-                  runSpacing: 6,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    RatingSummaryView(rating: v.rating, compact: true),
-                    if (v.fictional) const FictionalTag(),
-                  ],
+              ),
+            ),
+            const SizedBox(height: Space.m),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Text(v.name,
+                      style: t.titleMedium,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis),
                 ),
+                if (v.rating.count > 0) ...[
+                  const Icon(AppIcons.star, size: 16, color: Tokens.ink),
+                  const SizedBox(width: 3),
+                  Text(v.rating.mean.toStringAsFixed(1),
+                      style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w500,
+                          color: Tokens.ink)),
+                ],
               ],
             ),
-          ),
+            const SizedBox(height: 2),
+            Text(place,
+                style: t.bodyMedium,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis),
+            if (showReasons && match.reasons.isNotEmpty) ...[
+              const SizedBox(height: Space.m),
+              for (final r in match.reasons.take(3)) _ReasonLine(reason: r),
+            ],
+          ],
         ),
       ),
     );
@@ -241,24 +300,18 @@ class _Empty extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
-    final t = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.all(32),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.travel_explore_rounded,
-              size: 48, color: Tokens.inkSoft),
-          const SizedBox(height: 12),
-          Text(s.noResults, style: t.titleLarge, textAlign: TextAlign.center),
-          const SizedBox(height: 6),
-          Text(s.noResultsHelp,
-              style: t.bodyLarge, textAlign: TextAlign.center),
-          const SizedBox(height: 20),
-          OutlinedButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(s.searchTitle)),
-        ],
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: Space.xxl),
+        child: EmptyState(
+          illustration: Illustration.noResults,
+          title: s.noResults,
+          body: s.noResultsHelp,
+          action: OutlinedButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(s.searchTitle),
+          ),
+        ),
       ),
     );
   }
