@@ -181,7 +181,7 @@ class _FollowUpScreenState extends State<FollowUpScreen> {
             decoration: BoxDecoration(
               color: Tokens.surface,
               borderRadius: BorderRadius.circular(Tokens.radiusM),
-              border: Border.all(color: Tokens.line, width: 1.5),
+              boxShadow: Tokens.shadow,
             ),
             child: Row(
               children: [

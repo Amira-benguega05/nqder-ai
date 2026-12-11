@@ -27,6 +27,10 @@ class S {
 
   String get appName => 'Nqder AI';
   String get tagline => _t('tagline');
+  String get homeSub => _t('homeSub');
+  String get placesTitle => _t('placesTitle');
+  String get placesSub => _t('placesSub');
+  String get done => _t('done');
   String get language => _t('language');
   String get retry => _t('retry');
   String get loading => _t('loading');
@@ -687,6 +691,22 @@ const _strings = <String, Map<String, String>>{
     'ar': 'في انتظار المراجعة',
     'en': 'Waiting for moderation'
   },
+  'homeSub': {
+    'fr': 'Vérifiez l’accès d’un lieu avant de vous déplacer.',
+    'ar': 'تحقق من سهولة الوصول إلى المكان قبل أن تتنقل.',
+    'en': 'Check how accessible a place is before you go.',
+  },
+  'placesTitle': {
+    'fr': 'Lieux à Alger',
+    'ar': 'أماكن في الجزائر العاصمة',
+    'en': 'Places in Algiers'
+  },
+  'placesSub': {
+    'fr': 'Lieux fictifs de démonstration, triés selon vos besoins.',
+    'ar': 'أماكن وهمية للعرض، مرتبة حسب احتياجاتك.',
+    'en': 'Fictional demo places, sorted by your needs.',
+  },
+  'done': {'fr': 'Terminé', 'ar': 'تم', 'en': 'Done'},
   'section_entrance': {'fr': 'Entrée', 'ar': 'المدخل', 'en': 'Entrance'},
   'section_interior': {'fr': 'Intérieur', 'ar': 'الداخل', 'en': 'Inside'},
   'section_wc': {'fr': 'Toilettes', 'ar': 'المرحاض', 'en': 'Toilet'},

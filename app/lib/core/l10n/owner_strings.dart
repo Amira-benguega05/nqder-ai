@@ -153,8 +153,7 @@ const ownerStrings = <String, Map<String, String>>{
   'recognitionNone': {
     'fr':
         'Elle apparaît quand un modérateur indépendant a vérifié vos preuves. Elle ne s’achète pas.',
-    'ar':
-        'يظهر عندما يتحقق مشرف مستقل من أدلتك، ولا يمكن شراؤه.',
+    'ar': 'يظهر عندما يتحقق مشرف مستقل من أدلتك، ولا يمكن شراؤه.',
     'en':
         'It appears once an independent moderator has checked your evidence. It cannot be bought.',
   },

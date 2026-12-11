@@ -23,16 +23,16 @@ void main() {
       repository: FixtureRepository(latency: Duration.zero),
     ));
     await settle(tester);
-    expect(find.text('Mes besoins d’accès'), findsOneWidget);
+    expect(find.text('Sachez avant d’y aller.'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Langue'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('العربية').last, warnIfMissed: false);
     await tester.pumpAndSettle();
 
-    expect(find.text('احتياجاتي للوصول'), findsOneWidget);
+    expect(find.text('اعرف قبل أن تذهب.'), findsOneWidget);
     final dir =
-        Directionality.of(tester.element(find.text('احتياجاتي للوصول')));
+        Directionality.of(tester.element(find.text('اعرف قبل أن تذهب.')));
     expect(dir, TextDirection.rtl);
   });
 

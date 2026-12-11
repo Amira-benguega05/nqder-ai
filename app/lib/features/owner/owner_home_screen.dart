@@ -83,6 +83,7 @@ class _OwnerHomeScreenState extends State<OwnerHomeScreen> {
     final s = S.of(context);
     return NqderPage(
       title: s.ownerTitle,
+      large: true,
       body: FutureBuilder<_OwnerData>(
         future: _future,
         builder: (context, snap) {
@@ -116,7 +117,8 @@ class _OwnerBody extends StatelessWidget {
     final verified = total - open.length;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+      padding:
+          const EdgeInsets.fromLTRB(Space.xxl, Space.s, Space.xxl, Space.xxxl),
       children: [
         Text(s.ownerSignedIn(v.name), style: t.bodyMedium),
         const SizedBox(height: 12),
@@ -125,7 +127,7 @@ class _OwnerBody extends StatelessWidget {
           decoration: BoxDecoration(
             color: Tokens.surface,
             borderRadius: BorderRadius.circular(Tokens.radiusL),
-            border: Border.all(color: Tokens.line, width: 1.5),
+            boxShadow: Tokens.shadow,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -203,7 +205,7 @@ class _OwnerBody extends StatelessWidget {
             decoration: BoxDecoration(
               color: Tokens.surface,
               borderRadius: BorderRadius.circular(Tokens.radiusM),
-              border: Border.all(color: Tokens.line, width: 1.5),
+              boxShadow: Tokens.shadow,
             ),
             child: EmptyState(
               illustration: Illustration.noRecognition,

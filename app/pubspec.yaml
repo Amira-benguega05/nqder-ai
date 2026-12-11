@@ -26,6 +26,9 @@ flutter:
   assets:
     - assets/fixtures/
     - assets/illustrations/
+    - assets/brand/
+    - assets/photos/
+    - assets/photos/preview/
   fonts:
     - family: ReadexPro
       fonts:

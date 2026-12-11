@@ -219,8 +219,8 @@ class _ObservationCard extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
         decoration: BoxDecoration(
           color: Tokens.surface,
-          borderRadius: BorderRadius.circular(Tokens.radiusM),
-          border: Border.all(color: Tokens.line, width: 1.5),
+          borderRadius: BorderRadius.circular(Tokens.radiusL),
+          boxShadow: Tokens.shadow,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -302,7 +302,7 @@ class _RequestTile extends StatelessWidget {
       decoration: BoxDecoration(
         color: done ? Tokens.seaWash : Tokens.surface,
         borderRadius: BorderRadius.circular(Tokens.radiusM),
-        border: Border.all(color: Tokens.line, width: 1.5),
+        boxShadow: Tokens.shadow,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

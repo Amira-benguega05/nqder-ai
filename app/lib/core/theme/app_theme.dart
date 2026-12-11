@@ -7,29 +7,45 @@ import 'app_icons.dart';
 /// Arabic). Colour never carries meaning alone: every status also has an
 /// icon and words.
 class Tokens {
-  static const ink = Color(0xFF14233B);
-  static const inkSoft = Color(0xFF46566E);
-  static const paper = Color(0xFFF3F6F9);
+  // Neutrals: white canvas, warm sand for tinted areas, green-black ink.
+  static const ink = Color(0xFF17201E);
+  static const inkSoft = Color(0xFF5C6966);
+  static const paper = Color(0xFFFFFFFF);
   static const surface = Color(0xFFFFFFFF);
-  static const line = Color(0xFFD5DDE6);
-  static const sea = Color(0xFF0B5C8A); // primary, Algiers bay blue
-  static const seaDeep = Color(0xFF07405F);
-  static const seaWash = Color(0xFFE3EEF6);
-  static const saffron = Color(0xFFF2B600); // focus and selection ring
+  static const sand = Color(0xFFF7F3EC);
+  static const line = Color(0xFFEAE6DF);
 
-  static const okFg = Color(0xFF16683C);
-  static const okBg = Color(0xFFE2F3E8);
-  static const waitFg = Color(0xFF8A4B00);
-  static const waitBg = Color(0xFFFCEFD9);
-  static const noFg = Color(0xFFA6261B);
-  static const noBg = Color(0xFFFBE6E3);
-  static const unkFg = Color(0xFF4D5A6B);
-  static const unkBg = Color(0xFFE9EDF2);
+  // Brand: deep teal from the logo, saffron for focus and small accents.
+  static const sea = Color(0xFF0E5E52);
+  static const seaDeep = Color(0xFF0A463D);
+  static const seaWash = Color(0xFFE6F1EE);
+  static const saffron = Color(0xFFF2B600);
 
-  static const radiusL = 20.0;
-  static const radiusM = 14.0;
-  static const radiusS = 10.0;
+  static const okFg = Color(0xFF1E7148);
+  static const okBg = Color(0xFFE5F3EA);
+  static const waitFg = Color(0xFF94580A);
+  static const waitBg = Color(0xFFFCF0DC);
+  static const noFg = Color(0xFFB42318);
+  static const noBg = Color(0xFFFCE8E6);
+  static const unkFg = Color(0xFF5C6966);
+  static const unkBg = Color(0xFFF0EEEA);
+
+  static const radiusL = 24.0;
+  static const radiusM = 16.0;
+  static const radiusS = 12.0;
   static const minTarget = 48.0;
+
+  /// Two soft layers instead of an outline: depth without visual noise.
+  static const shadow = [
+    BoxShadow(color: Color(0x0F17201E), blurRadius: 16, offset: Offset(0, 4)),
+    BoxShadow(color: Color(0x0A17201E), blurRadius: 3, offset: Offset(0, 1)),
+  ];
+
+  static BoxDecoration card({double radius = radiusL, Color color = surface}) =>
+      BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(radius),
+          boxShadow: shadow);
 }
 
 /// Spacing scale. Use these instead of ad hoc numbers so rhythm stays even.
@@ -104,7 +120,7 @@ ThemeData buildTheme() {
 
   const text = TextTheme(
     displaySmall: TextStyle(
-        fontSize: 32,
+        fontSize: 30,
         height: 1.15,
         fontWeight: FontWeight.w700,
         color: Tokens.ink,
@@ -155,7 +171,9 @@ ThemeData buildTheme() {
       backgroundColor: Tokens.paper,
       foregroundColor: Tokens.ink,
       elevation: 0,
-      scrolledUnderElevation: 1,
+      scrolledUnderElevation: 0,
+      surfaceTintColor: Colors.transparent,
+      shape: Border(bottom: BorderSide(color: Colors.transparent)),
       centerTitle: false,
       titleTextStyle: TextStyle(
           fontFamily: font,
@@ -169,6 +187,7 @@ ThemeData buildTheme() {
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
         backgroundColor: Tokens.sea,
         foregroundColor: Colors.white,
+        elevation: 0,
         textStyle: const TextStyle(
             fontFamily: font, fontSize: 17, fontWeight: FontWeight.w600),
         shape: RoundedRectangleBorder(
@@ -182,8 +201,8 @@ ThemeData buildTheme() {
       style: OutlinedButton.styleFrom(
         minimumSize: const Size(64, 52),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-        foregroundColor: Tokens.sea,
-        side: const BorderSide(color: Tokens.sea, width: 1.5),
+        foregroundColor: Tokens.ink,
+        side: const BorderSide(color: Tokens.ink, width: 1.2),
         textStyle: const TextStyle(
             fontFamily: font, fontSize: 16, fontWeight: FontWeight.w600),
         shape: RoundedRectangleBorder(
@@ -192,7 +211,7 @@ ThemeData buildTheme() {
         side: WidgetStateProperty.resolveWith((s) =>
             s.contains(WidgetState.focused)
                 ? focusSide
-                : const BorderSide(color: Tokens.sea, width: 1.5)),
+                : const BorderSide(color: Tokens.ink, width: 1.2)),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
@@ -205,7 +224,7 @@ ThemeData buildTheme() {
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: Tokens.surface,
+      fillColor: Tokens.sand,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       labelStyle: const TextStyle(color: Tokens.inkSoft),
       floatingLabelStyle:
@@ -215,7 +234,7 @@ ThemeData buildTheme() {
           borderSide: const BorderSide(color: Tokens.line)),
       enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(Tokens.radiusM),
-          borderSide: const BorderSide(color: Tokens.line, width: 1.5)),
+          borderSide: const BorderSide(color: Colors.transparent)),
       focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(Tokens.radiusM),
           borderSide: const BorderSide(color: Tokens.sea, width: 2.5)),
@@ -229,13 +248,13 @@ ThemeData buildTheme() {
         textStyle: const WidgetStatePropertyAll(TextStyle(
             fontFamily: font, fontSize: 15, fontWeight: FontWeight.w600)),
         backgroundColor: WidgetStateProperty.resolveWith((s) =>
-            s.contains(WidgetState.selected) ? Tokens.sea : Tokens.surface),
+            s.contains(WidgetState.selected) ? Tokens.ink : Tokens.surface),
         foregroundColor: WidgetStateProperty.resolveWith((s) =>
             s.contains(WidgetState.selected) ? Colors.white : Tokens.ink),
         side: WidgetStateProperty.resolveWith((s) =>
             s.contains(WidgetState.focused)
                 ? focusSide
-                : const BorderSide(color: Tokens.line, width: 1.5)),
+                : const BorderSide(color: Tokens.line, width: 1.2)),
       ),
     ),
     checkboxTheme: CheckboxThemeData(
@@ -245,7 +264,15 @@ ThemeData buildTheme() {
     ),
     chipTheme: const ChipThemeData(
       backgroundColor: Tokens.surface,
-      side: BorderSide(color: Tokens.line, width: 1.5),
+      selectedColor: Tokens.ink,
+      checkmarkColor: Colors.white,
+      secondaryLabelStyle: TextStyle(
+          fontFamily: font,
+          fontSize: 15,
+          fontWeight: FontWeight.w500,
+          color: Colors.white),
+      side: BorderSide(color: Tokens.line, width: 1.2),
+      shape: StadiumBorder(),
       labelStyle: TextStyle(
           fontFamily: font,
           fontSize: 15,
@@ -258,6 +285,38 @@ ThemeData buildTheme() {
       backgroundColor: Tokens.ink,
       contentTextStyle:
           TextStyle(fontFamily: font, fontSize: 16, color: Colors.white),
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: Tokens.surface,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      height: 68,
+      indicatorColor: Colors.transparent,
+      labelTextStyle: WidgetStateProperty.resolveWith((s) => TextStyle(
+            fontFamily: font,
+            fontSize: 13,
+            fontWeight: s.contains(WidgetState.selected)
+                ? FontWeight.w600
+                : FontWeight.w500,
+            color:
+                s.contains(WidgetState.selected) ? Tokens.sea : Tokens.inkSoft,
+          )),
+      iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(
+            size: 26,
+            color:
+                s.contains(WidgetState.selected) ? Tokens.sea : Tokens.inkSoft,
+          )),
+    ),
+    cardTheme: const CardThemeData(
+        color: Tokens.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0),
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: Tokens.surface,
+      surfaceTintColor: Colors.transparent,
+      showDragHandle: true,
+      shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
     ),
     dividerTheme:
         const DividerThemeData(color: Tokens.line, thickness: 1, space: 1),

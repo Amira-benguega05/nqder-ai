@@ -130,7 +130,7 @@ class _ContributeScreenState extends State<ContributeScreen> {
             decoration: BoxDecoration(
               color: Tokens.surface,
               borderRadius: BorderRadius.circular(Tokens.radiusM),
-              border: Border.all(color: Tokens.line, width: 1.5),
+              boxShadow: Tokens.shadow,
             ),
             child: Row(
               children: [
@@ -261,7 +261,7 @@ class _Pending extends StatelessWidget {
             decoration: BoxDecoration(
               color: Tokens.surface,
               borderRadius: BorderRadius.circular(Tokens.radiusM),
-              border: Border.all(color: Tokens.line, width: 1.5),
+              boxShadow: Tokens.shadow,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

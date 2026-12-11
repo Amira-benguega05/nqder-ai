@@ -28,29 +28,31 @@ class _AppShellState extends State<AppShell> {
         index: _index,
         children: const [NeedsScreen(), OwnerHomeScreen(), ModerationScreen()],
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
-        backgroundColor: Tokens.surface,
-        indicatorColor: Tokens.seaWash,
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(AppIcons.explore),
-            selectedIcon: const Icon(AppIcons.exploreFill, color: Tokens.sea),
-            label: s.modeCitizen,
-          ),
-          NavigationDestination(
-            icon: const Icon(AppIcons.venue),
-            selectedIcon: const Icon(AppIcons.venueFill, color: Tokens.sea),
-            label: s.modeOwner,
-          ),
-          NavigationDestination(
-            icon: const Icon(AppIcons.moderation),
-            selectedIcon:
-                const Icon(AppIcons.moderationFill, color: Tokens.sea),
-            label: s.modeModerator,
-          ),
-        ],
+      bottomNavigationBar: DecoratedBox(
+        decoration: const BoxDecoration(
+            border: Border(top: BorderSide(color: Tokens.line))),
+        child: NavigationBar(
+          selectedIndex: _index,
+          onDestinationSelected: (i) => setState(() => _index = i),
+          destinations: [
+            NavigationDestination(
+              icon: const Icon(AppIcons.explore),
+              selectedIcon: const Icon(AppIcons.exploreFill, color: Tokens.sea),
+              label: s.modeCitizen,
+            ),
+            NavigationDestination(
+              icon: const Icon(AppIcons.venue),
+              selectedIcon: const Icon(AppIcons.venueFill, color: Tokens.sea),
+              label: s.modeOwner,
+            ),
+            NavigationDestination(
+              icon: const Icon(AppIcons.moderation),
+              selectedIcon:
+                  const Icon(AppIcons.moderationFill, color: Tokens.sea),
+              label: s.modeModerator,
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -55,6 +55,7 @@ class _ModerationScreenState extends State<ModerationScreen> {
     final t = Theme.of(context).textTheme;
     return NqderPage(
       title: s.modTitle,
+      large: true,
       body: FutureBuilder<List<PendingEvidence>>(
         future: _future,
         builder: (context, snap) {
@@ -63,7 +64,8 @@ class _ModerationScreenState extends State<ModerationScreen> {
           if (snap.hasError) return ErrorView(onRetry: _reload);
           final items = snap.data!;
           return ListView(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+            padding: const EdgeInsets.fromLTRB(
+                Space.xxl, Space.s, Space.xxl, Space.xxxl),
             children: [
               Text(s.modSignedIn, style: t.bodyMedium),
               const SizedBox(height: 6),
@@ -159,7 +161,7 @@ class _PendingCardState extends State<_PendingCard> {
       decoration: BoxDecoration(
         color: Tokens.surface,
         borderRadius: BorderRadius.circular(Tokens.radiusM),
-        border: Border.all(color: Tokens.line, width: 1.5),
+        boxShadow: Tokens.shadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

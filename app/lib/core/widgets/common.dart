@@ -74,6 +74,7 @@ class NqderPage extends StatelessWidget {
     required this.body,
     this.bottom,
     this.leading,
+    this.large = false,
   });
 
   final String title;
@@ -81,12 +82,33 @@ class NqderPage extends StatelessWidget {
   final Widget? bottom;
   final Widget? leading;
 
+  /// Top-level pages: a big title under a quiet bar, like a section of
+  /// the app rather than a step in a flow.
+  final bool large;
+
   @override
   Widget build(BuildContext context) {
+    final content = large
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding:
+                    const EdgeInsets.fromLTRB(Space.xxl, 0, Space.xxl, Space.s),
+                child: Semantics(
+                  header: true,
+                  child: Text(title,
+                      style: Theme.of(context).textTheme.displaySmall),
+                ),
+              ),
+              Expanded(child: body),
+            ],
+          )
+        : body;
     return Scaffold(
       appBar: AppBar(
         leading: leading,
-        title: Text(title),
+        title: large ? null : Text(title),
         actions: const [LanguageMenu(), SizedBox(width: 4)],
       ),
       body: SafeArea(
@@ -94,7 +116,7 @@ class NqderPage extends StatelessWidget {
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 680),
-            child: body,
+            child: content,
           ),
         ),
       ),
