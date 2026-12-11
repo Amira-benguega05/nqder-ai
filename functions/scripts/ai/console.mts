@@ -12,6 +12,7 @@ import { GeminiProvider, OfflineProvider, readConfig } from '../../src/ai/provid
 import { MockProvider } from '../../src/ai/mock.js';
 import { loadRegistry } from '../../src/ai/registry.js';
 import { loadRecordings } from '../../src/ai/recordings.js';
+import { loadFixtureVenues, matchVenues } from './match-preview.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '../../..');
@@ -73,6 +74,12 @@ const server = createServer(async (req, res) => {
       if (!existsSync(p)) return send(res, 404, { message: 'not found' });
       const ext = extname(p).toLowerCase();
       return send(res, 200, readFileSync(p), ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : 'image/jpeg');
+    }
+    if (req.method === 'POST' && url.pathname === '/api/match') {
+      // No AI call: applies the confirmed filters to the app's fixture venues.
+      const data = await body(req);
+      const { venues, source } = loadFixtureVenues(repo);
+      return send(res, 200, { source, total: venues.length, matches: matchVenues(data.filters, venues) });
     }
     if (req.method === 'POST' && url.pathname.startsWith('/api/')) {
       const data = await body(req);

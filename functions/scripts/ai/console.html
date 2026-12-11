@@ -72,6 +72,9 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
 .tag{font-size:13px;color:var(--mute)}
 .check{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:15px}
 .check input{width:20px;height:20px}
+.m-matches{background:var(--greenbg);color:var(--green)}.m-needs_confirmation{background:var(--amberbg);color:var(--amber)}.m-incompatible{background:var(--redbg);color:var(--red)}
+.o-pass{color:var(--green)}.o-fail{color:var(--red)}.o-unknown{color:var(--amber)}
+.reasons{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:2px;font-size:14px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -294,7 +297,21 @@ function renderSearch(r) {
     `<h3>Preferred</h3><div class="filters">${r.preferred.map(row).join('') || '<p class="hint">None</p>'}</div>` +
     `<h3>Not understood (shown to the person)</h3><p>${r.unresolved.length ? r.unresolved.map(esc).join(', ') : '<span class="hint">Nothing</span>'}</p>` +
     (r.notes.length ? `<h3>Notes</h3><ul>${r.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : '') +
-    `<details><summary>Raw JSON</summary><pre>${esc(JSON.stringify(r, null, 2))}</pre></details>`;
+    `<details><summary>Raw JSON</summary><pre>${esc(JSON.stringify(r, null, 2))}</pre></details>` +
+    `<h3>Matching venues (preview, no AI call)</h3><div id="o-match"><p class="hint">Applying filters…</p></div>`;
+  renderMatches(r);
+}
+
+// ---------------- matching preview (mirrors M3's fixture rule; the real one is M2's backend)
+const MATCH_TEXT = { matches: '✓ Matches', needs_confirmation: '? To confirm', incompatible: '✕ Incompatible' };
+const OUT_TEXT = { pass: '✓', fail: '✕', unknown: '?' };
+async function renderMatches(r) {
+  try {
+    const m = await api('/api/match', { filters: { category: r.category, area_id: r.area_id, essential: r.essential, preferred: r.preferred } });
+    const reason = (x) => `<li><span class="o-${x.outcome}" aria-label="${x.outcome}">${OUT_TEXT[x.outcome]}</span> ${flabel(x.feature_id)}${x.essential ? '' : ' <span class="tag">(preferred)</span>'}: <span class="tag">${esc(x.state)}${x.value !== null && x.value !== true ? ' · ' + esc(x.value) + (x.unit ? ' ' + esc(x.unit) : '') : ''}${x.required !== null ? ' · needs ≥ ' + esc(x.required) : ''}</span></li>`;
+    $('#o-match').innerHTML = `<p class="hint">${m.matches.length} of ${m.total} fictional venues kept by category and area · source ${esc(m.source)}. Unknown never counts as a match.</p>` +
+      (m.matches.length ? `<ul class="obs">${m.matches.map((v) => `<li><div class="top">${esc(v.name)} <span class="pol m-${v.state}">${MATCH_TEXT[v.state]}</span><span class="tag">${esc(v.type)} · ${esc(v.areaId)}${v.preferredSatisfied ? ' · ' + v.preferredSatisfied + ' preferred met' : ''}</span></div><ul class="reasons">${v.reasons.map(reason).join('') || '<li class="tag">No filters</li>'}</ul></li>`).join('')}</ul>` : '<p class="hint">No venue in this category and area.</p>');
+  } catch (err) { $('#o-match').innerHTML = `<div class="err">${esc(err.message)}</div>`; }
 }
 
 // ---------------- checklist
