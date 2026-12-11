@@ -531,11 +531,13 @@
         "venueId",
         "feature_id",
         "issue",
+        "issue_text",
         "action",
         "rationale",
         "priority",
         "status",
         "evidence_request",
+        "evidence_text",
         "guideline_ref"
       ],
       "properties": {
@@ -550,7 +552,12 @@
           "type": "string"
         },
         "issue": {
-          "type": "string"
+          "type": "string",
+          "description": "Stable code for logic and tests (e.g. \"no evidence\", \"verification expired\"). Show issue_text instead."
+        },
+        "issue_text": {
+          "$ref": "#/$defs/Localized",
+          "description": "Ready-to-show issue line (fr/ar/en). A review quote stays in its original language."
         },
         "action": {
           "$ref": "#/$defs/Localized"
@@ -575,6 +582,17 @@
           ]
         },
         "evidence_request": {},
+        "evidence_text": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Localized"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Ready-to-show evidence line (fr/ar/en), e.g. 'Mesure au mètre ruban en cm, avec photo, datée'."
+        },
         "guideline_ref": {
           "type": [
             "object",

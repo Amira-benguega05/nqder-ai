@@ -318,3 +318,22 @@ test('recorded search: one recording serves any profile; profile essentials stil
   assert.equal(r.meta.mode, 'recorded');
   assert.deepEqual(r.essential.map((n) => n.feature_id).sort(), ['door_clearance', 'step_free_entrance']);
 });
+
+// ---------------------------------------------------------------- checklist display texts
+
+test('checklist items carry ready-to-show issue and evidence texts in fr/ar/en', () => {
+  const plan = improvementPlan({
+    venueId: 'v1', now: '2026-12-11T12:00:00Z',
+    features: [{ featureId: 'step_free_entrance', state: 'verified_available', validUntil: '2026-01-01T00:00:00Z' }],
+    observations: [{ feature_id: 'door_clearance', observation: 'reported_narrow', polarity: 'negative', value: null, unit: 'cm', source: 'review', quote: 'lbab dayeq', visible_cue: null, status: 'pending' }],
+  }, reg);
+  for (const i of plan.items) {
+    assert.ok(i.issue_text.fr && i.issue_text.ar && i.issue_text.en, i.feature_id);
+    if (i.evidence_request) assert.ok(i.evidence_text?.fr && i.evidence_text?.ar && i.evidence_text?.en, i.feature_id);
+  }
+  const door = plan.items.find((i) => i.feature_id === 'door_clearance')!;
+  assert.equal(door.issue_text.fr, 'Problème signalé, non vérifié : Largeur de passage de porte « lbab dayeq »'.replace('Largeur de passage de porte', reg.feature('door_clearance')!.labels.fr!));
+  assert.match(door.evidence_text!.fr!, /^Mesure au mètre ruban en cm, avec photo, datée$/);
+  assert.match(plan.items.find((i) => i.feature_id === 'step_free_entrance')!.issue_text.en!, /^Verification expired: /);
+  assert.match(plan.items.find((i) => i.feature_id === 'stairs')!.evidence_text!.ar!, /الدرجات/);
+});

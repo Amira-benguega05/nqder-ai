@@ -316,7 +316,7 @@ $('#f-plan').addEventListener('submit', async (e) => {
 });
 function renderPlan(r) {
   $('#o-plan').innerHTML = `<div class="meta"><span class="badge b-mock">Templates, no AI</span>${esc(r.meta.registryVersion)}</div>` +
-    `<ul class="obs">${r.items.map((i) => `<li><div class="top">${flabel(i.feature_id)} <span class="pol p-${esc(i.priority)}">${esc(i.priority.replace('_', ' '))}</span><span class="tag">${esc(i.issue)}</span></div><div>${loc(i.action)}</div><div class="sub">${loc(i.rationale)}</div><div class="sub">Guideline ${esc(i.guideline_ref?.id ?? '—')} · ${esc(i.guideline_ref?.source ?? '')} ${esc(i.guideline_ref?.section ?? '')} · ${esc(i.guideline_ref?.status ?? '')}</div></li>`).join('')}</ul>` +
+    `<ul class="obs">${r.items.map((i) => `<li><div class="top">${flabel(i.feature_id)} <span class="pol p-${esc(i.priority)}">${esc(i.priority.replace('_', ' '))}</span></div><div><b>${loc(i.issue_text)}</b></div><div>${loc(i.action)}</div>${i.evidence_text ? `<div class="sub">Evidence: ${loc(i.evidence_text)}</div>` : ''}<div class="sub">${loc(i.rationale)}</div><div class="sub">Guideline ${esc(i.guideline_ref?.id ?? '—')} · ${esc(i.guideline_ref?.source ?? '')} ${esc(i.guideline_ref?.section ?? '')} · ${esc(i.guideline_ref?.status ?? '')}</div></li>`).join('')}</ul>` +
     `<h3>Notes</h3>${r.notes.map((n) => `<p>${loc(n)}</p>`).join('')}` +
     `<details><summary>Raw JSON</summary><pre>${esc(JSON.stringify(r, null, 2))}</pre></details>`;
 }

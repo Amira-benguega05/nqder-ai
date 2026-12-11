@@ -166,12 +166,17 @@ export interface ImprovementItem {
   id: string; // deterministic: venueId:featureId
   venueId: string;
   feature_id: string;
+  /** Stable code for logic and tests, e.g. "no evidence", "verification expired". */
   issue: string;
+  /** Ready-to-show issue line (fr/ar/en) for the owner checklist screen. */
+  issue_text: Localized;
   action: Localized;
   rationale: Localized;
   priority: ImprovementPriority;
   status: 'open';
   evidence_request: unknown;
+  /** Ready-to-show evidence line (fr/ar/en), e.g. "Mesure au mètre ruban en cm, avec photo, datée". */
+  evidence_text: Localized | null;
   guideline_ref: { id: string; source: string; section: string | null; status: string } | null;
 }
 

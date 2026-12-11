@@ -4,12 +4,12 @@
 // No model call: the spec makes AI wording optional, and this keeps every
 // action traceable to a vetted snippet.
 import { loadRegistry, type GuidelineSnippet, type Registry } from './registry.js';
-import { RATIONALE, withArabic } from './i18n.js';
+import { RATIONALE, evidenceText, issueText, withArabic, type IssueKind } from './i18n.js';
 import type {
   EvidenceState, ImprovementItem, ImprovementPriority, ImprovementRequest, ImprovementResponse, Localized,
 } from './types.js';
 
-export const IMPROVEMENT_TEMPLATE_VERSION = 'improve.v1';
+export const IMPROVEMENT_TEMPLATE_VERSION = 'improve.v2';
 
 const ORDER: ImprovementPriority[] = ['critical_barrier', 'critical_gap', 'evidence_gap', 'preference'];
 
@@ -39,43 +39,50 @@ export function improvementPlan(req: ImprovementRequest, reg: Registry = loadReg
 
     let priority: ImprovementPriority;
     let issue: string;
+    let kind: IssueKind;
     let rationale: Localized;
 
     if (state === 'verified_available') {
       if (!pendingNeg) continue; // fresh, verified and uncontested: nothing to do
       priority = 'critical_gap';
       issue = `new report conflicts with verified state: ${pendingNeg.observation}`;
+      kind = 'conflicts_verified';
       rationale = RATIONALE.conflict;
     } else if (state === 'verified_unavailable') {
       priority = 'critical_barrier';
       issue = 'verified barrier';
+      kind = 'verified_barrier';
       rationale = RATIONALE.barrier;
     } else if (f.preferenceOnly) {
       priority = 'preference';
       issue = state === 'stale' ? 'dated information expired' : 'no dated information';
+      kind = state === 'stale' ? 'dated_info_expired' : 'no_dated_info';
       rationale = RATIONALE.preference;
     } else {
       const fromSnippet: ImprovementPriority =
         snippet?.priority === 'critical' ? 'critical_gap' : snippet?.priority === 'preference' ? 'preference' : 'evidence_gap';
       priority = pendingNeg ? 'critical_gap' : fromSnippet;
-      if (state === 'conflicting') { issue = 'conflicting reports'; rationale = RATIONALE.conflict; }
-      else if (state === 'stale') { issue = 'verification expired'; rationale = RATIONALE.stale; }
-      else if (pendingNeg) { issue = `reported: ${pendingNeg.observation}${pendingNeg.quote ? ` ("${pendingNeg.quote}")` : ''}`; rationale = RATIONALE.reported; }
-      else if (pendingAny) { issue = `reported, needs verification: ${pendingAny.observation}`; rationale = RATIONALE.unknown; }
-      else if (state === 'unknown') { issue = 'no evidence'; rationale = RATIONALE.unknown; }
-      else { issue = 'reported, not verified'; rationale = RATIONALE.unknown; }
+      if (state === 'conflicting') { issue = 'conflicting reports'; kind = 'conflicting'; rationale = RATIONALE.conflict; }
+      else if (state === 'stale') { issue = 'verification expired'; kind = 'expired'; rationale = RATIONALE.stale; }
+      else if (pendingNeg) { issue = `reported: ${pendingNeg.observation}${pendingNeg.quote ? ` ("${pendingNeg.quote}")` : ''}`; kind = 'reported_problem'; rationale = RATIONALE.reported; }
+      else if (pendingAny) { issue = `reported, needs verification: ${pendingAny.observation}`; kind = 'reported_check'; rationale = RATIONALE.unknown; }
+      else if (state === 'unknown') { issue = 'no evidence'; kind = 'no_evidence'; rationale = RATIONALE.unknown; }
+      else { issue = 'reported, not verified'; kind = 'reported_unverified'; rationale = RATIONALE.unknown; }
     }
 
+    const evidenceReq = snippet?.evidence_request ?? (aiRequest ? { kind: aiRequest.kind, unit: aiRequest.unit, date_required: true } : null);
     items.push({
       id: `${req.venueId}:${f.id}`,
       venueId: req.venueId,
       feature_id: f.id,
       issue,
+      issue_text: issueText(kind, f.labels, kind === 'reported_problem' ? pendingNeg?.quote : null),
       action: snippet ? withArabic(snippet.id, snippet.action) : aiRequest?.instruction ?? { en: `Provide verified evidence for ${f.labels.en ?? f.id}.` },
       rationale,
       priority,
       status: 'open',
-      evidence_request: snippet?.evidence_request ?? (aiRequest ? { kind: aiRequest.kind, unit: aiRequest.unit } : null),
+      evidence_request: evidenceReq,
+      evidence_text: evidenceText(evidenceReq as Record<string, unknown> | null),
       guideline_ref: snippet
         ? { id: snippet.id, source: snippet.reference?.source ?? 'unknown', section: snippet.reference?.section ?? null, status: snippet.status }
         : null,

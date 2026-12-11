@@ -6,6 +6,11 @@
       "venueId": "ven_cafe_atlas",
       "feature_id": "door_clearance",
       "issue": "reported: reported_narrow (\"lbab dayeq\")",
+      "issue_text": {
+        "fr": "Problème signalé, non vérifié : Largeur de passage de la porte « lbab dayeq »",
+        "ar": "مشكلة مُبلَّغ عنها دون تحقق: عرض فتحة الباب « lbab dayeq »",
+        "en": "Problem reported, not verified: Door clear width « lbab dayeq »"
+      },
       "action": {
         "fr": "Ouvrez la porte à 90° et mesurez l'ouverture libre entre la face de la porte et la butée opposée.",
         "en": "Open the door to 90° and measure the clear opening between the door face and the opposite stop.",
@@ -24,6 +29,11 @@
         "photo": "tape across the opening",
         "date_required": true
       },
+      "evidence_text": {
+        "fr": "Mesure au mètre ruban en cm, avec photo, datée",
+        "ar": "قياس بشريط القياس بالسنتيمتر، مع صورة، مؤرخ",
+        "en": "Tape measurement in cm, with a photo, dated"
+      },
       "guideline_ref": {
         "id": "G01",
         "source": "ADA2010",
@@ -36,6 +46,11 @@
       "venueId": "ven_cafe_atlas",
       "feature_id": "stairs",
       "issue": "no evidence",
+      "issue_text": {
+        "fr": "Aucune preuve vérifiée : Marches",
+        "ar": "لا يوجد دليل متحقق منه: الدرج",
+        "en": "No verified evidence: Steps"
+      },
       "action": {
         "fr": "Comptez les marches sur chaque accès et indiquez si une autre entrée les évite.",
         "en": "Count steps on each route and say whether another entrance avoids them.",
@@ -55,6 +70,11 @@
         "notes": "alternative route",
         "date_required": true
       },
+      "evidence_text": {
+        "fr": "Nombre de marches, avec photo, datée",
+        "ar": "عدد الدرجات، مع صورة، مؤرخ",
+        "en": "Count of steps, with a photo, dated"
+      },
       "guideline_ref": {
         "id": "G10",
         "source": "OSM_WHEELCHAIR",
@@ -67,6 +87,11 @@
       "venueId": "ven_cafe_atlas",
       "feature_id": "accessible_wc",
       "issue": "no evidence",
+      "issue_text": {
+        "fr": "Aucune preuve vérifiée : Toilettes accessibles",
+        "ar": "لا يوجد دليل متحقق منه: مرحاض مهيأ",
+        "en": "No verified evidence: Accessible toilet"
+      },
       "action": {
         "fr": "Vérifiez séparément trois éléments : largeur de porte, espace de rotation intérieur, barres d'appui latérale et arrière. Un panneau seul ne suffit pas.",
         "en": "Check three parts separately: door width, turning space inside, grab bars on side and rear walls. A sign alone does not count.",
@@ -89,6 +114,11 @@
         "photo": "each grab bar",
         "date_required": true
       },
+      "evidence_text": {
+        "fr": "Trois vérifications séparées, mesures en cm, avec photo, datée",
+        "ar": "ثلاث عمليات تحقق منفصلة، القياسات بالسنتيمتر، مع صورة، مؤرخ",
+        "en": "Three separate checks, measurements in cm, with a photo, dated"
+      },
       "guideline_ref": {
         "id": "G07",
         "source": "ADA2010",
@@ -101,6 +131,11 @@
       "venueId": "ven_cafe_atlas",
       "feature_id": "ramp",
       "issue": "reported, needs verification: reported_present",
+      "issue_text": {
+        "fr": "Signalé, à vérifier : Rampe",
+        "ar": "مُبلَّغ عنه، يحتاج تحققًا: منحدر",
+        "en": "Reported, needs verification: Ramp"
+      },
       "action": {
         "fr": "Mesurez la hauteur totale et la longueur horizontale de la rampe ; la pente est calculée par le serveur.",
         "en": "Measure the ramp's total rise and horizontal length; the server computes the slope.",
@@ -123,6 +158,11 @@
         "photo": "full ramp",
         "date_required": true
       },
+      "evidence_text": {
+        "fr": "Mesure au mètre ruban en cm, avec photo, datée",
+        "ar": "قياس بشريط القياس بالسنتيمتر، مع صورة، مؤرخ",
+        "en": "Tape measurement in cm, with a photo, dated"
+      },
       "guideline_ref": {
         "id": "G04",
         "source": "ADA2010",
@@ -135,6 +175,11 @@
       "venueId": "ven_cafe_atlas",
       "feature_id": "interior_circulation",
       "issue": "no evidence",
+      "issue_text": {
+        "fr": "Aucune preuve vérifiée : Circulation intérieure",
+        "ar": "لا يوجد دليل متحقق منه: التنقل في الداخل",
+        "en": "No verified evidence: Moving around inside"
+      },
       "action": {
         "fr": "Mesurez le point le plus étroit entre l'entrée, les tables et les toilettes.",
         "en": "Measure the narrowest point on the route from entrance to seating and WC.",
@@ -153,6 +198,11 @@
         "photo": "narrowest point",
         "date_required": true
       },
+      "evidence_text": {
+        "fr": "Mesure au mètre ruban en cm, avec photo, datée",
+        "ar": "قياس بشريط القياس بالسنتيمتر، مع صورة، مؤرخ",
+        "en": "Tape measurement in cm, with a photo, dated"
+      },
       "guideline_ref": {
         "id": "G06",
         "source": "ADA2010",
@@ -165,6 +215,11 @@
       "venueId": "ven_cafe_atlas",
       "feature_id": "accessible_seating",
       "issue": "no evidence",
+      "issue_text": {
+        "fr": "Aucune preuve vérifiée : Places assises adaptées",
+        "ar": "لا يوجد دليل متحقق منه: مقاعد مهيأة",
+        "en": "No verified evidence: Accessible seating"
+      },
       "action": {
         "fr": "Mesurez la hauteur libre sous une table et l'espace au sol à côté.",
         "en": "Measure the free height under one table and the floor space beside it.",
@@ -187,6 +242,11 @@
         "photo": "table",
         "date_required": true
       },
+      "evidence_text": {
+        "fr": "Mesure au mètre ruban en cm, avec photo, datée",
+        "ar": "قياس بشريط القياس بالسنتيمتر، مع صورة، مؤرخ",
+        "en": "Tape measurement in cm, with a photo, dated"
+      },
       "guideline_ref": {
         "id": "G09",
         "source": "ADA2010",
@@ -199,6 +259,11 @@
       "venueId": "ven_cafe_atlas",
       "feature_id": "quiet_hours",
       "issue": "no dated information",
+      "issue_text": {
+        "fr": "Aucune information datée : Calme",
+        "ar": "لا توجد معلومة مؤرخة: الهدوء",
+        "en": "No dated information: Quietness"
+      },
       "action": {
         "fr": "Ajoutez des créneaux calmes datés (par exemple les matins en semaine).",
         "en": "Add dated quiet periods (for example weekday mornings).",
@@ -216,6 +281,11 @@
         "unit": null,
         "photo": null,
         "date_required": true
+      },
+      "evidence_text": {
+        "fr": "Note écrite, datée",
+        "ar": "ملاحظة مكتوبة، مؤرخ",
+        "en": "Written note, dated"
       },
       "guideline_ref": {
         "id": "G12",
@@ -236,7 +306,7 @@
     "mode": "live",
     "provider": "templates",
     "model": null,
-    "promptVersion": "improve.v1",
+    "promptVersion": "improve.v2",
     "registryVersion": "v3-fixture-2026-12-11+guidelines-0.1.0",
     "createdAt": "2026-12-11T10:00:00.000Z",
     "latencyMs": 0,
