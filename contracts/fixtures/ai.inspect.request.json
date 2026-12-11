@@ -1,0 +1,11 @@
+{
+  "venueId": "cafe_atlas",
+  "section": "entrance",
+  "mediaId": "media_demo_entrance",
+  "reviewId": null,
+  "reviewText": "Kayen ramp f lmedkhal, bessah lbab dayeq.",
+  "image": {
+    "mimeType": "image/jpeg",
+    "base64": "<base64 bytes, resolved by the backend from mediaId>"
+  }
+}

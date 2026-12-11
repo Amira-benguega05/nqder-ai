@@ -1,3 +1,78 @@
 {
-  "features": []
+  "version": "v3-fixture-2026-12-11",
+  "features": [
+    {
+      "id": "step_free_entrance",
+      "type": "boolean",
+      "unit": null,
+      "priority": 1,
+      "labels": {"fr": "Entrée sans marche", "ar": "مدخل بدون درج", "en": "Step-free entrance"},
+      "hints": {"fr": "Accès continu jusqu’à l’intérieur, sans marche ni seuil haut.", "ar": "طريق متواصل إلى الداخل دون درج أو عتبة عالية.", "en": "A continuous route inside, with no step or high threshold."}
+    },
+    {
+      "id": "stairs",
+      "type": "numeric",
+      "unit": "steps",
+      "priority": 2,
+      "labels": {"fr": "Marches", "ar": "الدرج", "en": "Steps"},
+      "hints": {"fr": "Nombre de marches sur le trajet principal.", "ar": "عدد الدرجات في المسار الرئيسي.", "en": "Number of steps on the main route."}
+    },
+    {
+      "id": "ramp",
+      "type": "composite",
+      "unit": null,
+      "priority": 3,
+      "labels": {"fr": "Rampe", "ar": "منحدر", "en": "Ramp"},
+      "hints": {"fr": "Présence, pente, largeur, palier et main courante.", "ar": "الوجود والانحدار والعرض والمنبسط والدرابزين.", "en": "Presence, gradient, width, landing and handrail."}
+    },
+    {
+      "id": "door_clearance",
+      "type": "numeric",
+      "unit": "cm",
+      "priority": 1,
+      "labels": {"fr": "Largeur de passage de la porte", "ar": "عرض فتحة الباب", "en": "Door clear width"},
+      "hints": {"fr": "Ouverture libre mesurée au mètre ruban.", "ar": "الفتحة الحرة مقاسة بشريط القياس.", "en": "Clear opening, measured with a tape measure."}
+    },
+    {
+      "id": "accessible_wc",
+      "type": "composite",
+      "unit": null,
+      "priority": 2,
+      "labels": {"fr": "Toilettes accessibles", "ar": "مرحاض مهيأ", "en": "Accessible toilet"},
+      "hints": {"fr": "Accès, porte, espace de transfert, barres d’appui.", "ar": "الوصول والباب ومساحة الانتقال ومقابض الدعم.", "en": "Route, door, transfer space and grab bars."}
+    },
+    {
+      "id": "interior_circulation",
+      "type": "numeric",
+      "unit": "cm",
+      "priority": 2,
+      "labels": {"fr": "Circulation intérieure", "ar": "التنقل في الداخل", "en": "Moving around inside"},
+      "hints": {"fr": "Largeur des allées, obstacles, espace pour tourner.", "ar": "عرض الممرات والعوائق ومساحة الدوران.", "en": "Aisle width, obstacles and turning space."}
+    },
+    {
+      "id": "accessible_parking",
+      "type": "boolean",
+      "unit": null,
+      "priority": 3,
+      "labels": {"fr": "Stationnement adapté", "ar": "موقف سيارات مهيأ", "en": "Accessible parking"},
+      "hints": {"fr": "Place réservée et chemin d’accès.", "ar": "مكان مخصص وطريق الوصول.", "en": "Reserved bay and approach path."}
+    },
+    {
+      "id": "accessible_seating",
+      "type": "boolean",
+      "unit": null,
+      "priority": 3,
+      "labels": {"fr": "Places assises adaptées", "ar": "مقاعد مهيأة", "en": "Accessible seating"},
+      "hints": {"fr": "Hauteur sous table, sièges stables, zone accessible.", "ar": "الارتفاع تحت الطاولة ومقاعد ثابتة ومنطقة مهيأة.", "en": "Table clearance, stable seats and an accessible area."}
+    },
+    {
+      "id": "quiet_hours",
+      "type": "time_dependent",
+      "unit": null,
+      "priority": 4,
+      "preferenceOnly": true,
+      "labels": {"fr": "Calme", "ar": "الهدوء", "en": "Quietness"},
+      "hints": {"fr": "Moments calmes signalés et datés. Jamais déduit d’une photo.", "ar": "أوقات هادئة مبلغ عنها ومؤرخة. لا تستنتج من صورة.", "en": "Reported, dated quiet times. Never inferred from a photo."}
+    }
+  ]
 }

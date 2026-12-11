@@ -1,0 +1,230 @@
+{
+  "venueId": "cafe_atlas",
+  "items": [
+    {
+      "id": "cafe_atlas:door_clearance",
+      "venueId": "cafe_atlas",
+      "feature_id": "door_clearance",
+      "issue": "reported: reported_narrow (\"lbab dayeq\")",
+      "action": {
+        "fr": "Ouvrez la porte à 90° et mesurez l'ouverture libre entre la face de la porte et la butée opposée.",
+        "en": "Open the door to 90° and measure the clear opening between the door face and the opposite stop."
+      },
+      "rationale": {
+        "en": "A problem was reported but not verified. Current evidence cannot establish compatibility.",
+        "fr": "Un problème a été signalé mais pas vérifié. Les preuves actuelles ne permettent pas d'établir la compatibilité."
+      },
+      "priority": "critical_gap",
+      "status": "open",
+      "evidence_request": {
+        "kind": "measurement",
+        "unit": "cm",
+        "photo": "tape across the opening",
+        "date_required": true
+      },
+      "guideline_ref": {
+        "id": "G01",
+        "source": "ADA2010",
+        "section": "404.2.3",
+        "status": "to_validate"
+      }
+    },
+    {
+      "id": "cafe_atlas:stairs",
+      "venueId": "cafe_atlas",
+      "feature_id": "stairs",
+      "issue": "no evidence",
+      "action": {
+        "fr": "Comptez les marches sur chaque accès et indiquez si une autre entrée les évite.",
+        "en": "Count steps on each route and say whether another entrance avoids them."
+      },
+      "rationale": {
+        "en": "No verified evidence yet. Anyone who needs this feature sees \"needs confirmation\".",
+        "fr": "Aucune preuve vérifiée. Toute personne qui a besoin de ce critère voit « à confirmer »."
+      },
+      "priority": "critical_gap",
+      "status": "open",
+      "evidence_request": {
+        "kind": "count",
+        "unit": "steps",
+        "photo": "steps",
+        "notes": "alternative route",
+        "date_required": true
+      },
+      "guideline_ref": {
+        "id": "G10",
+        "source": "OSM_WHEELCHAIR",
+        "section": "values",
+        "status": "to_validate"
+      }
+    },
+    {
+      "id": "cafe_atlas:accessible_wc",
+      "venueId": "cafe_atlas",
+      "feature_id": "accessible_wc",
+      "issue": "no evidence",
+      "action": {
+        "fr": "Vérifiez séparément trois éléments : largeur de porte, espace de rotation intérieur, barres d'appui latérale et arrière. Un panneau seul ne suffit pas.",
+        "en": "Check three parts separately: door width, turning space inside, grab bars on side and rear walls. A sign alone does not count."
+      },
+      "rationale": {
+        "en": "No verified evidence yet. Anyone who needs this feature sees \"needs confirmation\".",
+        "fr": "Aucune preuve vérifiée. Toute personne qui a besoin de ce critère voit « à confirmer »."
+      },
+      "priority": "critical_gap",
+      "status": "open",
+      "evidence_request": {
+        "kind": "composite",
+        "unit": "cm",
+        "fields": [
+          "door_width",
+          "turning_diameter"
+        ],
+        "photo": "each grab bar",
+        "date_required": true
+      },
+      "guideline_ref": {
+        "id": "G07",
+        "source": "ADA2010",
+        "section": "304.3.1, 603.2.1, 604.5",
+        "status": "to_validate"
+      }
+    },
+    {
+      "id": "cafe_atlas:ramp",
+      "venueId": "cafe_atlas",
+      "feature_id": "ramp",
+      "issue": "reported, needs verification: reported_present",
+      "action": {
+        "fr": "Mesurez la hauteur totale et la longueur horizontale de la rampe ; la pente est calculée par le serveur.",
+        "en": "Measure the ramp's total rise and horizontal length; the server computes the slope."
+      },
+      "rationale": {
+        "en": "No verified evidence yet. Anyone who needs this feature sees \"needs confirmation\".",
+        "fr": "Aucune preuve vérifiée. Toute personne qui a besoin de ce critère voit « à confirmer »."
+      },
+      "priority": "critical_gap",
+      "status": "open",
+      "evidence_request": {
+        "kind": "measurement",
+        "unit": "cm",
+        "fields": [
+          "rise",
+          "run"
+        ],
+        "photo": "full ramp",
+        "date_required": true
+      },
+      "guideline_ref": {
+        "id": "G04",
+        "source": "ADA2010",
+        "section": "405.2",
+        "status": "to_validate"
+      }
+    },
+    {
+      "id": "cafe_atlas:interior_circulation",
+      "venueId": "cafe_atlas",
+      "feature_id": "interior_circulation",
+      "issue": "no evidence",
+      "action": {
+        "fr": "Mesurez le point le plus étroit entre l'entrée, les tables et les toilettes.",
+        "en": "Measure the narrowest point on the route from entrance to seating and WC."
+      },
+      "rationale": {
+        "en": "No verified evidence yet. Anyone who needs this feature sees \"needs confirmation\".",
+        "fr": "Aucune preuve vérifiée. Toute personne qui a besoin de ce critère voit « à confirmer »."
+      },
+      "priority": "evidence_gap",
+      "status": "open",
+      "evidence_request": {
+        "kind": "measurement",
+        "unit": "cm",
+        "photo": "narrowest point",
+        "date_required": true
+      },
+      "guideline_ref": {
+        "id": "G06",
+        "source": "ADA2010",
+        "section": "403.5.1",
+        "status": "to_validate"
+      }
+    },
+    {
+      "id": "cafe_atlas:accessible_seating",
+      "venueId": "cafe_atlas",
+      "feature_id": "accessible_seating",
+      "issue": "no evidence",
+      "action": {
+        "fr": "Mesurez la hauteur libre sous une table et l'espace au sol à côté.",
+        "en": "Measure the free height under one table and the floor space beside it."
+      },
+      "rationale": {
+        "en": "No verified evidence yet. Anyone who needs this feature sees \"needs confirmation\".",
+        "fr": "Aucune preuve vérifiée. Toute personne qui a besoin de ce critère voit « à confirmer »."
+      },
+      "priority": "evidence_gap",
+      "status": "open",
+      "evidence_request": {
+        "kind": "measurement",
+        "unit": "cm",
+        "fields": [
+          "under_table_height",
+          "floor_space"
+        ],
+        "photo": "table",
+        "date_required": true
+      },
+      "guideline_ref": {
+        "id": "G09",
+        "source": "ADA2010",
+        "section": "305.3, 306.3",
+        "status": "to_validate"
+      }
+    },
+    {
+      "id": "cafe_atlas:quiet_hours",
+      "venueId": "cafe_atlas",
+      "feature_id": "quiet_hours",
+      "issue": "no dated information",
+      "action": {
+        "fr": "Ajoutez des créneaux calmes datés (par exemple les matins en semaine).",
+        "en": "Add dated quiet periods (for example weekday mornings)."
+      },
+      "rationale": {
+        "en": "Optional information that helps people choose; it never blocks a match.",
+        "fr": "Information facultative qui aide à choisir ; elle ne bloque jamais une correspondance."
+      },
+      "priority": "preference",
+      "status": "open",
+      "evidence_request": {
+        "kind": "note",
+        "unit": null,
+        "photo": null,
+        "date_required": true
+      },
+      "guideline_ref": {
+        "id": "G12",
+        "source": "SPEC_V3",
+        "section": "06 Catalogue",
+        "status": "proposal"
+      }
+    }
+  ],
+  "notes": [
+    {
+      "fr": "Les normes techniques algériennes s'appliquent. Consultez un expert qualifié avant toute déclaration de conformité.",
+      "en": "Algerian technical norms apply. Ask a qualified assessor before any compliance statement."
+    }
+  ],
+  "meta": {
+    "mode": "live",
+    "provider": "templates",
+    "model": null,
+    "promptVersion": "improve.v1",
+    "registryVersion": "v3-fixture-2026-12-11+guidelines-0.1.0",
+    "createdAt": "2026-12-11T10:00:00.000Z",
+    "latencyMs": 0,
+    "attempts": 0
+  }
+}

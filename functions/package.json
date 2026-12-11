@@ -1,0 +1,23 @@
+{
+  "name": "nqder-functions",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --import tsx --test src/**/*.test.ts",
+    "ai:smoke": "tsx src/ai/cli/smoke.ts",
+    "ai:inspect": "tsx src/ai/cli/inspect.ts",
+    "ai:search": "tsx src/ai/cli/search.ts",
+    "ai:eval": "tsx src/ai/cli/eval.ts",
+    "ai:fixtures": "tsx src/ai/cli/fixtures.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}

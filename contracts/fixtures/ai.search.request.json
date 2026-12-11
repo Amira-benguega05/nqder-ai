@@ -1,0 +1,10 @@
+{
+  "query": "quiet café near Didouche, no steps",
+  "profile": [
+    {
+      "feature_id": "door_clearance",
+      "level": "essential",
+      "min_value": 90
+    }
+  ]
+}
