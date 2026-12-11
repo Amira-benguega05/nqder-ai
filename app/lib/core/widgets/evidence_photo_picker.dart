@@ -174,14 +174,11 @@ class _EvidencePhotoPickerState extends State<EvidencePhotoPicker> {
           if (widget.showConsent)
             Container(
               decoration: BoxDecoration(
-                color: Tokens.surface,
+                color: Tokens.sand,
                 borderRadius: BorderRadius.circular(Tokens.radiusM),
-                border: Border.all(
-                  color: widget.showConsentError && !_consent
-                      ? Tokens.noFg
-                      : Tokens.line,
-                  width: 1.5,
-                ),
+                border: widget.showConsentError && !_consent
+                    ? Border.all(color: Tokens.noFg, width: 1.5)
+                    : null,
               ),
               child: CheckboxListTile(
                 value: _consent,

@@ -9,6 +9,7 @@ import '../../../core/widgets/common.dart';
 import '../search/search_screen.dart';
 import '../search/results_screen.dart';
 import '../../../core/widgets/venue_photo.dart';
+import '../../../core/widgets/feature_icon.dart';
 import '../../../core/theme/app_icons.dart';
 
 /// Citizen home (S1). Breathing room first: who we are, one search entry,
@@ -43,7 +44,18 @@ class NeedsScreen extends StatelessWidget {
                       Space.xxl, Space.m, Space.xxl, Space.xxxl),
                   children: [
                     const Row(
-                      children: [NqderLogo(size: 30), Spacer(), LanguageMenu()],
+                      children: [
+                        Expanded(
+                          child: Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: NqderLogo(size: 30),
+                            ),
+                          ),
+                        ),
+                        LanguageMenu(),
+                      ],
                     ),
                     const SizedBox(height: Space.xxxl),
                     Semantics(
@@ -121,19 +133,6 @@ class NeedsScreen extends StatelessWidget {
     );
   }
 }
-
-IconData featureIcon(String id) => switch (id) {
-      'step_free_entrance' => AppIcons.wheelchair,
-      'stairs' => AppIcons.steps,
-      'ramp' => AppIcons.ramp,
-      'door_clearance' => AppIcons.door,
-      'accessible_wc' => AppIcons.toilet,
-      'interior_circulation' => AppIcons.path,
-      'accessible_parking' => AppIcons.parking,
-      'accessible_seating' => AppIcons.seat,
-      'quiet_hours' => AppIcons.quiet,
-      _ => AppIcons.info,
-    };
 
 class _SearchPill extends StatelessWidget {
   const _SearchPill({required this.label});

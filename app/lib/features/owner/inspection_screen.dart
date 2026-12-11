@@ -87,7 +87,8 @@ class _InspectionScreenState extends State<InspectionScreen> {
         label: Text(_busy ? s.analyzing : s.analyze),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+        padding: const EdgeInsets.fromLTRB(
+            Space.xxl, Space.s, Space.xxl, Space.xxxl),
         children: [
           Text(widget.venue.name, style: t.bodyMedium),
           const SizedBox(height: 6),
@@ -139,11 +140,11 @@ class _InspectionScreenState extends State<InspectionScreen> {
             ),
           Container(
             decoration: BoxDecoration(
-              color: Tokens.surface,
+              color: Tokens.sand,
               borderRadius: BorderRadius.circular(Tokens.radiusM),
-              border: Border.all(
-                  color: _tried && !_consent ? Tokens.noFg : Tokens.line,
-                  width: 1.5),
+              border: _tried && !_consent
+                  ? Border.all(color: Tokens.noFg, width: 1.5)
+                  : null,
             ),
             child: CheckboxListTile(
               value: _consent,

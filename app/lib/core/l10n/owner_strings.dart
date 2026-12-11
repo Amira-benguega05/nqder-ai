@@ -19,6 +19,12 @@ extension OwnerStrings on S {
   String get checklistIntro => tr('checklistIntro');
   String get seeChecklist => tr('seeChecklist');
   String get recognitionTitle => tr('recognitionTitle');
+  String get profileTitle => tr('profileTitle');
+  String get shareProfile => tr('shareProfile');
+  String get profileCopied => tr('profileCopied');
+  String get verifiedCriteria => tr('verifiedCriteria');
+  String get profileFree => tr('profileFree');
+  String get seeProfile => tr('seeProfile');
   String get recognitionNone => tr('recognitionNone');
   String get recognitionNoneTitle => tr('recognitionNoneTitle');
   String recognitionText(String date, String criteria, String until) =>
@@ -139,6 +145,39 @@ const ownerStrings = <String, Map<String, String>>{
     'fr': 'Voir tout le plan',
     'ar': 'عرض الخطة كاملة',
     'en': 'See the full plan'
+  },
+  'profileTitle': {
+    'fr': 'Profil public',
+    'ar': 'الملف العام',
+    'en': 'Public profile'
+  },
+  'shareProfile': {
+    'fr': 'Copier pour partager',
+    'ar': 'انسخ للمشاركة',
+    'en': 'Copy to share'
+  },
+  'seeProfile': {
+    'fr': 'Voir le profil public',
+    'ar': 'عرض الملف العام',
+    'en': 'See the public profile'
+  },
+  'profileCopied': {
+    'fr': 'Texte copié. Collez-le sur vos réseaux ou votre vitrine.',
+    'ar': 'تم نسخ النص. الصقه في حساباتك أو واجهة محلك.',
+    'en': 'Text copied. Paste it on your social pages or shop window.',
+  },
+  'verifiedCriteria': {
+    'fr': 'Critères vérifiés',
+    'ar': 'المعايير المحققة',
+    'en': 'Verified criteria'
+  },
+  'profileFree': {
+    'fr':
+        'Ce profil est gratuit. Seuls les critères vérifiés par un modérateur indépendant y figurent, jusqu’à leur date d’expiration.',
+    'ar':
+        'هذا الملف مجاني. لا تظهر فيه إلا المعايير التي تحقق منها مشرف مستقل، حتى تاريخ انتهائها.',
+    'en':
+        'This profile is free. It only lists criteria checked by an independent moderator, until they expire.',
   },
   'recognitionTitle': {
     'fr': 'Reconnaissance',

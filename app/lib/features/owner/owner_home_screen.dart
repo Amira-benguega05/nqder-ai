@@ -7,10 +7,12 @@ import '../../core/state/app_state.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/empty_state.dart';
+import '../../core/widgets/venue_photo.dart';
 import 'checklist_screen.dart';
 import 'checklist_tile.dart';
 import 'follow_up_screen.dart';
 import 'inspection_screen.dart';
+import 'venue_profile_screen.dart';
 import '../../core/theme/app_icons.dart';
 
 /// Establishment home: the owner's venue, how much is verified, the top of
@@ -71,7 +73,7 @@ class _OwnerHomeScreenState extends State<OwnerHomeScreen> {
         builder: (_) => FollowUpScreen(
           venue: v,
           featureId: item.featureId,
-          kind: item.featureId == 'door_clearance' ? 'measurement' : 'photo',
+          kind: evidenceKindFor(context, item.featureId),
           instruction: item.evidence,
         ),
       ),
@@ -123,69 +125,72 @@ class _OwnerBody extends StatelessWidget {
         Text(s.ownerSignedIn(v.name), style: t.bodyMedium),
         const SizedBox(height: 12),
         Container(
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            color: Tokens.surface,
-            borderRadius: BorderRadius.circular(Tokens.radiusL),
-            boxShadow: Tokens.shadow,
-          ),
+          decoration: Tokens.card(),
+          clipBehavior: Clip.antiAlias,
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(v.name, style: t.headlineSmall),
-              const SizedBox(height: 2),
-              Text(v.address, style: t.bodyMedium),
-              if (v.fictional) ...[
-                const SizedBox(height: 8),
-                const FictionalTag()
-              ],
-              const SizedBox(height: 16),
-              Semantics(
-                label: s.coverage(verified, total),
-                child: ExcludeSemantics(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(s.coverage(verified, total), style: t.titleMedium),
+              VenuePhoto(venueId: v.id, radius: 0, aspectRatio: 16 / 9),
+              Padding(
+                padding: const EdgeInsets.all(Space.xl),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(v.name, style: t.headlineSmall),
+                    const SizedBox(height: 2),
+                    Text(v.address, style: t.bodyMedium),
+                    if (v.fictional) ...[
                       const SizedBox(height: 8),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(6),
-                        child: LinearProgressIndicator(
-                          value: total == 0 ? 0 : verified / total,
-                          minHeight: 10,
-                          backgroundColor: Tokens.unkBg,
-                          color: Tokens.okFg,
+                      const FictionalTag()
+                    ],
+                    const SizedBox(height: 16),
+                    Semantics(
+                      label: s.coverage(verified, total),
+                      child: ExcludeSemantics(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(s.coverage(verified, total),
+                                style: t.titleMedium),
+                            const SizedBox(height: 8),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(6),
+                              child: LinearProgressIndicator(
+                                value: total == 0 ? 0 : verified / total,
+                                minHeight: 10,
+                                backgroundColor: Tokens.unkBg,
+                                color: Tokens.okFg,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 18),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        onPressed: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => InspectionScreen(venue: v)),
+                        ),
+                        icon: const Icon(AppIcons.camera),
+                        label: Text(s.startInspection),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(s.inspectionIntro, style: t.bodyMedium),
+                  ],
                 ),
               ),
-              const SizedBox(height: 18),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (_) => InspectionScreen(venue: v)),
-                  ),
-                  icon: const Icon(AppIcons.camera),
-                  label: Text(s.startInspection),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(s.inspectionIntro, style: t.bodyMedium),
             ],
           ),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: Space.xxxl),
         checklistHeader(context),
-        for (final item in open.take(3)) ...[
-          ChecklistTile(
-              item: item, compact: true, onProvide: () => onProvide(item)),
-          const SizedBox(height: 10),
-        ],
+        ChecklistList(items: open.take(3).toList(), onProvide: onProvide),
+        const SizedBox(height: Space.s),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: TextButton.icon(
@@ -242,6 +247,23 @@ class _OwnerBody extends StatelessWidget {
               ],
             ),
           ),
+        if (data.recognition != null) ...[
+          const SizedBox(height: Space.s),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => VenueProfileScreen(
+                      venue: v, recognition: data.recognition!),
+                ),
+              ),
+              icon: const Icon(AppIcons.medal),
+              label: Text(s.seeProfile),
+            ),
+          ),
+        ],
         const SizedBox(height: Space.s),
         Text(s.notCertification, style: t.bodyMedium),
       ],

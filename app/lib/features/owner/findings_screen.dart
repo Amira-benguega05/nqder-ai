@@ -86,7 +86,8 @@ class _FindingsScreenState extends State<FindingsScreen> {
               label: Text(_sending ? s.submitting : s.submitFindings),
             ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+        padding: const EdgeInsets.fromLTRB(
+            Space.xxl, Space.s, Space.xxl, Space.xxxl),
         children: [
           Text(widget.venue.name, style: t.bodyMedium),
           const SizedBox(height: 12),
@@ -218,9 +219,8 @@ class _ObservationCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
         decoration: BoxDecoration(
-          color: Tokens.surface,
+          color: Tokens.sand,
           borderRadius: BorderRadius.circular(Tokens.radiusL),
-          boxShadow: Tokens.shadow,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -262,20 +262,25 @@ class _ObservationCard extends StatelessWidget {
             ],
             if (!locked) ...[
               const SizedBox(height: 10),
-              SegmentedButton<bool>(
-                segments: [
-                  ButtonSegment(
-                      value: true,
-                      label: Text(s.keepFinding),
-                      icon: const Icon(AppIcons.check)),
-                  ButtonSegment(
-                      value: false,
-                      label: Text(s.discardFinding),
-                      icon: const Icon(AppIcons.close)),
+              Wrap(
+                spacing: Space.s,
+                children: [
+                  for (final keep in [true, false])
+                    ChoiceChip(
+                      avatar: Icon(keep ? AppIcons.check : AppIcons.close,
+                          size: 16,
+                          color: kept == keep ? Colors.white : Tokens.ink),
+                      label: Text(keep ? s.keepFinding : s.discardFinding),
+                      selected: kept == keep,
+                      showCheckmark: false,
+                      labelStyle: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: kept == keep ? Colors.white : Tokens.ink,
+                      ),
+                      onSelected: (_) => onChanged(keep),
+                    ),
                 ],
-                selected: {kept},
-                showSelectedIcon: false,
-                onSelectionChanged: (v) => onChanged(v.first),
               ),
             ],
           ],
@@ -300,9 +305,8 @@ class _RequestTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
       decoration: BoxDecoration(
-        color: done ? Tokens.seaWash : Tokens.surface,
+        color: done ? Tokens.seaWash : Tokens.sand,
         borderRadius: BorderRadius.circular(Tokens.radiusM),
-        boxShadow: Tokens.shadow,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
