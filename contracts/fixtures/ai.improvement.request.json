@@ -1,0 +1,74 @@
+{
+  "venueId": "ven_cafe_atlas",
+  "features": [
+    {
+      "featureId": "step_free_entrance",
+      "state": "verified_available",
+      "validUntil": "2027-03-01T00:00:00Z"
+    },
+    {
+      "featureId": "accessible_parking",
+      "state": "not_applicable"
+    }
+  ],
+  "observations": [
+    {
+      "feature_id": "ramp",
+      "observation": "reported_present",
+      "polarity": "positive",
+      "value": null,
+      "unit": null,
+      "source": "review",
+      "quote": "Kayen ramp f lmedkhal",
+      "visible_cue": null,
+      "status": "pending"
+    },
+    {
+      "feature_id": "door_clearance",
+      "observation": "reported_narrow",
+      "polarity": "negative",
+      "value": null,
+      "unit": "cm",
+      "source": "review",
+      "quote": "lbab dayeq",
+      "visible_cue": null,
+      "status": "pending"
+    }
+  ],
+  "requests": [
+    {
+      "feature_id": "door_clearance",
+      "kind": "measurement",
+      "unit": "cm",
+      "instruction": {
+        "en": "Open the door to 90° and measure the clear opening between the door face and the opposite stop.",
+        "fr": "Ouvrez la porte à 90° et mesurez l'ouverture libre entre la face de la porte et la butée opposée.",
+        "ar": "افتح الباب بزاوية 90° وقِس الفتحة الصافية بين وجه الباب والحاجز المقابل."
+      },
+      "reason": "Door width cannot be read from a photo or review; a tape measurement is needed to compare with each person’s needs."
+    },
+    {
+      "feature_id": "ramp",
+      "kind": "measurement",
+      "unit": "cm",
+      "instruction": {
+        "en": "Measure the ramp's total rise and horizontal length; the server computes the slope.",
+        "fr": "Mesurez la hauteur totale et la longueur horizontale de la rampe ; la pente est calculée par le serveur.",
+        "ar": "قِس الارتفاع الكلي للمنحدر وطوله الأفقي؛ يحسب الخادم الميل."
+      },
+      "reason": "A ramp is visible or reported, but its gradient, width and landings are unknown."
+    },
+    {
+      "feature_id": "step_free_entrance",
+      "kind": "photo",
+      "unit": null,
+      "instruction": {
+        "en": "Upload one wide photo showing the full route from the street to inside the entrance.",
+        "fr": "Ajoutez une photo large montrant tout le trajet, de la rue jusqu'à l'intérieur de l'entrée.",
+        "ar": "أضف صورة واسعة تُظهر المسار كاملًا من الشارع إلى داخل المدخل."
+      },
+      "reason": "A ramp or steps alone do not show whether the whole route is step-free."
+    }
+  ],
+  "now": "2026-12-11T10:00:00Z"
+}

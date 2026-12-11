@@ -1,0 +1,11 @@
+{
+  "areas": [
+    {"id": "didouche", "labels": {"fr": "Didouche Mourad", "ar": "ديدوش مراد", "en": "Didouche Mourad"}, "aliases": ["didouche", "didouche mourad", "ديدوش", "ديدوش مراد", "rue didouche"]},
+    {"id": "hydra", "labels": {"fr": "Hydra", "ar": "حيدرة", "en": "Hydra"}, "aliases": ["hydra", "حيدرة"]},
+    {"id": "port_said", "labels": {"fr": "Port Saïd", "ar": "بور سعيد", "en": "Port Said"}, "aliases": ["port said", "port saïd", "square port said", "بور سعيد"]}
+  ],
+  "categories": [
+    {"id": "cafe", "labels": {"fr": "Café", "ar": "مقهى", "en": "Café"}, "aliases": ["café", "cafe", "cafes", "cafés", "coffee", "qahwa", "kahwa", "قهوة", "مقهى"]},
+    {"id": "restaurant", "labels": {"fr": "Restaurant", "ar": "مطعم", "en": "Restaurant"}, "aliases": ["restaurant", "resto", "restaurants", "mat3am", "مطعم"]}
+  ]
+}

@@ -1,0 +1,315 @@
+{
+  "venueId": "ven_cafe_atlas",
+  "items": [
+    {
+      "id": "ven_cafe_atlas:door_clearance",
+      "venueId": "ven_cafe_atlas",
+      "feature_id": "door_clearance",
+      "issue": "reported: reported_narrow (\"lbab dayeq\")",
+      "issue_text": {
+        "fr": "Problème signalé, non vérifié : Largeur de passage de la porte « lbab dayeq »",
+        "ar": "مشكلة مُبلَّغ عنها دون تحقق: عرض فتحة الباب « lbab dayeq »",
+        "en": "Problem reported, not verified: Door clear width « lbab dayeq »"
+      },
+      "action": {
+        "fr": "Ouvrez la porte à 90° et mesurez l'ouverture libre entre la face de la porte et la butée opposée.",
+        "en": "Open the door to 90° and measure the clear opening between the door face and the opposite stop.",
+        "ar": "افتح الباب بزاوية 90° وقِس الفتحة الصافية بين وجه الباب والحاجز المقابل."
+      },
+      "rationale": {
+        "en": "A problem was reported but not verified. Current evidence cannot establish compatibility.",
+        "fr": "Un problème a été signalé mais pas vérifié. Les preuves actuelles ne permettent pas d'établir la compatibilité.",
+        "ar": "تم الإبلاغ عن مشكلة دون التحقق منها. الأدلة الحالية لا تكفي لإثبات الملاءمة."
+      },
+      "priority": "critical_gap",
+      "status": "open",
+      "evidence_request": {
+        "kind": "measurement",
+        "unit": "cm",
+        "photo": "tape across the opening",
+        "date_required": true
+      },
+      "evidence_text": {
+        "fr": "Mesure au mètre ruban en cm, avec photo, datée",
+        "ar": "قياس بشريط القياس بالسنتيمتر، مع صورة، مؤرخ",
+        "en": "Tape measurement in cm, with a photo, dated"
+      },
+      "guideline_ref": {
+        "id": "G01",
+        "source": "ADA2010",
+        "section": "404.2.3",
+        "status": "to_validate"
+      }
+    },
+    {
+      "id": "ven_cafe_atlas:stairs",
+      "venueId": "ven_cafe_atlas",
+      "feature_id": "stairs",
+      "issue": "no evidence",
+      "issue_text": {
+        "fr": "Aucune preuve vérifiée : Marches",
+        "ar": "لا يوجد دليل متحقق منه: الدرج",
+        "en": "No verified evidence: Steps"
+      },
+      "action": {
+        "fr": "Comptez les marches sur chaque accès et indiquez si une autre entrée les évite.",
+        "en": "Count steps on each route and say whether another entrance avoids them.",
+        "ar": "عُدّ الدرجات في كل مسار وبيّن إن كان هناك مدخل آخر يتجنبها."
+      },
+      "rationale": {
+        "en": "No verified evidence yet. Anyone who needs this feature sees \"needs confirmation\".",
+        "fr": "Aucune preuve vérifiée. Toute personne qui a besoin de ce critère voit « à confirmer ».",
+        "ar": "لا توجد أدلة متحقق منها بعد. من يحتاج هذا المعيار يرى «يحتاج تأكيدًا»."
+      },
+      "priority": "critical_gap",
+      "status": "open",
+      "evidence_request": {
+        "kind": "count",
+        "unit": "steps",
+        "photo": "steps",
+        "notes": "alternative route",
+        "date_required": true
+      },
+      "evidence_text": {
+        "fr": "Nombre de marches, avec photo, datée",
+        "ar": "عدد الدرجات، مع صورة، مؤرخ",
+        "en": "Count of steps, with a photo, dated"
+      },
+      "guideline_ref": {
+        "id": "G10",
+        "source": "OSM_WHEELCHAIR",
+        "section": "values",
+        "status": "to_validate"
+      }
+    },
+    {
+      "id": "ven_cafe_atlas:accessible_wc",
+      "venueId": "ven_cafe_atlas",
+      "feature_id": "accessible_wc",
+      "issue": "no evidence",
+      "issue_text": {
+        "fr": "Aucune preuve vérifiée : Toilettes accessibles",
+        "ar": "لا يوجد دليل متحقق منه: مرحاض مهيأ",
+        "en": "No verified evidence: Accessible toilet"
+      },
+      "action": {
+        "fr": "Vérifiez séparément trois éléments : largeur de porte, espace de rotation intérieur, barres d'appui latérale et arrière. Un panneau seul ne suffit pas.",
+        "en": "Check three parts separately: door width, turning space inside, grab bars on side and rear walls. A sign alone does not count.",
+        "ar": "تحقق من ثلاثة عناصر بشكل منفصل: عرض الباب، مساحة الدوران في الداخل، مقابض الاستناد على الجدار الجانبي والخلفي. اللافتة وحدها لا تكفي."
+      },
+      "rationale": {
+        "en": "No verified evidence yet. Anyone who needs this feature sees \"needs confirmation\".",
+        "fr": "Aucune preuve vérifiée. Toute personne qui a besoin de ce critère voit « à confirmer ».",
+        "ar": "لا توجد أدلة متحقق منها بعد. من يحتاج هذا المعيار يرى «يحتاج تأكيدًا»."
+      },
+      "priority": "critical_gap",
+      "status": "open",
+      "evidence_request": {
+        "kind": "composite",
+        "unit": "cm",
+        "fields": [
+          "door_width",
+          "turning_diameter"
+        ],
+        "photo": "each grab bar",
+        "date_required": true
+      },
+      "evidence_text": {
+        "fr": "Trois vérifications séparées, mesures en cm, avec photo, datée",
+        "ar": "ثلاث عمليات تحقق منفصلة، القياسات بالسنتيمتر، مع صورة، مؤرخ",
+        "en": "Three separate checks, measurements in cm, with a photo, dated"
+      },
+      "guideline_ref": {
+        "id": "G07",
+        "source": "ADA2010",
+        "section": "304.3.1, 603.2.1, 604.5",
+        "status": "to_validate"
+      }
+    },
+    {
+      "id": "ven_cafe_atlas:ramp",
+      "venueId": "ven_cafe_atlas",
+      "feature_id": "ramp",
+      "issue": "reported, needs verification: reported_present",
+      "issue_text": {
+        "fr": "Signalé, à vérifier : Rampe",
+        "ar": "مُبلَّغ عنه، يحتاج تحققًا: منحدر",
+        "en": "Reported, needs verification: Ramp"
+      },
+      "action": {
+        "fr": "Mesurez la hauteur totale et la longueur horizontale de la rampe ; la pente est calculée par le serveur.",
+        "en": "Measure the ramp's total rise and horizontal length; the server computes the slope.",
+        "ar": "قِس الارتفاع الكلي للمنحدر وطوله الأفقي؛ يحسب الخادم الميل."
+      },
+      "rationale": {
+        "en": "No verified evidence yet. Anyone who needs this feature sees \"needs confirmation\".",
+        "fr": "Aucune preuve vérifiée. Toute personne qui a besoin de ce critère voit « à confirmer ».",
+        "ar": "لا توجد أدلة متحقق منها بعد. من يحتاج هذا المعيار يرى «يحتاج تأكيدًا»."
+      },
+      "priority": "critical_gap",
+      "status": "open",
+      "evidence_request": {
+        "kind": "measurement",
+        "unit": "cm",
+        "fields": [
+          "rise",
+          "run"
+        ],
+        "photo": "full ramp",
+        "date_required": true
+      },
+      "evidence_text": {
+        "fr": "Mesure au mètre ruban en cm, avec photo, datée",
+        "ar": "قياس بشريط القياس بالسنتيمتر، مع صورة، مؤرخ",
+        "en": "Tape measurement in cm, with a photo, dated"
+      },
+      "guideline_ref": {
+        "id": "G04",
+        "source": "ADA2010",
+        "section": "405.2",
+        "status": "to_validate"
+      }
+    },
+    {
+      "id": "ven_cafe_atlas:interior_circulation",
+      "venueId": "ven_cafe_atlas",
+      "feature_id": "interior_circulation",
+      "issue": "no evidence",
+      "issue_text": {
+        "fr": "Aucune preuve vérifiée : Circulation intérieure",
+        "ar": "لا يوجد دليل متحقق منه: التنقل في الداخل",
+        "en": "No verified evidence: Moving around inside"
+      },
+      "action": {
+        "fr": "Mesurez le point le plus étroit entre l'entrée, les tables et les toilettes.",
+        "en": "Measure the narrowest point on the route from entrance to seating and WC.",
+        "ar": "قِس أضيق نقطة على المسار من المدخل إلى الطاولات والمرحاض."
+      },
+      "rationale": {
+        "en": "No verified evidence yet. Anyone who needs this feature sees \"needs confirmation\".",
+        "fr": "Aucune preuve vérifiée. Toute personne qui a besoin de ce critère voit « à confirmer ».",
+        "ar": "لا توجد أدلة متحقق منها بعد. من يحتاج هذا المعيار يرى «يحتاج تأكيدًا»."
+      },
+      "priority": "evidence_gap",
+      "status": "open",
+      "evidence_request": {
+        "kind": "measurement",
+        "unit": "cm",
+        "photo": "narrowest point",
+        "date_required": true
+      },
+      "evidence_text": {
+        "fr": "Mesure au mètre ruban en cm, avec photo, datée",
+        "ar": "قياس بشريط القياس بالسنتيمتر، مع صورة، مؤرخ",
+        "en": "Tape measurement in cm, with a photo, dated"
+      },
+      "guideline_ref": {
+        "id": "G06",
+        "source": "ADA2010",
+        "section": "403.5.1",
+        "status": "to_validate"
+      }
+    },
+    {
+      "id": "ven_cafe_atlas:accessible_seating",
+      "venueId": "ven_cafe_atlas",
+      "feature_id": "accessible_seating",
+      "issue": "no evidence",
+      "issue_text": {
+        "fr": "Aucune preuve vérifiée : Places assises adaptées",
+        "ar": "لا يوجد دليل متحقق منه: مقاعد مهيأة",
+        "en": "No verified evidence: Accessible seating"
+      },
+      "action": {
+        "fr": "Mesurez la hauteur libre sous une table et l'espace au sol à côté.",
+        "en": "Measure the free height under one table and the floor space beside it.",
+        "ar": "قِس الارتفاع الحر تحت إحدى الطاولات والمساحة الأرضية بجانبها."
+      },
+      "rationale": {
+        "en": "No verified evidence yet. Anyone who needs this feature sees \"needs confirmation\".",
+        "fr": "Aucune preuve vérifiée. Toute personne qui a besoin de ce critère voit « à confirmer ».",
+        "ar": "لا توجد أدلة متحقق منها بعد. من يحتاج هذا المعيار يرى «يحتاج تأكيدًا»."
+      },
+      "priority": "evidence_gap",
+      "status": "open",
+      "evidence_request": {
+        "kind": "measurement",
+        "unit": "cm",
+        "fields": [
+          "under_table_height",
+          "floor_space"
+        ],
+        "photo": "table",
+        "date_required": true
+      },
+      "evidence_text": {
+        "fr": "Mesure au mètre ruban en cm, avec photo, datée",
+        "ar": "قياس بشريط القياس بالسنتيمتر، مع صورة، مؤرخ",
+        "en": "Tape measurement in cm, with a photo, dated"
+      },
+      "guideline_ref": {
+        "id": "G09",
+        "source": "ADA2010",
+        "section": "305.3, 306.3",
+        "status": "to_validate"
+      }
+    },
+    {
+      "id": "ven_cafe_atlas:quiet_hours",
+      "venueId": "ven_cafe_atlas",
+      "feature_id": "quiet_hours",
+      "issue": "no dated information",
+      "issue_text": {
+        "fr": "Aucune information datée : Calme",
+        "ar": "لا توجد معلومة مؤرخة: الهدوء",
+        "en": "No dated information: Quietness"
+      },
+      "action": {
+        "fr": "Ajoutez des créneaux calmes datés (par exemple les matins en semaine).",
+        "en": "Add dated quiet periods (for example weekday mornings).",
+        "ar": "أضف فترات هادئة مؤرخة (مثلًا صباح أيام الأسبوع)."
+      },
+      "rationale": {
+        "en": "Optional information that helps people choose; it never blocks a match.",
+        "fr": "Information facultative qui aide à choisir ; elle ne bloque jamais une correspondance.",
+        "ar": "معلومة اختيارية تساعد على الاختيار، ولا تمنع أي تطابق أبدًا."
+      },
+      "priority": "preference",
+      "status": "open",
+      "evidence_request": {
+        "kind": "note",
+        "unit": null,
+        "photo": null,
+        "date_required": true
+      },
+      "evidence_text": {
+        "fr": "Note écrite, datée",
+        "ar": "ملاحظة مكتوبة، مؤرخ",
+        "en": "Written note, dated"
+      },
+      "guideline_ref": {
+        "id": "G12",
+        "source": "SPEC_V3",
+        "section": "06 Catalogue",
+        "status": "proposal"
+      }
+    }
+  ],
+  "notes": [
+    {
+      "fr": "Les normes techniques algériennes s'appliquent. Consultez un expert qualifié avant toute déclaration de conformité.",
+      "en": "Algerian technical norms apply. Ask a qualified assessor before any compliance statement.",
+      "ar": "تنطبق المعايير التقنية الجزائرية. استشر خبيرًا مؤهلًا قبل أي تصريح بالمطابقة."
+    }
+  ],
+  "meta": {
+    "mode": "live",
+    "provider": "templates",
+    "model": null,
+    "promptVersion": "improve.v2",
+    "registryVersion": "v3-fixture-2026-12-11+guidelines-0.1.0",
+    "createdAt": "2026-12-11T10:00:00.000Z",
+    "latencyMs": 0,
+    "attempts": 0
+  }
+}

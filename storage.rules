@@ -1,0 +1,20 @@
+rules_version = '2';
+
+// Evidence photos. The app uploads to its own folder, then passes the file name
+// as mediaId to a callable (decision D9). Nobody else can read the raw photo:
+// moderators and the AI read it through the Admin SDK on the server.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /media/{uid}/{mediaId} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.size < 6 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp|heic)');
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
