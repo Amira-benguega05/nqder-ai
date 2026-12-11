@@ -4,3 +4,8 @@ lib/
 .env.*
 !.env.example
 shared/
+
+# Secrets: Firebase emulator secrets and local env files (never commit)
+.secret.local
+.secret.*
+.env.local
