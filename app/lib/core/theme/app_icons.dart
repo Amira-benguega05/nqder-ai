@@ -142,6 +142,6 @@ abstract final class AppIcons {
       fontFamily: 'PhosphorRegular', fontPackage: 'phosphor_flutter');
   static const path = IconData(0xe39c,
       fontFamily: 'PhosphorRegular', fontPackage: 'phosphor_flutter');
-  static const ramp = IconData(0xe092,
+  static const ramp = IconData(0xe89a,
       fontFamily: 'PhosphorRegular', fontPackage: 'phosphor_flutter');
 }

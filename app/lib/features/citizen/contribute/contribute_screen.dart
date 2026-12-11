@@ -96,7 +96,8 @@ class _ContributeScreenState extends State<ContributeScreen> {
         label: Text(_sending ? s.submitting : s.submitReview),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+        padding: const EdgeInsets.fromLTRB(
+            Space.xxl, Space.s, Space.xxl, Space.xxxl),
         children: [
           Text(widget.venue.name, style: t.headlineSmall),
           const SizedBox(height: 6),

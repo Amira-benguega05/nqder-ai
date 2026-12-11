@@ -5,6 +5,7 @@ import '../../core/l10n/owner_strings.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/state/app_state.dart';
 import '../../core/widgets/common.dart';
+import '../../core/theme/app_theme.dart';
 import 'checklist_tile.dart';
 import 'follow_up_screen.dart';
 
@@ -51,6 +52,7 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
     final t = Theme.of(context).textTheme;
     return NqderPage(
       title: s.checklistTitle,
+      large: true,
       body: FutureBuilder<List<ChecklistItem>>(
         future: _future,
         builder: (context, snap) {
@@ -63,39 +65,32 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
           final done =
               items.where((i) => i.status == ChecklistStatus.resolved).toList();
           return ListView(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+            padding: const EdgeInsets.fromLTRB(
+                Space.xxl, Space.s, Space.xxl, Space.xxxl),
             children: [
-              Text(widget.venue.name, style: t.bodyMedium),
-              const SizedBox(height: 8),
-              checklistHeader(context),
-              for (final item in open) ...[
-                ChecklistTile(
-                  item: item,
-                  onProvide: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => FollowUpScreen(
-                        venue: widget.venue,
-                        featureId: item.featureId,
-                        kind: item.featureId == 'door_clearance'
-                            ? 'measurement'
-                            : 'photo',
-                        instruction: item.evidence,
-                      ),
+              Text(s.checklistIntro,
+                  style: t.bodyLarge?.copyWith(color: Tokens.inkSoft)),
+              const SizedBox(height: Space.xl),
+              ChecklistList(
+                items: open,
+                onProvide: (item) => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => FollowUpScreen(
+                      venue: widget.venue,
+                      featureId: item.featureId,
+                      kind: evidenceKindFor(context, item.featureId),
+                      instruction: item.evidence,
                     ),
                   ),
                 ),
-                const SizedBox(height: 10),
-              ],
+              ),
               if (done.isNotEmpty) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: Space.xxxl),
                 SectionTitle(s.doneSection),
-                for (final item in done) ...[
-                  ChecklistTile(item: item, compact: true),
-                  const SizedBox(height: 10),
-                ],
+                ChecklistList(items: done, onProvide: (_) {}),
               ],
-              const SizedBox(height: 8),
+              const SizedBox(height: Space.xl),
               Text(s.notCertification, style: t.bodyMedium),
             ],
           );

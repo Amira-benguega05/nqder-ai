@@ -492,16 +492,16 @@ const _strings = <String, Map<String, String>>{
     'en': 'counted on site'
   },
   'venueFacts': {
-    'fr': 'Accessibilité, preuve par preuve',
-    'ar': 'إمكانية الوصول، دليلاً بدليل',
-    'en': 'Accessibility, fact by fact'
+    'fr': 'L’accès en un coup d’œil',
+    'ar': 'الوصول في لمحة',
+    'en': 'Access at a glance'
   },
   'venueFactsIntro': {
     'fr':
-        'Chaque information indique sa source et sa date. Ce qui n’est pas vérifié est affiché comme tel.',
-    'ar': 'كل معلومة تذكر مصدرها وتاريخها. وما لم يتم التحقق منه يظهر كذلك.',
+        'Touchez un élément pour voir sa source et sa date. Ce qui n’est pas vérifié est affiché comme tel.',
+    'ar': 'المس عنصراً لترى مصدره وتاريخه. وما لم يتم التحقق منه يظهر كذلك.',
     'en':
-        'Every fact shows its source and date. Anything unverified is shown as such.',
+        'Tap an item to see its source and date. Anything unverified is shown as such.',
   },
   'yourNeedsHere': {
     'fr': 'Vos besoins ici',

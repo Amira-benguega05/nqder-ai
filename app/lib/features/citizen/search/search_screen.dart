@@ -102,6 +102,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
     return NqderPage(
       title: s.searchTitle,
+      large: true,
       bottom: FilledButton.icon(
         onPressed: _parsing
             ? null
@@ -112,49 +113,87 @@ class _SearchScreenState extends State<SearchScreen> {
         label: Text(s.runSearch),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+        padding: const EdgeInsets.fromLTRB(
+            Space.xxl, Space.s, Space.xxl, Space.xxxl),
         children: [
-          // Natural-language request
-          TextField(
-            controller: _query,
-            minLines: 2,
-            maxLines: 4,
-            textInputAction: TextInputAction.search,
-            onSubmitted: (_) => _parse(),
-            style: t.bodyLarge,
-            decoration: InputDecoration(
-              labelText: s.searchFieldLabel,
-              hintText: s.searchHint,
-              alignLabelWithHint: true,
-              prefixIcon: const Icon(AppIcons.ai),
+          // 1. Say it in your own words (optional).
+          Container(
+            decoration: Tokens.card(),
+            padding:
+                const EdgeInsets.fromLTRB(Space.l, Space.l, Space.l, Space.m),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    const Icon(AppIcons.ai, color: Tokens.sea, size: 20),
+                    const SizedBox(width: Space.s),
+                    Expanded(
+                        child: Text(s.searchFieldLabel, style: t.titleMedium)),
+                  ],
+                ),
+                const SizedBox(height: Space.m),
+                TextField(
+                  controller: _query,
+                  minLines: 2,
+                  maxLines: 4,
+                  textInputAction: TextInputAction.search,
+                  onSubmitted: (_) => _parse(),
+                  onChanged: (_) => setState(() {}),
+                  style: t.bodyLarge,
+                  decoration: InputDecoration(
+                    hintText: s.searchHint,
+                    hintMaxLines: 2,
+                  ),
+                ),
+                const SizedBox(height: Space.m),
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                      backgroundColor: Tokens.ink,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: Space.l, vertical: Space.m),
+                    ),
+                    onPressed:
+                        _parsing || _query.text.trim().isEmpty ? null : _parse,
+                    icon: _parsing
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                                strokeWidth: 2.5, color: Colors.white))
+                        : const Icon(AppIcons.ai, size: 18),
+                    label: Text(_parsing ? s.understanding : s.understand),
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 12),
-          OutlinedButton.icon(
-            onPressed: _parsing ? null : _parse,
-            icon: _parsing
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2.5))
-                : const Icon(AppIcons.manualSearch),
-            label: Text(_parsing ? s.understanding : s.understand),
-          ),
           if (_parseFailed) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: Space.m),
             _Notice(
                 icon: AppIcons.info,
                 fg: Tokens.waitFg,
                 bg: Tokens.waitBg,
                 text: s.parserFailed),
           ],
-          const SizedBox(height: 28),
+          if (_parsedByAi) ...[
+            const SizedBox(height: Space.m),
+            _Notice(
+                icon: AppIcons.check,
+                fg: Tokens.seaDeep,
+                bg: Tokens.seaWash,
+                text: s.draftIntro),
+          ],
+          const SizedBox(height: Space.xxxl),
 
-          // Editable filters
-          SectionTitle(s.draftTitle,
-              subtitle: _parsedByAi ? s.draftIntro : null),
-          const SizedBox(height: 8),
-          _Dropdown(
+          // 2. The filters themselves: always editable, AI or not.
+          Semantics(
+              header: true, child: Text(s.draftTitle, style: t.titleLarge)),
+          const SizedBox(height: Space.l),
+          _ChoiceRow(
             label: s.category,
             anyLabel: s.anyCategory,
             value: _draft.category,
@@ -164,8 +203,8 @@ class _SearchScreenState extends State<SearchScreen> {
             onChanged: (v) => setState(() => _draft =
                 _draft.copyWith(category: v, clearCategory: v == null)),
           ),
-          const SizedBox(height: 12),
-          _Dropdown(
+          const SizedBox(height: Space.xl),
+          _ChoiceRow(
             label: s.area,
             anyLabel: s.anyArea,
             value: _draft.areaId,
@@ -175,7 +214,7 @@ class _SearchScreenState extends State<SearchScreen> {
             onChanged: (v) => setState(() =>
                 _draft = _draft.copyWith(areaId: v, clearArea: v == null)),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: Space.xxl),
           _NeedGroup(
             title: s.essentialNeeds,
             needs: _draft.essential,
@@ -192,7 +231,7 @@ class _SearchScreenState extends State<SearchScreen> {
             ],
             onAdd: (id) => _addNeed(id, essential: true),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: Space.xl),
           _NeedGroup(
             title: s.preferredNeeds,
             needs: _draft.preferred,
@@ -209,7 +248,7 @@ class _SearchScreenState extends State<SearchScreen> {
             onAdd: (id) => _addNeed(id, essential: false),
           ),
           if (_draft.unresolved.isNotEmpty) ...[
-            const SizedBox(height: 20),
+            const SizedBox(height: Space.xxl),
             _UnresolvedCard(terms: _draft.unresolved),
           ],
         ],
@@ -218,8 +257,9 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 }
 
-class _Dropdown extends StatelessWidget {
-  const _Dropdown({
+/// A small set of options as chips: faster to scan than a dropdown.
+class _ChoiceRow extends StatelessWidget {
+  const _ChoiceRow({
     required this.label,
     required this.anyLabel,
     required this.value,
@@ -235,16 +275,36 @@ class _Dropdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DropdownButtonFormField<String?>(
-      value: value,
-      isExpanded: true,
-      decoration: InputDecoration(labelText: label),
-      items: [
-        DropdownMenuItem<String?>(value: null, child: Text(anyLabel)),
-        for (final e in options.entries)
-          DropdownMenuItem<String?>(value: e.key, child: Text(e.value)),
+    final t = Theme.of(context).textTheme;
+    Widget chip(String? id, String text) {
+      final selected = value == id;
+      return ChoiceChip(
+        label: Text(text),
+        selected: selected,
+        showCheckmark: false,
+        labelStyle: TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.w500,
+          color: selected ? Colors.white : Tokens.ink,
+        ),
+        onSelected: (_) => onChanged(id),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: t.labelMedium?.copyWith(color: Tokens.inkSoft)),
+        const SizedBox(height: Space.s),
+        Wrap(
+          spacing: Space.s,
+          runSpacing: Space.s,
+          children: [
+            chip(null, anyLabel),
+            for (final e in options.entries) chip(e.key, e.value),
+          ],
+        ),
       ],
-      onChanged: onChanged,
     );
   }
 }
@@ -280,8 +340,11 @@ class _NeedGroup extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Semantics(header: true, child: Text(title, style: t.titleMedium)),
-        const SizedBox(height: 8),
+        Semantics(
+            header: true,
+            child: Text(title,
+                style: t.labelMedium?.copyWith(color: Tokens.inkSoft))),
+        const SizedBox(height: Space.s),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -299,9 +362,12 @@ class _NeedGroup extends StatelessWidget {
                       child: Chip(
                         avatar: const Icon(AppIcons.lock,
                             size: 18, color: Tokens.sea),
-                        label: Text(label(n)),
+                        label: Text(label(n),
+                            style: const TextStyle(
+                                color: Tokens.seaDeep,
+                                fontWeight: FontWeight.w600)),
                         backgroundColor: Tokens.seaWash,
-                        side: const BorderSide(color: Tokens.sea, width: 1.5),
+                        side: BorderSide.none,
                       ),
                     ),
                   ),
@@ -359,8 +425,8 @@ class _UnresolvedCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Tokens.unkBg,
-        borderRadius: BorderRadius.circular(Tokens.radiusM),
+        color: Tokens.sand,
+        borderRadius: BorderRadius.circular(Tokens.radiusL),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -381,7 +447,7 @@ class _UnresolvedCard extends StatelessWidget {
             children: [
               for (final term in terms)
                 Chip(
-                  label: Text('« $term »'),
+                  label: Text('“$term”'),
                   backgroundColor: Tokens.surface,
                 ),
             ],

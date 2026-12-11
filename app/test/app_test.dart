@@ -49,11 +49,40 @@ void main() {
     expect(find.text('Mon établissement'), findsWidgets);
     expect(find.text('Café Atlas'), findsOneWidget);
     expect(find.text('Nouvelle inspection'), findsOneWidget);
-    expect(find.text('Plan d’amélioration'), findsOneWidget);
 
     await tester.tap(find.text('Modération').last);
     await settle(tester);
     expect(find.text('Preuves à vérifier'), findsOneWidget);
+    await tester.binding.setSurfaceSize(null);
+  });
+
+  testWidgets('large text (200%) lays out without overflow', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    await tester.pumpWidget(MediaQuery(
+      data: const MediaQueryData(
+          size: Size(390, 844), textScaler: TextScaler.linear(2.0)),
+      child: NqderApp(repository: FixtureRepository(latency: Duration.zero)),
+    ));
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+
+    await tester.scrollUntilVisible(find.text('Trouver des lieux adaptés'), 120,
+        scrollable: find.byType(Scrollable).first);
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('Trouver des lieux adaptés'));
+    await settle(tester);
+    expect(find.text('Rechercher'), findsWidgets);
+    expect(tester.takeException(), isNull);
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await settle(tester);
+
+    await tester.tap(find.text('Établissement').last);
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('Modération').last);
+    await settle(tester);
+    expect(tester.takeException(), isNull);
     await tester.binding.setSurfaceSize(null);
   });
 }

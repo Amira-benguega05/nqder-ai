@@ -7,6 +7,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../contribute/contribute_screen.dart';
 import '../../../core/widgets/venue_photo.dart';
+import '../../../core/widgets/feature_icon.dart';
 import '../../../core/theme/app_icons.dart';
 
 /// S3: venue detail. Compatibility reasons, then every fact with its source,
@@ -325,8 +326,9 @@ class _NeedRow extends StatelessWidget {
   }
 }
 
-/// The evidence ledger: every registry feature, with state, value, source and
-/// dates. Unknown facts are listed, not hidden.
+/// Access at a glance: every registry feature as a tile (icon, name, state,
+/// value). Unknown facts are shown, not hidden. Tap a tile for its source,
+/// dates and note.
 class _Ledger extends StatelessWidget {
   const _Ledger({required this.venue});
   final Venue venue;
@@ -335,31 +337,127 @@ class _Ledger extends StatelessWidget {
   Widget build(BuildContext context) {
     final scope = AppScope.of(context);
     final features = scope.registry.features;
-    return Container(
-      decoration: BoxDecoration(
+    final rows = <Widget>[];
+    for (var i = 0; i < features.length; i += 2) {
+      rows.add(IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+                child: _FactTile(
+                    def: features[i], fact: venue.feature(features[i].id))),
+            const SizedBox(width: Space.m),
+            Expanded(
+              child: i + 1 < features.length
+                  ? _FactTile(
+                      def: features[i + 1],
+                      fact: venue.feature(features[i + 1].id))
+                  : const SizedBox(),
+            ),
+          ],
+        ),
+      ));
+      rows.add(const SizedBox(height: Space.m));
+    }
+    return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch, children: rows);
+  }
+}
+
+class _FactTile extends StatelessWidget {
+  const _FactTile({required this.def, required this.fact});
+  final FeatureDef def;
+  final VenueFeature fact;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    final state = fact.effectiveState(DateTime.now());
+    final style = StatusStyle.evidence(state);
+    final name = pickLang(def.labels, s.lang);
+    final value = _LedgerRow.valueText(s, def, fact);
+    final status = s.stateLabelFor(def, state);
+
+    return Semantics(
+      button: true,
+      label: [name, status, if (value != null) value].join(', '),
+      excludeSemantics: true,
+      child: Material(
         color: Tokens.surface,
         borderRadius: BorderRadius.circular(Tokens.radiusM),
-        boxShadow: Tokens.shadow,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < features.length; i++) ...[
-            if (i > 0) const Divider(),
-            _LedgerRow(def: features[i], fact: venue.feature(features[i].id)),
-          ],
-        ],
+        child: Ink(
+          decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(Tokens.radiusM),
+              boxShadow: Tokens.shadow,
+              color: Tokens.surface),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(Tokens.radiusM),
+            onTap: () => showModalBottomSheet<void>(
+              context: context,
+              isScrollControlled: true,
+              builder: (_) => SafeArea(
+                child: Padding(
+                  padding:
+                      const EdgeInsets.fromLTRB(Space.s, 0, Space.s, Space.xxl),
+                  child: _LedgerRow(def: def, fact: fact, large: true),
+                ),
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(Space.l),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(featureIcon(def.id), size: 26, color: Tokens.ink),
+                      const Spacer(),
+                      Container(
+                        width: 26,
+                        height: 26,
+                        decoration: BoxDecoration(
+                            color: Tokens.surface, shape: BoxShape.circle),
+                        child: Icon(style.icon, size: 15, color: style.fg),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: Space.m),
+                  Text(name,
+                      style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: Tokens.ink,
+                          height: 1.3)),
+                  const SizedBox(height: Space.xs),
+                  Text(status,
+                      style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: style.fg,
+                          height: 1.3)),
+                  if (value != null) ...[
+                    const SizedBox(height: Space.xs),
+                    Text(value,
+                        style: const TextStyle(
+                            fontSize: 14, color: Tokens.inkSoft, height: 1.3)),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
 }
 
 class _LedgerRow extends StatelessWidget {
-  const _LedgerRow({required this.def, required this.fact});
+  const _LedgerRow({required this.def, required this.fact, this.large = false});
   final FeatureDef def;
   final VenueFeature fact;
+  final bool large;
 
-  String? _value(S s) {
+  static String? valueText(S s, FeatureDef def, VenueFeature fact) {
     final v = fact.value;
     if (v == null) return null;
     if (v is bool) return v ? s.yes : s.no;
@@ -379,7 +477,7 @@ class _LedgerRow extends StatelessWidget {
     final now = DateTime.now();
     final state = fact.effectiveState(now);
     final style = StatusStyle.evidence(state);
-    final value = _value(s);
+    final value = valueText(s, def, fact);
     final note = pickLang(fact.note, s.lang);
 
     final dateLine = <String>[];
@@ -400,8 +498,18 @@ class _LedgerRow extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(pickLang(def.labels, s.lang), style: t.titleMedium),
-            const SizedBox(height: 8),
+            Row(
+              children: [
+                if (large) ...[
+                  Icon(featureIcon(def.id), size: 28, color: Tokens.sea),
+                  const SizedBox(width: Space.m),
+                ],
+                Expanded(
+                    child: Text(pickLang(def.labels, s.lang),
+                        style: large ? t.headlineSmall : t.titleMedium)),
+              ],
+            ),
+            const SizedBox(height: Space.m),
             StatusPill(label: s.stateLabelFor(def, state), style: style),
             if (value != null) ...[
               const SizedBox(height: 6),
@@ -448,11 +556,7 @@ class _Community extends StatelessWidget {
           Container(
             margin: const EdgeInsets.only(bottom: 10),
             padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Tokens.surface,
-              borderRadius: BorderRadius.circular(Tokens.radiusM),
-              border: Border.all(color: Tokens.line),
-            ),
+            decoration: Tokens.card(radius: Tokens.radiusM),
             child: MergeSemantics(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

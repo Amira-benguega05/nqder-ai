@@ -128,7 +128,8 @@ class _FollowUpScreenState extends State<FollowUpScreen> {
         label: Text(_sending ? s.submitting : s.submitMeasure),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+        padding: const EdgeInsets.fromLTRB(
+            Space.xxl, Space.s, Space.xxl, Space.xxxl),
         children: [
           Text(widget.venue.name, style: t.bodyMedium),
           const SizedBox(height: 4),
