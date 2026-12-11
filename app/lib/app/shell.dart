@@ -6,6 +6,7 @@ import '../core/theme/app_theme.dart';
 import '../features/citizen/needs/needs_screen.dart';
 import '../features/moderation/moderation_screen.dart';
 import '../features/owner/owner_home_screen.dart';
+import '../core/theme/app_icons.dart';
 
 /// One app, three modes (spec page 1): citizen, establishment and a minimal
 /// moderator view. Roles are enforced by the backend, not by this switch.
@@ -34,21 +35,19 @@ class _AppShellState extends State<AppShell> {
         indicatorColor: Tokens.seaWash,
         destinations: [
           NavigationDestination(
-            icon: const Icon(Icons.travel_explore_outlined),
-            selectedIcon:
-                const Icon(Icons.travel_explore_rounded, color: Tokens.sea),
+            icon: const Icon(AppIcons.explore),
+            selectedIcon: const Icon(AppIcons.exploreFill, color: Tokens.sea),
             label: s.modeCitizen,
           ),
           NavigationDestination(
-            icon: const Icon(Icons.storefront_outlined),
-            selectedIcon:
-                const Icon(Icons.storefront_rounded, color: Tokens.sea),
+            icon: const Icon(AppIcons.venue),
+            selectedIcon: const Icon(AppIcons.venueFill, color: Tokens.sea),
             label: s.modeOwner,
           ),
           NavigationDestination(
-            icon: const Icon(Icons.fact_check_outlined),
+            icon: const Icon(AppIcons.moderation),
             selectedIcon:
-                const Icon(Icons.fact_check_rounded, color: Tokens.sea),
+                const Icon(AppIcons.moderationFill, color: Tokens.sea),
             label: s.modeModerator,
           ),
         ],

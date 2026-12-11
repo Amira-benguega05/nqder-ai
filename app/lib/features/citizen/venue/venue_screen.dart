@@ -6,6 +6,7 @@ import '../../../core/state/app_state.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../contribute/contribute_screen.dart';
+import '../../../core/theme/app_icons.dart';
 
 /// S3: venue detail. Compatibility reasons, then every fact with its source,
 /// date and expiry, then community stars kept separate.
@@ -82,7 +83,7 @@ class _VenueScreenState extends State<VenueScreen> {
             onPressed: () => Navigator.of(context).push(MaterialPageRoute(
               builder: (_) => ContributeScreen(venue: v),
             )),
-            icon: const Icon(Icons.rate_review_outlined),
+            icon: const Icon(AppIcons.review),
             label: Text(s.addReview),
           ),
           body: ListView(
@@ -105,8 +106,7 @@ class _VenueScreenState extends State<VenueScreen> {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.info_outline_rounded,
-                      size: 18, color: Tokens.inkSoft),
+                  const Icon(AppIcons.info, size: 18, color: Tokens.inkSoft),
                   const SizedBox(width: 8),
                   Expanded(
                       child: Text(s.notCertification,
@@ -304,7 +304,7 @@ class _NeedRow extends StatelessWidget {
             padding: const EdgeInsetsDirectional.only(start: 40, top: 6),
             child: requested
                 ? Row(children: [
-                    const Icon(Icons.schedule_send_rounded,
+                    const Icon(AppIcons.requestSent,
                         size: 18, color: Tokens.inkSoft),
                     const SizedBox(width: 6),
                     Flexible(
@@ -312,7 +312,7 @@ class _NeedRow extends StatelessWidget {
                   ])
                 : TextButton.icon(
                     onPressed: onRequest,
-                    icon: const Icon(Icons.mark_email_unread_outlined),
+                    icon: const Icon(AppIcons.mail),
                     label: Text(s.requestInfo),
                     style: TextButton.styleFrom(padding: EdgeInsets.zero),
                   ),
@@ -461,8 +461,8 @@ class _Community extends StatelessWidget {
                         for (var i = 1; i <= 5; i++)
                           Icon(
                               i <= r.rating
-                                  ? Icons.star_rounded
-                                  : Icons.star_outline_rounded,
+                                  ? AppIcons.star
+                                  : AppIcons.starOutline,
                               size: 18,
                               color: const Color(0xFFB07800)),
                         if (r.visitDate != null) ...[
@@ -485,7 +485,7 @@ class _Community extends StatelessWidget {
           MergeSemantics(
             child: Row(
               children: [
-                const Icon(Icons.call_outlined, color: Tokens.sea),
+                const Icon(AppIcons.phone, color: Tokens.sea),
                 const SizedBox(width: 10),
                 Text('${s.contact}: ', style: t.titleMedium),
                 Directionality(

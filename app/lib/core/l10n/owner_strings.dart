@@ -20,6 +20,7 @@ extension OwnerStrings on S {
   String get seeChecklist => tr('seeChecklist');
   String get recognitionTitle => tr('recognitionTitle');
   String get recognitionNone => tr('recognitionNone');
+  String get recognitionNoneTitle => tr('recognitionNoneTitle');
   String recognitionText(String date, String criteria, String until) =>
       tr('recognitionText')
           .replaceAll('{d}', date)
@@ -76,6 +77,7 @@ extension OwnerStrings on S {
   String get modTitle => tr('modTitle');
   String get modIntro => tr('modIntro');
   String get modEmpty => tr('modEmpty');
+  String get modEmptyBody => tr('modEmptyBody');
   String get modSignedIn => tr('modSignedIn');
   String submittedByOwnerOn(String d) =>
       tr('submittedByOwnerOn').replaceAll('{d}', d);
@@ -143,13 +145,18 @@ const ownerStrings = <String, Map<String, String>>{
     'ar': 'الاعتراف',
     'en': 'Recognition'
   },
+  'recognitionNoneTitle': {
+    'fr': 'Pas encore de reconnaissance',
+    'ar': 'لا يوجد اعتراف بعد',
+    'en': 'No recognition yet',
+  },
   'recognitionNone': {
     'fr':
-        'Aucun critère vérifié pour l’instant. La reconnaissance apparaît après la vérification d’un modérateur indépendant. Elle ne s’achète pas.',
+        'Elle apparaît quand un modérateur indépendant a vérifié vos preuves. Elle ne s’achète pas.',
     'ar':
-        'لا يوجد معيار محقق حالياً. يظهر الاعتراف بعد تحقق مراجع مستقل، ولا يمكن شراؤه.',
+        'يظهر عندما يتحقق مشرف مستقل من أدلتك، ولا يمكن شراؤه.',
     'en':
-        'No criterion verified yet. Recognition appears after an independent moderator checks your evidence. It cannot be bought.',
+        'It appears once an independent moderator has checked your evidence. It cannot be bought.',
   },
   'recognitionText': {
     'fr':
@@ -401,6 +408,12 @@ const ownerStrings = <String, Map<String, String>>{
     'ar': 'أنت تراجع كمشرف مستقل. كل قرار يُسجل مع سببه.',
     'en':
         'You are checking as an independent moderator. Every decision is recorded with its reason.',
+  },
+  'modEmptyBody': {
+    'fr':
+        'Les preuves envoyées par les établissements et les visiteurs apparaîtront ici.',
+    'ar': 'ستظهر هنا الأدلة التي ترسلها المؤسسات والزوار.',
+    'en': 'Evidence sent by venues and visitors will appear here.',
   },
   'modEmpty': {
     'fr': 'Rien à vérifier pour l’instant.',

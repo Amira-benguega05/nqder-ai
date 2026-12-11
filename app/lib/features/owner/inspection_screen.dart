@@ -8,6 +8,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/evidence_photo_picker.dart';
 import 'findings_screen.dart';
+import '../../core/theme/app_icons.dart';
 
 /// S4 step 1: pick a section, add a photo and/or a short text, consent once,
 /// then ask the AI what it can see and what evidence is missing.
@@ -82,7 +83,7 @@ class _InspectionScreenState extends State<InspectionScreen> {
                 height: 20,
                 child: CircularProgressIndicator(
                     strokeWidth: 2.5, color: Colors.white))
-            : const Icon(Icons.auto_awesome_outlined),
+            : const Icon(AppIcons.ai),
         label: Text(_busy ? s.analyzing : s.analyze),
       ),
       body: ListView(

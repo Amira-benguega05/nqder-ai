@@ -7,6 +7,7 @@ import '../../../core/state/app_state.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/evidence_photo_picker.dart';
+import '../../../core/theme/app_icons.dart';
 
 /// Citizen contribution: rating, review, visit date and an optional consented
 /// photo. Everything goes to moderation; nothing is published directly.
@@ -91,7 +92,7 @@ class _ContributeScreenState extends State<ContributeScreen> {
                 height: 20,
                 child: CircularProgressIndicator(
                     strokeWidth: 2.5, color: Colors.white))
-            : const Icon(Icons.send_rounded),
+            : const Icon(AppIcons.send),
         label: Text(_sending ? s.submitting : s.submitReview),
       ),
       body: ListView(
@@ -133,7 +134,7 @@ class _ContributeScreenState extends State<ContributeScreen> {
             ),
             child: Row(
               children: [
-                const Icon(Icons.event_outlined, color: Tokens.inkSoft),
+                const Icon(AppIcons.calendar, color: Tokens.inkSoft),
                 const SizedBox(width: 12),
                 Expanded(
                   child: MergeSemantics(
@@ -189,7 +190,7 @@ class _StarInput extends StatelessWidget {
                 onPressed: () => onChanged(i),
                 tooltip: s.starLabel(i),
                 icon: Icon(
-                  i <= value ? Icons.star_rounded : Icons.star_outline_rounded,
+                  i <= value ? AppIcons.star : AppIcons.starOutline,
                   color: i <= value ? const Color(0xFFB07800) : Tokens.inkSoft,
                 ),
               ),
@@ -244,7 +245,7 @@ class _Pending extends StatelessWidget {
                   height: 64,
                   decoration: const BoxDecoration(
                       color: Tokens.seaWash, shape: BoxShape.circle),
-                  child: const Icon(Icons.mark_email_read_outlined,
+                  child: const Icon(AppIcons.mailSent,
                       size: 32, color: Tokens.sea),
                 ),
                 const SizedBox(height: 16),
@@ -269,8 +270,8 @@ class _Pending extends StatelessWidget {
                 const SizedBox(height: 8),
                 StatusPill(
                   label: s.statusPending,
-                  style: const StatusStyle(Tokens.waitFg, Tokens.waitBg,
-                      Icons.hourglass_top_rounded),
+                  style: const StatusStyle(
+                      Tokens.waitFg, Tokens.waitBg, AppIcons.pending),
                 ),
                 const SizedBox(height: 8),
                 Text(formatDate(receipt.submittedAt, s.lang),

@@ -7,6 +7,7 @@ import '../../core/state/app_state.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/common.dart';
 import 'follow_up_screen.dart';
+import '../../core/theme/app_icons.dart';
 
 /// S4 step 2: what the AI saw, labelled as unverified, with source, quote
 /// and uncertainty. The owner can remove a wrong finding before sending.
@@ -70,7 +71,7 @@ class _FindingsScreenState extends State<FindingsScreen> {
       bottom: _sent
           ? OutlinedButton.icon(
               onPressed: () => Navigator.pop(context),
-              icon: const Icon(Icons.check_rounded),
+              icon: const Icon(AppIcons.check),
               label: Text(s.ownerTitle),
             )
           : FilledButton.icon(
@@ -81,7 +82,7 @@ class _FindingsScreenState extends State<FindingsScreen> {
                       height: 20,
                       child: CircularProgressIndicator(
                           strokeWidth: 2.5, color: Colors.white))
-                  : const Icon(Icons.send_rounded),
+                  : const Icon(AppIcons.send),
               label: Text(_sending ? s.submitting : s.submitFindings),
             ),
       body: ListView(
@@ -90,14 +91,14 @@ class _FindingsScreenState extends State<FindingsScreen> {
           Text(widget.venue.name, style: t.bodyMedium),
           const SizedBox(height: 12),
           _Banner(
-              icon: Icons.auto_awesome_outlined,
+              icon: AppIcons.ai,
               text: s.aiLabel,
               fg: Tokens.waitFg,
               bg: Tokens.waitBg),
           if (r.recorded) ...[
             const SizedBox(height: 8),
             _Banner(
-              icon: Icons.science_outlined,
+              icon: AppIcons.demo,
               text: '${s.recordedBadge} (${r.modelVersion})',
               fg: Tokens.unkFg,
               bg: Tokens.unkBg,
@@ -226,12 +227,8 @@ class _ObservationCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(
-                    obs.source == 'photo'
-                        ? Icons.image_outlined
-                        : Icons.format_quote_rounded,
-                    size: 18,
-                    color: Tokens.inkSoft),
+                Icon(obs.source == 'photo' ? AppIcons.image : AppIcons.quote,
+                    size: 18, color: Tokens.inkSoft),
                 const SizedBox(width: 6),
                 Text(s.obsSource(obs.source),
                     style: t.labelMedium?.copyWith(color: Tokens.inkSoft)),
@@ -270,11 +267,11 @@ class _ObservationCard extends StatelessWidget {
                   ButtonSegment(
                       value: true,
                       label: Text(s.keepFinding),
-                      icon: const Icon(Icons.check_rounded)),
+                      icon: const Icon(AppIcons.check)),
                   ButtonSegment(
                       value: false,
                       label: Text(s.discardFinding),
-                      icon: const Icon(Icons.close_rounded)),
+                      icon: const Icon(AppIcons.close)),
                 ],
                 selected: {kept},
                 showSelectedIcon: false,
@@ -310,10 +307,7 @@ class _RequestTile extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-              req.kind == 'measurement'
-                  ? Icons.straighten_rounded
-                  : Icons.add_a_photo_outlined,
+          Icon(req.kind == 'measurement' ? AppIcons.ruler : AppIcons.addPhoto,
               color: Tokens.sea),
           const SizedBox(width: 12),
           Expanded(
@@ -330,8 +324,7 @@ class _RequestTile extends StatelessWidget {
                 if (done)
                   Row(
                     children: [
-                      const Icon(Icons.hourglass_top_rounded,
-                          size: 18, color: Tokens.sea),
+                      const Icon(AppIcons.pending, size: 18, color: Tokens.sea),
                       const SizedBox(width: 6),
                       Text(s.provided,
                           style: t.bodyMedium?.copyWith(color: Tokens.seaDeep)),

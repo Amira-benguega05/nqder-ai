@@ -7,6 +7,8 @@ import '../../core/l10n/strings.dart';
 import '../../core/state/app_state.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/empty_state.dart';
+import '../../core/theme/app_icons.dart';
 
 /// S6: minimal moderator view. Approve or reject pending evidence with a
 /// required reason. The backend checks the role and refuses self-review.
@@ -68,18 +70,10 @@ class _ModerationScreenState extends State<ModerationScreen> {
               Text(s.modIntro, style: t.bodyLarge),
               const SizedBox(height: 20),
               if (items.isEmpty)
-                Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                      color: Tokens.unkBg,
-                      borderRadius: BorderRadius.circular(Tokens.radiusM)),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.inbox_outlined, color: Tokens.unkFg),
-                      const SizedBox(width: 12),
-                      Expanded(child: Text(s.modEmpty, style: t.bodyLarge)),
-                    ],
-                  ),
+                EmptyState(
+                  illustration: Illustration.emptyQueue,
+                  title: s.modEmpty,
+                  body: s.modEmptyBody,
                 )
               else
                 for (final e in items) ...[
@@ -177,13 +171,13 @@ class _PendingCardState extends State<_PendingCard> {
               StatusPill(
                 label: s.evidenceKind(e.kind),
                 style: const StatusStyle(
-                    Tokens.sea, Tokens.seaWash, Icons.pending_actions_rounded),
+                    Tokens.sea, Tokens.seaWash, AppIcons.pending),
               ),
               if (e.hasPhoto)
                 StatusPill(
                   label: s.photoAttached,
                   style: const StatusStyle(
-                      Tokens.unkFg, Tokens.unkBg, Icons.image_outlined),
+                      Tokens.unkFg, Tokens.unkBg, AppIcons.image),
                 ),
             ],
           ),
@@ -241,14 +235,14 @@ class _PendingCardState extends State<_PendingCard> {
           const SizedBox(height: 12),
           FilledButton.icon(
             onPressed: _busy ? null : () => _decide(ModerationDecision.approve),
-            icon: const Icon(Icons.check_rounded),
+            icon: const Icon(AppIcons.check),
             label: Text(s.approve),
             style: FilledButton.styleFrom(backgroundColor: Tokens.okFg),
           ),
           const SizedBox(height: 8),
           OutlinedButton.icon(
             onPressed: _busy ? null : () => _decide(ModerationDecision.reject),
-            icon: const Icon(Icons.close_rounded),
+            icon: const Icon(AppIcons.close),
             label: Text(s.reject),
             style: OutlinedButton.styleFrom(foregroundColor: Tokens.noFg),
           ),

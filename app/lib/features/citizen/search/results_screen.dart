@@ -5,7 +5,9 @@ import '../../../core/models/models.dart';
 import '../../../core/state/app_state.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
+import '../../../core/widgets/empty_state.dart';
 import '../venue/venue_screen.dart';
+import '../../../core/theme/app_icons.dart';
 
 /// Results grouped by compatibility. Ratings never move a venue between
 /// groups: a five-star place with an unmet essential stays "not compatible".
@@ -158,8 +160,7 @@ class VenueCard extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const Icon(Icons.chevron_right_rounded,
-                        color: Tokens.inkSoft),
+                    const Icon(AppIcons.next, color: Tokens.inkSoft),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -241,24 +242,18 @@ class _Empty extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
-    final t = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.all(32),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.travel_explore_rounded,
-              size: 48, color: Tokens.inkSoft),
-          const SizedBox(height: 12),
-          Text(s.noResults, style: t.titleLarge, textAlign: TextAlign.center),
-          const SizedBox(height: 6),
-          Text(s.noResultsHelp,
-              style: t.bodyLarge, textAlign: TextAlign.center),
-          const SizedBox(height: 20),
-          OutlinedButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(s.searchTitle)),
-        ],
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: Space.xxl),
+        child: EmptyState(
+          illustration: Illustration.noResults,
+          title: s.noResults,
+          body: s.noResultsHelp,
+          action: OutlinedButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(s.searchTitle),
+          ),
+        ),
       ),
     );
   }

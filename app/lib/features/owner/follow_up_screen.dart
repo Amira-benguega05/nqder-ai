@@ -8,6 +8,7 @@ import '../../core/state/app_state.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/evidence_photo_picker.dart';
+import '../../core/theme/app_icons.dart';
 
 /// EF-03: follow-up evidence the AI or the checklist asked for. A value with
 /// its unit, the date measured, notes and an optional photo. Always pending.
@@ -123,7 +124,7 @@ class _FollowUpScreenState extends State<FollowUpScreen> {
                 height: 20,
                 child: CircularProgressIndicator(
                     strokeWidth: 2.5, color: Colors.white))
-            : const Icon(Icons.send_rounded),
+            : const Icon(AppIcons.send),
         label: Text(_sending ? s.submitting : s.submitMeasure),
       ),
       body: ListView(
@@ -143,7 +144,7 @@ class _FollowUpScreenState extends State<FollowUpScreen> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.straighten_rounded, color: Tokens.seaDeep),
+                  const Icon(AppIcons.ruler, color: Tokens.seaDeep),
                   const SizedBox(width: 12),
                   Expanded(
                       child: Text(instruction,
@@ -184,7 +185,7 @@ class _FollowUpScreenState extends State<FollowUpScreen> {
             ),
             child: Row(
               children: [
-                const Icon(Icons.event_outlined, color: Tokens.inkSoft),
+                const Icon(AppIcons.calendar, color: Tokens.inkSoft),
                 const SizedBox(width: 12),
                 Expanded(
                   child: MergeSemantics(
@@ -258,7 +259,7 @@ class _CannotVerify extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.shield_outlined, color: Tokens.unkFg),
+          const Icon(AppIcons.shield, color: Tokens.unkFg),
           const SizedBox(width: 10),
           Expanded(
               child: Text(text,

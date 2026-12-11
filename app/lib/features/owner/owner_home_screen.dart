@@ -6,10 +6,12 @@ import '../../core/l10n/strings.dart';
 import '../../core/state/app_state.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/empty_state.dart';
 import 'checklist_screen.dart';
 import 'checklist_tile.dart';
 import 'follow_up_screen.dart';
 import 'inspection_screen.dart';
+import '../../core/theme/app_icons.dart';
 
 /// Establishment home: the owner's venue, how much is verified, the top of
 /// the improvement plan and the scoped recognition (spec S4 and S5).
@@ -166,7 +168,7 @@ class _OwnerBody extends StatelessWidget {
                     MaterialPageRoute(
                         builder: (_) => InspectionScreen(venue: v)),
                   ),
-                  icon: const Icon(Icons.photo_camera_outlined),
+                  icon: const Icon(AppIcons.camera),
                   label: Text(s.startInspection),
                 ),
               ),
@@ -189,53 +191,57 @@ class _OwnerBody extends StatelessWidget {
               context,
               MaterialPageRoute(builder: (_) => ChecklistScreen(venue: v)),
             ),
-            icon: const Icon(Icons.checklist_rounded),
+            icon: const Icon(AppIcons.checklist),
             label: Text(s.seeChecklist),
           ),
         ),
         const SizedBox(height: 20),
         SectionTitle(s.recognitionTitle),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: data.recognition == null ? Tokens.unkBg : Tokens.okBg,
-            borderRadius: BorderRadius.circular(Tokens.radiusM),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(
-                data.recognition == null
-                    ? Icons.workspace_premium_outlined
-                    : Icons.workspace_premium_rounded,
-                color: data.recognition == null ? Tokens.unkFg : Tokens.okFg,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      data.recognition == null
-                          ? s.recognitionNone
-                          : s.recognitionText(
-                              formatDate(data.recognition!.verifiedAt, s.lang),
-                              data.recognition!.criteria
-                                  .map((c) => scope.registry
-                                      .featureLabel(c.featureId, s.lang))
-                                  .join(s.sep),
-                              formatDate(data.recognition!.expiresAt, s.lang),
-                            ),
-                      style: t.bodyLarge?.copyWith(fontSize: 16),
+        if (data.recognition == null)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: Space.l),
+            decoration: BoxDecoration(
+              color: Tokens.surface,
+              borderRadius: BorderRadius.circular(Tokens.radiusM),
+              border: Border.all(color: Tokens.line, width: 1.5),
+            ),
+            child: EmptyState(
+              illustration: Illustration.noRecognition,
+              title: s.recognitionNoneTitle,
+              body: s.recognitionNone,
+              compact: true,
+            ),
+          )
+        else
+          Container(
+            padding: const EdgeInsets.all(Space.l),
+            decoration: BoxDecoration(
+              color: Tokens.okBg,
+              borderRadius: BorderRadius.circular(Tokens.radiusM),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(AppIcons.medalFill, color: Tokens.okFg),
+                const SizedBox(width: Space.m),
+                Expanded(
+                  child: Text(
+                    s.recognitionText(
+                      formatDate(data.recognition!.verifiedAt, s.lang),
+                      data.recognition!.criteria
+                          .map((c) =>
+                              scope.registry.featureLabel(c.featureId, s.lang))
+                          .join(s.sep),
+                      formatDate(data.recognition!.expiresAt, s.lang),
                     ),
-                    const SizedBox(height: 8),
-                    Text(s.notCertification, style: t.bodyMedium),
-                  ],
+                    style: t.bodyLarge?.copyWith(fontSize: 16),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
+        const SizedBox(height: Space.s),
+        Text(s.notCertification, style: t.bodyMedium),
       ],
     );
   }

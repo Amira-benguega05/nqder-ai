@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import '../data/repository.dart';
 import '../l10n/strings.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_icons.dart';
 
 /// Shared upload component (M3 and M4): section, photo and explicit consent.
 /// Reports the current photo through [onChanged]; null when there is none.
@@ -81,7 +82,7 @@ class _EvidencePhotoPickerState extends State<EvidencePhotoPicker> {
           children: [
             ListTile(
               minTileHeight: 56,
-              leading: const Icon(Icons.photo_camera_outlined),
+              leading: const Icon(AppIcons.camera),
               title: Text(s.takePhoto),
               onTap: () {
                 Navigator.pop(ctx);
@@ -90,7 +91,7 @@ class _EvidencePhotoPickerState extends State<EvidencePhotoPicker> {
             ),
             ListTile(
               minTileHeight: 56,
-              leading: const Icon(Icons.photo_library_outlined),
+              leading: const Icon(AppIcons.gallery),
               title: Text(s.chooseFromGallery),
               onTap: () {
                 Navigator.pop(ctx);
@@ -140,7 +141,7 @@ class _EvidencePhotoPickerState extends State<EvidencePhotoPicker> {
         if (_file == null)
           OutlinedButton.icon(
             onPressed: _chooseSource,
-            icon: const Icon(Icons.add_a_photo_outlined),
+            icon: const Icon(AppIcons.addPhoto),
             label: Text(s.addPhoto),
           )
         else ...[
@@ -166,7 +167,7 @@ class _EvidencePhotoPickerState extends State<EvidencePhotoPicker> {
                 });
                 _emit();
               },
-              icon: const Icon(Icons.delete_outline_rounded),
+              icon: const Icon(AppIcons.delete),
               label: Text(s.removePhoto),
             ),
           ),

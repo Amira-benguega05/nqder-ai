@@ -6,25 +6,25 @@ import '../../core/models/models.dart';
 import '../../core/state/app_state.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/common.dart';
+import '../../core/theme/app_icons.dart';
 
 StatusStyle priorityStyle(ChecklistPriority p) => switch (p) {
       ChecklistPriority.criticalBarrier =>
-        const StatusStyle(Tokens.noFg, Tokens.noBg, Icons.block_rounded),
-      ChecklistPriority.criticalGap => const StatusStyle(
-          Tokens.waitFg, Tokens.waitBg, Icons.priority_high_rounded),
-      ChecklistPriority.preferred => const StatusStyle(
-          Tokens.unkFg, Tokens.unkBg, Icons.trending_up_rounded),
+        const StatusStyle(Tokens.noFg, Tokens.noBg, AppIcons.blocked),
+      ChecklistPriority.criticalGap =>
+        const StatusStyle(Tokens.waitFg, Tokens.waitBg, AppIcons.priority),
+      ChecklistPriority.preferred =>
+        const StatusStyle(Tokens.unkFg, Tokens.unkBg, AppIcons.trendUp),
     };
 
 StatusStyle checklistStatusStyle(ChecklistStatus st) => switch (st) {
       ChecklistStatus.resolved =>
-        const StatusStyle(Tokens.okFg, Tokens.okBg, Icons.verified_rounded),
+        const StatusStyle(Tokens.okFg, Tokens.okBg, AppIcons.verified),
       ChecklistStatus.resubmitted ||
       ChecklistStatus.reviewed =>
-        const StatusStyle(
-            Tokens.sea, Tokens.seaWash, Icons.hourglass_top_rounded),
-      ChecklistStatus.open => const StatusStyle(
-          Tokens.unkFg, Tokens.unkBg, Icons.radio_button_unchecked_rounded),
+        const StatusStyle(Tokens.sea, Tokens.seaWash, AppIcons.pending),
+      ChecklistStatus.open =>
+        const StatusStyle(Tokens.unkFg, Tokens.unkBg, AppIcons.todo),
     };
 
 /// One checklist item (spec page 8, checklist item contract): feature,
@@ -96,7 +96,7 @@ class ChecklistTile extends StatelessWidget {
               alignment: AlignmentDirectional.centerStart,
               child: OutlinedButton.icon(
                 onPressed: onProvide,
-                icon: const Icon(Icons.straighten_rounded),
+                icon: const Icon(AppIcons.ruler),
                 label: Text(s.provideEvidence),
               ),
             ),

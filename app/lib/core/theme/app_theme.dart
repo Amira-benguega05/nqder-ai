@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/models.dart';
+import 'app_icons.dart';
 
 /// Design tokens. One typeface (Readex Pro, built for reading ease, Latin and
 /// Arabic). Colour never carries meaning alone: every status also has an
@@ -31,6 +32,17 @@ class Tokens {
   static const minTarget = 48.0;
 }
 
+/// Spacing scale. Use these instead of ad hoc numbers so rhythm stays even.
+abstract final class Space {
+  static const xs = 4.0;
+  static const s = 8.0;
+  static const m = 12.0;
+  static const l = 16.0;
+  static const xl = 20.0;
+  static const xxl = 24.0;
+  static const xxxl = 32.0;
+}
+
 class StatusStyle {
   const StatusStyle(this.fg, this.bg, this.icon);
   final Color fg;
@@ -38,40 +50,40 @@ class StatusStyle {
   final IconData icon;
 
   static StatusStyle match(MatchState s) => switch (s) {
-        MatchState.matches => const StatusStyle(
-            Tokens.okFg, Tokens.okBg, Icons.check_circle_rounded),
+        MatchState.matches =>
+          const StatusStyle(Tokens.okFg, Tokens.okBg, AppIcons.okFill),
         MatchState.needsConfirmation =>
-          const StatusStyle(Tokens.waitFg, Tokens.waitBg, Icons.help_rounded),
+          const StatusStyle(Tokens.waitFg, Tokens.waitBg, AppIcons.helpFill),
         MatchState.incompatible =>
-          const StatusStyle(Tokens.noFg, Tokens.noBg, Icons.cancel_rounded),
+          const StatusStyle(Tokens.noFg, Tokens.noBg, AppIcons.noFill),
       };
 
   static StatusStyle outcome(ReasonOutcome o) => switch (o) {
         ReasonOutcome.pass =>
-          const StatusStyle(Tokens.okFg, Tokens.okBg, Icons.check_rounded),
+          const StatusStyle(Tokens.okFg, Tokens.okBg, AppIcons.check),
         ReasonOutcome.fail =>
-          const StatusStyle(Tokens.noFg, Tokens.noBg, Icons.close_rounded),
-        ReasonOutcome.unknown => const StatusStyle(
-            Tokens.waitFg, Tokens.waitBg, Icons.question_mark_rounded),
+          const StatusStyle(Tokens.noFg, Tokens.noBg, AppIcons.close),
+        ReasonOutcome.unknown =>
+          const StatusStyle(Tokens.waitFg, Tokens.waitBg, AppIcons.unknown),
       };
 
   static StatusStyle evidence(EvidenceState s) => switch (s) {
         EvidenceState.verifiedAvailable =>
-          const StatusStyle(Tokens.okFg, Tokens.okBg, Icons.verified_rounded),
+          const StatusStyle(Tokens.okFg, Tokens.okBg, AppIcons.verified),
         EvidenceState.verifiedUnavailable =>
-          const StatusStyle(Tokens.noFg, Tokens.noBg, Icons.block_rounded),
-        EvidenceState.conflicting => const StatusStyle(
-            Tokens.noFg, Tokens.noBg, Icons.compare_arrows_rounded),
-        EvidenceState.stale => const StatusStyle(
-            Tokens.waitFg, Tokens.waitBg, Icons.history_rounded),
-        EvidenceState.userReported => const StatusStyle(
-            Tokens.waitFg, Tokens.waitBg, Icons.record_voice_over_rounded),
-        EvidenceState.aiObserved => const StatusStyle(
-            Tokens.waitFg, Tokens.waitBg, Icons.auto_awesome_rounded),
-        EvidenceState.notApplicable => const StatusStyle(
-            Tokens.unkFg, Tokens.unkBg, Icons.remove_circle_outline_rounded),
-        EvidenceState.unknown => const StatusStyle(
-            Tokens.unkFg, Tokens.unkBg, Icons.help_outline_rounded),
+          const StatusStyle(Tokens.noFg, Tokens.noBg, AppIcons.blocked),
+        EvidenceState.conflicting =>
+          const StatusStyle(Tokens.noFg, Tokens.noBg, AppIcons.conflict),
+        EvidenceState.stale =>
+          const StatusStyle(Tokens.waitFg, Tokens.waitBg, AppIcons.history),
+        EvidenceState.userReported =>
+          const StatusStyle(Tokens.waitFg, Tokens.waitBg, AppIcons.speech),
+        EvidenceState.aiObserved =>
+          const StatusStyle(Tokens.waitFg, Tokens.waitBg, AppIcons.aiFill),
+        EvidenceState.notApplicable =>
+          const StatusStyle(Tokens.unkFg, Tokens.unkBg, AppIcons.remove),
+        EvidenceState.unknown =>
+          const StatusStyle(Tokens.unkFg, Tokens.unkBg, AppIcons.help),
       };
 }
 

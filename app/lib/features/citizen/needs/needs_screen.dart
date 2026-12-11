@@ -7,6 +7,7 @@ import '../../../core/state/app_state.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../search/search_screen.dart';
+import '../../../core/theme/app_icons.dart';
 
 /// S1: My access needs. Multiple essential and preferred needs, optional
 /// numeric width, guest profile edited locally.
@@ -41,7 +42,7 @@ class NeedsScreen extends StatelessWidget {
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const SearchScreen()),
                 ),
-                icon: const Icon(Icons.search_rounded),
+                icon: const Icon(AppIcons.search),
                 label: Text(s.findPlaces),
               ),
             ],
@@ -69,7 +70,7 @@ class NeedsScreen extends StatelessWidget {
               const SizedBox(height: 10),
               Row(
                 children: [
-                  const Icon(Icons.lock_outline_rounded,
+                  const Icon(AppIcons.lockOutline,
                       size: 18, color: Tokens.inkSoft),
                   const SizedBox(width: 6),
                   Expanded(child: Text(s.needsPrivacy, style: t.bodyMedium)),
@@ -110,8 +111,8 @@ class _Hero extends StatelessWidget {
                 height: 40,
                 decoration: const BoxDecoration(
                     color: Tokens.saffron, shape: BoxShape.circle),
-                child: const Icon(Icons.door_front_door_outlined,
-                    color: Tokens.seaDeep, size: 24),
+                child:
+                    const Icon(AppIcons.door, color: Tokens.seaDeep, size: 24),
               ),
               const SizedBox(width: 12),
               Text('Nqder AI',
@@ -341,7 +342,7 @@ class _LevelSelector extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     if (selected && l != NeedLevel.none) ...[
-                      Icon(Icons.check_rounded, size: 18, color: fg),
+                      Icon(AppIcons.check, size: 18, color: fg),
                       const SizedBox(width: 4),
                     ],
                     Flexible(
