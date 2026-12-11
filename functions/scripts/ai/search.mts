@@ -1,7 +1,7 @@
 // npm run ai:search -- "quiet café near Didouche, no steps" [--door 90]
-import { arg } from './env.js';
-import { createAi } from '../index.js';
-import type { ProfileNeed } from '../types.js';
+import { arg } from './env.mjs';
+import { createAi } from '../../src/ai/index.js';
+import type { ProfileNeed } from '../../src/ai/types.js';
 
 const ai = createAi();
 const query = process.argv.slice(2).find((a, i, all) => !a.startsWith('--') && !all[i - 1]?.startsWith('--')) ?? '';

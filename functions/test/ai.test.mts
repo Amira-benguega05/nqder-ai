@@ -2,12 +2,12 @@
 // feed fake model outputs through the same validation the live path uses.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadRegistry } from './registry.js';
-import { sanitizeInspection, applyEvidenceRules, inspectContribution } from './inspectContribution.js';
-import { buildFilters, parseSearch } from './parseSearch.js';
-import { improvementPlan } from './improvementPlan.js';
-import { AiError, type LlmProvider } from './provider.js';
-import type { InspectRequest } from './types.js';
+import { loadRegistry } from '../src/ai/registry.js';
+import { sanitizeInspection, applyEvidenceRules, inspectContribution } from '../src/ai/inspectContribution.js';
+import { buildFilters, parseSearch } from '../src/ai/parseSearch.js';
+import { improvementPlan } from '../src/ai/improvementPlan.js';
+import { AiError, type LlmProvider } from '../src/ai/provider.js';
+import type { InspectRequest } from '../src/ai/types.js';
 
 const reg = loadRegistry();
 const img = { mimeType: 'image/jpeg', base64: 'AAAA' };

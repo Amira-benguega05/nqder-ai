@@ -1,7 +1,7 @@
 // npm run ai:inspect -- --section entrance --image path.jpg --review "Kayen ramp f lmedkhal, bessah lbab dayeq."
-import { arg, readImage } from './env.js';
-import { createAi } from '../index.js';
-import type { Section } from '../types.js';
+import { arg, readImage } from './env.mjs';
+import { createAi } from '../../src/ai/index.js';
+import type { Section } from '../../src/ai/types.js';
 
 const ai = createAi();
 const image = arg('image');

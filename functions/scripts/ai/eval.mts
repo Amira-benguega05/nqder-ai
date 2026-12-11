@@ -5,14 +5,14 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { arg, readImage } from './env.js';
-import { createAi, createProvider } from '../index.js';
-import { readConfig } from '../provider.js';
-import { MockProvider } from '../mock.js';
-import { loadRegistry } from '../registry.js';
-import type { Observation, ProfileNeed, Section } from '../types.js';
+import { arg, readImage } from './env.mjs';
+import { createAi, createProvider } from '../../src/ai/index.js';
+import { readConfig } from '../../src/ai/provider.js';
+import { MockProvider } from '../../src/ai/mock.js';
+import { loadRegistry } from '../../src/ai/registry.js';
+import type { Observation, ProfileNeed, Section } from '../../src/ai/types.js';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const casesDir = resolve(root, 'data/eval_cases');
 const live = process.argv.includes('--live');
 const only = arg('only');

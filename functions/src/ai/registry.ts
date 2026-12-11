@@ -1,9 +1,14 @@
 // Loads the shared registry files so the AI uses exactly the same IDs as the
-// backend and the app (DRY). Paths resolve from the repo root; override with
-// NQDER_REPO_ROOT if the functions folder is deployed elsewhere.
-import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+// backend and the app (DRY). Works under CommonJS and ESM (no import.meta).
+//
+// Lookup order for each file:
+//   1. $NQDER_SHARED_DIR/<name>         (explicit override)
+//   2. <functions>/shared/<name>         (copied by `npm run sync:contracts`; this
+//                                         is what a Firebase deploy ships, since
+//                                         only the functions/ folder is uploaded)
+//   3. <repo>/contracts/... or docs/...  (local development from the repo)
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import type { Localized } from './types.js';
 
 export interface FeatureDef {
@@ -44,21 +49,32 @@ export interface Registry {
   guidelinesVersion: string;
 }
 
-const here = dirname(fileURLToPath(import.meta.url));
-// functions/src/ai -> repo root (also works from functions/lib/ai after build)
-const repoRoot = process.env.NQDER_REPO_ROOT ?? resolve(here, '../../..');
+export const SHARED_FILES = {
+  'features.json': 'contracts/features.json',
+  'areas.json': 'contracts/areas.json',
+  'guidelines.json': 'docs/sources/guidelines.json',
+} as const;
 
-function readJson(rel: string): any {
-  return JSON.parse(readFileSync(resolve(repoRoot, rel), 'utf8'));
+function readShared(name: keyof typeof SHARED_FILES): any {
+  const cwd = process.cwd(); // functions/ for npm scripts, the emulator and deployed Functions
+  const candidates = [
+    process.env.NQDER_SHARED_DIR && resolve(process.env.NQDER_SHARED_DIR, name),
+    resolve(cwd, 'shared', name),
+    resolve(cwd, '..', SHARED_FILES[name]),
+    resolve(cwd, SHARED_FILES[name]),
+  ].filter((p): p is string => !!p);
+  const found = candidates.find((p) => existsSync(p));
+  if (!found) throw new Error(`AI registry file ${name} not found (looked in: ${candidates.join(', ')}). Run "npm run sync:contracts" in functions/.`);
+  return JSON.parse(readFileSync(found, 'utf8'));
 }
 
 let cached: Registry | null = null;
 
 export function loadRegistry(): Registry {
   if (cached) return cached;
-  const f = readJson('contracts/features.json');
-  const a = readJson('contracts/areas.json');
-  const g = readJson('docs/sources/guidelines.json');
+  const f = readShared('features.json');
+  const a = readShared('areas.json');
+  const g = readShared('guidelines.json');
   const features: FeatureDef[] = f.features;
   if (!Array.isArray(features) || features.length === 0) {
     throw new Error('contracts/features.json has no features');

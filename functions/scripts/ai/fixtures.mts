@@ -4,11 +4,11 @@
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createAi } from '../index.js';
-import { MockProvider } from '../mock.js';
-import { loadRegistry } from '../registry.js';
+import { createAi } from '../../src/ai/index.js';
+import { MockProvider } from '../../src/ai/mock.js';
+import { loadRegistry } from '../../src/ai/registry.js';
 
-const dir = resolve(dirname(fileURLToPath(import.meta.url)), '../../../../contracts/fixtures');
+const dir = resolve(dirname(fileURLToPath(import.meta.url)), '../../../contracts/fixtures');
 mkdirSync(dir, { recursive: true });
 const reg = loadRegistry();
 const ai = createAi({ provider: new MockProvider(reg), registry: reg });

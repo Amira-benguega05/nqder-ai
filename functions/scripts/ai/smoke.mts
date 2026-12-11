@@ -1,7 +1,7 @@
 // AI-01 smoke test: one live text call and (optionally) one image call.
 // npm run ai:smoke -- [--image path.jpg]
-import { arg, readImage } from './env.js';
-import { createAi } from '../index.js';
+import { arg, readImage } from './env.mjs';
+import { createAi } from '../../src/ai/index.js';
 
 const ai = createAi();
 console.log(`provider=${ai.provider.name} model=${ai.provider.model ?? '-'}`);

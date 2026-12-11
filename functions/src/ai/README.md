@@ -27,11 +27,60 @@ const draft = await ai.parseSearch({ query, profile }); // show to the user to c
 const checklist = ai.improvementPlan({ venueId, features, observations, requests });
 ```
 
-Functions are framework-agnostic: wrap them in Firebase callables or Express.
 They throw `AiError` only for invalid input (`retryable: false`). Provider
 failures never throw: the result comes back with `meta.mode = "fallback"`.
+The core (`src/ai/`) has no `import.meta` and compiles as CommonJS or ESM, so
+it drops into the Firebase TypeScript template as is.
 
-## Guardrails (enforced in code, covered by `ai.test.ts`)
+## For M2: Firebase (Functions v2 + TypeScript)
+
+```ts
+// functions/src/index.ts (M2)
+import { onCall, HttpsError } from 'firebase-functions/v2/https';
+import { defineSecret } from 'firebase-functions/params';
+import { getStorage } from 'firebase-admin/storage';
+import { createAi, toErrorEnvelope } from './ai/index.js';
+
+const GEMINI_API_KEY = defineSecret('GEMINI_API_KEY'); // exposed to the AI module as process.env.GEMINI_API_KEY
+let ai: ReturnType<typeof createAi> | undefined;
+const getAi = () => (ai ??= createAi()); // create lazily, after the secret is available
+
+export const inspectContribution = onCall({ secrets: [GEMINI_API_KEY], timeoutSeconds: 60 }, async (req) => {
+  // 1. auth + role check (owner of venue or citizen), 2. load image bytes from Storage by mediaId
+  const { venueId, section, reviewText, mediaId } = req.data;
+  let image = null;
+  if (mediaId) {
+    const [bytes] = await getStorage().bucket().file(`media/${mediaId}`).download(); // your storage path
+    image = { mimeType: 'image/jpeg', base64: bytes.toString('base64') };
+  }
+  try {
+    const result = await getAi().inspectContribution({ venueId, section, reviewText, image, mediaId });
+    // 3. write result.observations to observations/ with status "pending" + result.meta (model/prompt version)
+    return result;
+  } catch (e) {
+    const env = toErrorEnvelope(e);
+    throw new HttpsError(env.code === 'invalid_argument' ? 'invalid-argument' : 'internal', env.message, env);
+  }
+});
+
+export const parseSearch = onCall({ secrets: [GEMINI_API_KEY] }, async (req) => getAi().parseSearch(req.data));
+```
+
+Setup:
+- Env/secret: set `AI_PROVIDER=gemini` and `AI_MODEL=gemini-3.5-flash-lite` in `functions/.env` (non-secret).
+  Key: `firebase functions:secrets:set GEMINI_API_KEY` (deploy, needs Blaze) or put
+  `GEMINI_API_KEY=...` in `functions/.secret.local` for the emulator. Never in Git or Flutter.
+- Shared files: deploy uploads only `functions/`, so `npm run build` first runs
+  `npm run sync:contracts`, copying `contracts/features.json`, `contracts/areas.json`
+  and `docs/sources/guidelines.json` into `functions/shared/` (git-ignored). Use
+  `"predeploy": ["npm --prefix \"$RESOURCE_DIR\" run build"]` in `firebase.json`.
+- Image size: send `mediaId` from Flutter (upload to Storage first) rather than base64 in the
+  callable payload. The AI accepts images up to 6 MB (jpeg/png/webp/heic).
+- `package.json`/`tsconfig.json` in `functions/` were created by M1 only to run the AI
+  module; merge them into yours (keep the `scripts` and `devDependencies` entries for AI).
+  CLIs and tests live outside `src/` (`scripts/ai`, `test/`) so Firebase's build ignores them.
+
+## Guardrails (enforced in code, covered by `test/ai.test.mts`)
 
 - Model output is schema-constrained (feature IDs are an enum from `contracts/features.json`) **and** re-validated on the server.
 - Unknown feature IDs, invalid kinds and any `status`/verified field are dropped (listed in `rejected`).
@@ -50,6 +99,8 @@ cd functions
 npm install
 cp .env.example .env          # set AI_PROVIDER=gemini and GEMINI_API_KEY for live calls
 npm test                      # guardrail tests (offline)
+npm run typecheck             # core + scripts
+npm run ai:eval               # offline eval on data/eval_cases (add --live for real calls, 1 call per case)
 npm run ai:smoke -- --image ../data/dev_images/entrance_ramp.jpg
 npm run ai:search -- "qahwa hadya f didouche bla drouj" --door 90
 npm run ai:inspect -- --section entrance --image ../data/dev_images/entrance_steps.jpg --review "Kayen ramp f lmedkhal, bessah lbab dayeq."

@@ -2,9 +2,9 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, extname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { ImageInput } from '../types.js';
+import type { ImageInput } from '../../src/ai/types.js';
 
-const envPath = resolve(dirname(fileURLToPath(import.meta.url)), '../../../.env');
+const envPath = resolve(dirname(fileURLToPath(import.meta.url)), '../../.env');
 if (existsSync(envPath)) process.loadEnvFile(envPath);
 
 export function readImage(path: string): ImageInput {

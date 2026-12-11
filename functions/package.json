@@ -3,17 +3,18 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": "22"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "node --import tsx --test src/**/*.test.ts",
-    "ai:smoke": "tsx src/ai/cli/smoke.ts",
-    "ai:inspect": "tsx src/ai/cli/inspect.ts",
-    "ai:search": "tsx src/ai/cli/search.ts",
-    "ai:eval": "tsx src/ai/cli/eval.ts",
-    "ai:fixtures": "tsx src/ai/cli/fixtures.ts"
+    "sync:contracts": "node scripts/sync-contracts.mjs",
+    "build": "npm run sync:contracts && tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.scripts.json --noEmit",
+    "test": "node --import tsx --test test/*.test.mts",
+    "ai:smoke": "tsx scripts/ai/smoke.mts",
+    "ai:inspect": "tsx scripts/ai/inspect.mts",
+    "ai:search": "tsx scripts/ai/search.mts",
+    "ai:eval": "tsx scripts/ai/eval.mts",
+    "ai:fixtures": "tsx scripts/ai/fixtures.mts"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

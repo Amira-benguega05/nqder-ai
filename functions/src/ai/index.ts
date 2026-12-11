@@ -17,8 +17,21 @@ import { improvementPlan } from './improvementPlan.js';
 import type { ImprovementRequest, InspectRequest, SearchRequest } from './types.js';
 
 export * from './types.js';
-export { AiError } from './provider.js';
+import { AiError } from './provider.js';
+export { AiError };
 export { loadRegistry } from './registry.js';
+
+/**
+ * Shared error envelope (spec V3 p.13): { code, message, retryable }.
+ * Only invalid input throws from the AI services; provider outages come back
+ * as results with meta.mode = "fallback".
+ */
+export function toErrorEnvelope(e: unknown): { code: string; message: string; retryable: boolean } {
+  if (e instanceof AiError) {
+    return { code: e.code === 'invalid_output' && !e.retryable ? 'invalid_argument' : e.code, message: e.message, retryable: e.retryable };
+  }
+  return { code: 'internal', message: 'Unexpected AI error', retryable: true };
+}
 
 export function createProvider(cfg: AiConfig = readConfig(), reg: Registry = loadRegistry()): LlmProvider {
   return cfg.provider === 'gemini' ? new GeminiProvider(cfg) : new MockProvider(reg);
