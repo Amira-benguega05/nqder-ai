@@ -5,6 +5,7 @@ import '../l10n/strings.dart';
 import '../models/models.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_icons.dart';
 
 /// Dates in the interface language. Algerian Arabic uses Latin digits.
 String formatDate(DateTime d, String lang) {
@@ -49,8 +50,7 @@ class LanguageMenu extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.translate_rounded,
-                    size: 22, color: Tokens.sea),
+                const Icon(AppIcons.translate, size: 22, color: Tokens.sea),
                 const SizedBox(width: 6),
                 Text(s.lang.toUpperCase(),
                     style: const TextStyle(
@@ -74,6 +74,7 @@ class NqderPage extends StatelessWidget {
     required this.body,
     this.bottom,
     this.leading,
+    this.large = false,
   });
 
   final String title;
@@ -81,12 +82,33 @@ class NqderPage extends StatelessWidget {
   final Widget? bottom;
   final Widget? leading;
 
+  /// Top-level pages: a big title under a quiet bar, like a section of
+  /// the app rather than a step in a flow.
+  final bool large;
+
   @override
   Widget build(BuildContext context) {
+    final content = large
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding:
+                    const EdgeInsets.fromLTRB(Space.xxl, 0, Space.xxl, Space.s),
+                child: Semantics(
+                  header: true,
+                  child: Text(title,
+                      style: Theme.of(context).textTheme.displaySmall),
+                ),
+              ),
+              Expanded(child: body),
+            ],
+          )
+        : body;
     return Scaffold(
       appBar: AppBar(
         leading: leading,
-        title: Text(title),
+        title: large ? null : Text(title),
         actions: const [LanguageMenu(), SizedBox(width: 4)],
       ),
       body: SafeArea(
@@ -94,7 +116,7 @@ class NqderPage extends StatelessWidget {
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 680),
-            child: body,
+            child: content,
           ),
         ),
       ),
@@ -213,7 +235,7 @@ class ErrorView extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.wifi_off_rounded, color: Tokens.noFg),
+                  const Icon(AppIcons.offline, color: Tokens.noFg),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(message ?? s.errorGeneric,
@@ -227,7 +249,7 @@ class ErrorView extends StatelessWidget {
               const SizedBox(height: 16),
               OutlinedButton.icon(
                 onPressed: onRetry,
-                icon: const Icon(Icons.refresh_rounded),
+                icon: const Icon(AppIcons.refresh),
                 label: Text(s.retry),
               ),
             ],
@@ -259,7 +281,7 @@ class RatingSummaryView extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.star_rounded, color: Color(0xFFB07800), size: 20),
+            const Icon(AppIcons.star, color: Color(0xFFB07800), size: 20),
             const SizedBox(width: 4),
             Text(mean,
                 style: TextStyle(
@@ -314,10 +336,12 @@ class FictionalTag extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Icon(Icons.science_outlined, size: 16, color: Tokens.inkSoft),
+        const Icon(AppIcons.demo, size: 16, color: Tokens.inkSoft),
         const SizedBox(width: 4),
-        Text(S.of(context).fictionalNotice,
-            style: const TextStyle(fontSize: 13, color: Tokens.inkSoft)),
+        Flexible(
+          child: Text(S.of(context).fictionalNotice,
+              style: const TextStyle(fontSize: 13, color: Tokens.inkSoft)),
+        ),
       ],
     );
   }

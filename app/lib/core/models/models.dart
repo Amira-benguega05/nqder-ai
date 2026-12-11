@@ -333,3 +333,187 @@ class ApiError implements Exception {
   @override
   String toString() => 'ApiError($code): $message';
 }
+
+// ------------------------------------------------------------------ owner side
+
+extension VenueCopy on Venue {
+  Venue withFeature(VenueFeature f) => Venue(
+        id: id,
+        name: name,
+        type: type,
+        areaId: areaId,
+        address: address,
+        contact: contact,
+        fictional: fictional,
+        rating: rating,
+        reviews: reviews,
+        features: [
+          for (final x in features)
+            if (x.featureId == f.featureId) f else x,
+          if (features.every((x) => x.featureId != f.featureId)) f,
+        ],
+      );
+}
+
+/// One observation from inspectContribution (spec page 9). The model never
+/// sets a verified state: these are candidates only.
+class Observation {
+  const Observation({
+    required this.featureId,
+    required this.observation,
+    required this.source,
+    this.quote,
+    this.value,
+    this.unit,
+    this.uncertainty = const {},
+  });
+
+  final String featureId;
+
+  /// e.g. ramp_candidate, visible_steps, reported_narrow, reported_present.
+  final String observation;
+  final String source; // photo | review
+  final String? quote;
+  final num? value; // null when the photo or text cannot establish it
+  final String? unit;
+  final Localized uncertainty;
+
+  Observation copyWith({String? observation}) => Observation(
+        featureId: featureId,
+        observation: observation ?? this.observation,
+        source: source,
+        quote: quote,
+        value: value,
+        unit: unit,
+        uncertainty: uncertainty,
+      );
+}
+
+/// A follow-up the AI asks for: a measurement or a specific photo.
+class EvidenceRequest {
+  const EvidenceRequest({
+    required this.featureId,
+    required this.kind,
+    required this.instruction,
+    this.unit,
+  });
+
+  final String featureId;
+  final String kind; // measurement | photo
+  final Localized instruction;
+  final String? unit;
+}
+
+class InspectionResult {
+  const InspectionResult({
+    required this.observations,
+    required this.requests,
+    required this.modelVersion,
+    this.recorded = false,
+  });
+
+  final List<Observation> observations;
+  final List<EvidenceRequest> requests;
+  final String modelVersion;
+
+  /// True when this is a recorded or fixture response, not live inference.
+  /// The interface must say so (work plan, fallback hierarchy).
+  final bool recorded;
+}
+
+enum ChecklistPriority { criticalBarrier, criticalGap, preferred }
+
+enum ChecklistStatus { open, resubmitted, reviewed, resolved }
+
+class ChecklistItem {
+  const ChecklistItem({
+    required this.id,
+    required this.featureId,
+    required this.priority,
+    required this.status,
+    required this.issue,
+    required this.action,
+    required this.evidence,
+    this.guidelineId,
+    this.reference,
+  });
+
+  final String id;
+  final String featureId;
+  final ChecklistPriority priority;
+  final ChecklistStatus status;
+  final Localized issue;
+  final Localized action;
+  final Localized evidence;
+  final String? guidelineId;
+  final String?
+      reference; // e.g. "ADA2010 404.2.3 (external reference, to validate)"
+}
+
+/// Evidence waiting for an independent moderator.
+class PendingEvidence {
+  const PendingEvidence({
+    required this.id,
+    required this.venueId,
+    required this.venueName,
+    required this.featureId,
+    required this.kind,
+    required this.submittedBy,
+    required this.submitterRole,
+    required this.submittedAt,
+    this.value,
+    this.unit,
+    this.measuredOn,
+    this.note,
+    this.observation,
+    this.hasPhoto = false,
+  });
+
+  final String id;
+  final String venueId;
+  final String venueName;
+  final String featureId;
+  final String kind; // measurement | observation
+  final String submittedBy;
+  final String submitterRole; // owner | citizen
+  final DateTime submittedAt;
+  final num? value;
+  final String? unit;
+  final DateTime? measuredOn;
+  final String? note;
+  final String? observation;
+  final bool hasPhoto;
+}
+
+enum ModerationDecision { approve, reject }
+
+class AuditEvent {
+  const AuditEvent({
+    required this.actorId,
+    required this.action,
+    required this.targetId,
+    required this.timestamp,
+    required this.reason,
+    this.priorState,
+    this.newState,
+  });
+
+  final String actorId;
+  final String action;
+  final String targetId;
+  final DateTime timestamp;
+  final String reason;
+  final EvidenceState? priorState;
+  final EvidenceState? newState;
+}
+
+/// Scoped recognition: only criteria that passed verification, with dates.
+class Recognition {
+  const Recognition(
+      {required this.criteria,
+      required this.verifiedAt,
+      required this.expiresAt});
+  final List<VenueFeature> criteria;
+  final DateTime verifiedAt;
+  final DateTime expiresAt;
+}

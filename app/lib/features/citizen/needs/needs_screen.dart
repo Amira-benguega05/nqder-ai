@@ -7,9 +7,13 @@ import '../../../core/state/app_state.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../search/search_screen.dart';
+import '../search/results_screen.dart';
+import '../../../core/widgets/venue_photo.dart';
+import '../../../core/widgets/feature_icon.dart';
+import '../../../core/theme/app_icons.dart';
 
-/// S1: My access needs. Multiple essential and preferred needs, optional
-/// numeric width, guest profile edited locally.
+/// Citizen home (S1). Breathing room first: who we are, one search entry,
+/// the person's needs as a short list (edited in a sheet), then places.
 class NeedsScreen extends StatelessWidget {
   const NeedsScreen({super.key});
 
@@ -25,64 +29,104 @@ class NeedsScreen extends StatelessWidget {
         final profile = scope.profile;
         final e = profile.count(NeedLevel.essential);
         final p = profile.count(NeedLevel.preferred);
-        return NqderPage(
-          title: '',
-          bottom: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Semantics(
-                liveRegion: true,
-                child: Text(s.needsSummary(e, p),
-                    textAlign: TextAlign.center, style: t.bodyMedium),
-              ),
-              const SizedBox(height: 8),
-              FilledButton.icon(
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const SearchScreen()),
-                ),
-                icon: const Icon(Icons.search_rounded),
-                label: Text(s.findPlaces),
-              ),
-            ],
-          ),
-          body: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-            children: [
-              _Hero(),
-              const SizedBox(height: 24),
-              Row(
-                children: [
-                  Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: Text(s.needsTitle, style: t.headlineSmall),
+        final features = [
+          for (final f in scope.registry.features)
+            if (f.id != 'stairs' && f.id != 'ramp') f
+        ];
+        return Scaffold(
+          body: SafeArea(
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 680),
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(
+                      Space.xxl, Space.m, Space.xxl, Space.xxxl),
+                  children: [
+                    const Row(
+                      children: [
+                        Expanded(
+                          child: Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: NqderLogo(size: 30),
+                            ),
+                          ),
+                        ),
+                        LanguageMenu(),
+                      ],
                     ),
-                  ),
-                  if (e + p > 0)
-                    TextButton(
-                        onPressed: profile.clear, child: Text(s.resetNeeds)),
-                ],
+                    const SizedBox(height: Space.xxxl),
+                    Semantics(
+                        header: true,
+                        child: Text(s.tagline, style: t.displaySmall)),
+                    const SizedBox(height: Space.s),
+                    Text(s.homeSub,
+                        style: t.bodyLarge?.copyWith(color: Tokens.inkSoft)),
+                    const SizedBox(height: Space.xxl),
+                    _SearchPill(label: s.findPlaces),
+                    const SizedBox(height: 40),
+                    Semantics(
+                        header: true,
+                        child: Text(s.placesTitle, style: t.titleLarge)),
+                    const SizedBox(height: Space.xs),
+                    Text(s.placesSub, style: t.bodyMedium),
+                    const SizedBox(height: Space.l),
+                    _PlacesCarousel(
+                      needsKey: [
+                        for (final n in profile.needs)
+                          '${n.featureId}:${n.level.name}:${n.minValue}'
+                      ].join('|'),
+                    ),
+                    const SizedBox(height: 40),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Expanded(
+                          child: Semantics(
+                            header: true,
+                            child: Text(s.needsTitle, style: t.titleLarge),
+                          ),
+                        ),
+                        if (e + p > 0)
+                          TextButton(
+                              onPressed: profile.clear,
+                              child: Text(s.resetNeeds)),
+                      ],
+                    ),
+                    const SizedBox(height: Space.xs),
+                    Row(
+                      children: [
+                        const Icon(AppIcons.lockOutline,
+                            size: 16, color: Tokens.inkSoft),
+                        const SizedBox(width: 6),
+                        Expanded(
+                            child: Text(s.needsPrivacy, style: t.bodyMedium)),
+                      ],
+                    ),
+                    const SizedBox(height: Space.l),
+                    Container(
+                      decoration: Tokens.card(),
+                      clipBehavior: Clip.antiAlias,
+                      child: Column(
+                        children: [
+                          for (var i = 0; i < features.length; i++) ...[
+                            if (i > 0) const Divider(indent: 72),
+                            _NeedRow(feature: features[i]),
+                          ],
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: Space.s),
+                    Semantics(
+                      liveRegion: true,
+                      child: Text(s.needsSummary(e, p), style: t.bodyMedium),
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(height: 6),
-              Text(s.needsIntro, style: t.bodyLarge),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  const Icon(Icons.lock_outline_rounded,
-                      size: 18, color: Tokens.inkSoft),
-                  const SizedBox(width: 6),
-                  Expanded(child: Text(s.needsPrivacy, style: t.bodyMedium)),
-                ],
-              ),
-              const SizedBox(height: 20),
-              for (final f in scope.registry.features)
-                if (f.id != 'stairs' && f.id != 'ramp')
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: _NeedCard(feature: f),
-                  ),
-            ],
+            ),
           ),
         );
       },
@@ -90,46 +134,219 @@ class NeedsScreen extends StatelessWidget {
   }
 }
 
-class _Hero extends StatelessWidget {
+class _SearchPill extends StatelessWidget {
+  const _SearchPill({required this.label});
+  final String label;
+
   @override
   Widget build(BuildContext context) {
-    final s = S.of(context);
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
-      decoration: BoxDecoration(
-        color: Tokens.seaDeep,
-        borderRadius: BorderRadius.circular(Tokens.radiusL),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: const BoxDecoration(
-                    color: Tokens.saffron, shape: BoxShape.circle),
-                child: const Icon(Icons.door_front_door_outlined,
-                    color: Tokens.seaDeep, size: 24),
-              ),
-              const SizedBox(width: 12),
-              Text('Nqder AI',
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleLarge
-                      ?.copyWith(color: Colors.white)),
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: Material(
+        color: Tokens.surface,
+        borderRadius: BorderRadius.circular(999),
+        child: Ink(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            boxShadow: const [
+              BoxShadow(
+                  color: Color(0x1A17201E),
+                  blurRadius: 20,
+                  offset: Offset(0, 6)),
+              BoxShadow(
+                  color: Color(0x0D17201E),
+                  blurRadius: 2,
+                  offset: Offset(0, 1)),
             ],
+            color: Tokens.surface,
           ),
-          const SizedBox(height: 14),
-          Text(
-            s.tagline,
-            style: Theme.of(context)
-                .textTheme
-                .headlineSmall
-                ?.copyWith(color: Colors.white, fontSize: 28),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(999),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const SearchScreen()),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                  Space.xl, Space.l, Space.s, Space.l),
+              child: Row(
+                children: [
+                  const Icon(AppIcons.search, color: Tokens.ink),
+                  const SizedBox(width: Space.m),
+                  Expanded(
+                    child: Text(label,
+                        style: const TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w600,
+                            color: Tokens.ink)),
+                  ),
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: const BoxDecoration(
+                        color: Tokens.sea, shape: BoxShape.circle),
+                    child: const Icon(AppIcons.next,
+                        color: Colors.white, size: 18),
+                  ),
+                ],
+              ),
+            ),
           ),
-        ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One need as a list row: icon, name, current level. Tap to change.
+class _NeedRow extends StatelessWidget {
+  const _NeedRow({required this.feature});
+  final FeatureDef feature;
+
+  @override
+  Widget build(BuildContext context) {
+    final scope = AppScope.of(context);
+    final s = S.of(context);
+    final need = scope.profile.needFor(feature.id);
+    final (label, color, bg) = switch (need.level) {
+      NeedLevel.essential => (s.levelEssential, Colors.white, Tokens.sea),
+      NeedLevel.preferred => (s.levelPreferred, Tokens.seaDeep, Tokens.seaWash),
+      NeedLevel.none => (s.levelNone, Tokens.inkSoft, Tokens.sand),
+    };
+    final name = pickLang(feature.labels, s.lang);
+    final extra = feature.id == 'door_clearance' && need.minValue != null
+        ? ' (${need.minValue} cm)'
+        : '';
+    return Semantics(
+      button: true,
+      label: '$name, $label$extra',
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: () => showModalBottomSheet<void>(
+          context: context,
+          isScrollControlled: true,
+          builder: (_) => Padding(
+            padding: EdgeInsets.fromLTRB(Space.xxl, 0, Space.xxl,
+                Space.xxl + MediaQuery.of(context).viewInsets.bottom),
+            child: _NeedCard(feature: feature),
+          ),
+        ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 64),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+                horizontal: Space.l, vertical: Space.m),
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                      color: Tokens.sand,
+                      borderRadius: BorderRadius.circular(Tokens.radiusS)),
+                  child: Icon(featureIcon(feature.id),
+                      color: Tokens.ink, size: 22),
+                ),
+                const SizedBox(width: Space.l),
+                Expanded(
+                  child: Text(name + extra,
+                      style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                          color: Tokens.ink,
+                          height: 1.3)),
+                ),
+                if (need.level != NeedLevel.none) ...[
+                  const SizedBox(width: Space.s),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(
+                        color: bg, borderRadius: BorderRadius.circular(999)),
+                    child: Text(label,
+                        style: TextStyle(
+                            color: color,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600)),
+                  ),
+                ],
+                const SizedBox(width: Space.xs),
+                const Icon(AppIcons.next, size: 18, color: Tokens.inkSoft),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Places with the person's current needs applied, photo first.
+class _PlacesCarousel extends StatefulWidget {
+  const _PlacesCarousel({required this.needsKey});
+  final String needsKey;
+
+  @override
+  State<_PlacesCarousel> createState() => _PlacesCarouselState();
+}
+
+class _PlacesCarouselState extends State<_PlacesCarousel> {
+  Future<List<VenueMatch>>? _future;
+  String _key = '';
+  SearchDraft _draft = const SearchDraft();
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _refresh();
+  }
+
+  @override
+  void didUpdateWidget(covariant _PlacesCarousel oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _refresh();
+  }
+
+  void _refresh() {
+    final scope = AppScope.of(context);
+    final needs = scope.profile.needs;
+    final key = needs
+        .map((n) => '${n.featureId}:${n.level.name}:${n.minValue}')
+        .join('|');
+    if (_future != null && key == _key) return;
+    _key = key;
+    _draft = SearchDraft(
+      essential: needs.where((n) => n.level == NeedLevel.essential).toList(),
+      preferred: needs.where((n) => n.level == NeedLevel.preferred).toList(),
+    );
+    _future = scope.repository.findMatches(_draft);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 286,
+      child: FutureBuilder<List<VenueMatch>>(
+        future: _future,
+        builder: (context, snap) {
+          if (!snap.hasData) return const Center(child: LoadingView());
+          final all = snap.data!;
+          return ListView.separated(
+            scrollDirection: Axis.horizontal,
+            clipBehavior: Clip.none,
+            itemCount: all.length,
+            separatorBuilder: (_, __) => const SizedBox(width: Space.l),
+            itemBuilder: (context, i) => SizedBox(
+              width: 236,
+              child: VenueTile(
+                  match: all[i],
+                  filters: _draft,
+                  showVerdict: _draft.essential.isNotEmpty ||
+                      _draft.preferred.isNotEmpty),
+            ),
+          );
+        },
       ),
     );
   }
@@ -184,8 +401,6 @@ class _NeedCardState extends State<_NeedCard> {
     final s = S.of(context);
     final t = Theme.of(context).textTheme;
     final f = widget.feature;
-    final need = scope.profile.needFor(f.id);
-    final selected = need.level != NeedLevel.none;
     final levels = f.preferenceOnly
         ? const [NeedLevel.none, NeedLevel.preferred]
         : NeedLevel.values;
@@ -196,71 +411,79 @@ class _NeedCardState extends State<_NeedCard> {
           NeedLevel.essential => s.levelEssential,
         };
 
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 180),
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
-      decoration: BoxDecoration(
-        color: Tokens.surface,
-        borderRadius: BorderRadius.circular(Tokens.radiusM),
-        border: Border.all(
-          color: need.level == NeedLevel.essential
-              ? Tokens.sea
-              : selected
-                  ? Tokens.sea.withAlpha(110)
-                  : Tokens.line,
-          width: need.level == NeedLevel.essential ? 2 : 1.5,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Semantics(
-            header: true,
-            child: Text(pickLang(f.labels, s.lang), style: t.titleMedium),
-          ),
-          const SizedBox(height: 4),
-          Text(pickLang(f.hints, s.lang), style: t.bodyMedium),
-          if (f.preferenceOnly) ...[
-            const SizedBox(height: 6),
-            Text(s.quietPreferenceOnly,
-                style: t.bodyMedium?.copyWith(fontStyle: FontStyle.italic)),
-          ],
-          const SizedBox(height: 12),
-          _LevelSelector(
-            levels: levels,
-            value: need.level,
-            label: levelLabel,
-            groupLabel: pickLang(f.labels, s.lang),
-            onChanged: (l) {
-              scope.profile.setLevel(f.id, l);
-              if (l != NeedLevel.essential) {
-                _width.clear();
-                setState(() => _widthError = null);
-              }
-            },
-          ),
-          if (f.id == 'door_clearance' &&
-              need.level == NeedLevel.essential) ...[
-            const SizedBox(height: 14),
-            TextField(
-              controller: _width,
-              keyboardType: TextInputType.number,
-              inputFormatters: [
-                FilteringTextInputFormatter.digitsOnly,
-                LengthLimitingTextInputFormatter(3)
+    return ListenableBuilder(
+      listenable: scope.profile,
+      builder: (context, _) {
+        final need = scope.profile.needFor(f.id);
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(featureIcon(f.id), size: 28, color: Tokens.sea),
+                const SizedBox(width: Space.m),
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(pickLang(f.labels, s.lang),
+                        style: t.headlineSmall),
+                  ),
+                ),
               ],
-              onChanged: _onWidth,
-              decoration: InputDecoration(
-                labelText: s.minWidthLabel,
-                helperText: s.minWidthHelp,
-                helperMaxLines: 2,
-                errorText: _widthError,
-                suffixText: 'cm',
+            ),
+            const SizedBox(height: 4),
+            Text(pickLang(f.hints, s.lang), style: t.bodyMedium),
+            if (f.preferenceOnly) ...[
+              const SizedBox(height: 6),
+              Text(s.quietPreferenceOnly,
+                  style: t.bodyMedium?.copyWith(fontStyle: FontStyle.italic)),
+            ],
+            const SizedBox(height: Space.xl),
+            _LevelSelector(
+              levels: levels,
+              value: need.level,
+              label: levelLabel,
+              groupLabel: pickLang(f.labels, s.lang),
+              onChanged: (l) {
+                scope.profile.setLevel(f.id, l);
+                if (l != NeedLevel.essential) {
+                  _width.clear();
+                  setState(() => _widthError = null);
+                }
+              },
+            ),
+            if (f.id == 'door_clearance' &&
+                need.level == NeedLevel.essential) ...[
+              const SizedBox(height: 14),
+              TextField(
+                controller: _width,
+                keyboardType: TextInputType.number,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(3)
+                ],
+                onChanged: _onWidth,
+                decoration: InputDecoration(
+                  labelText: s.minWidthLabel,
+                  helperText: s.minWidthHelp,
+                  helperMaxLines: 2,
+                  errorText: _widthError,
+                  suffixText: 'cm',
+                ),
+              ),
+            ],
+            const SizedBox(height: Space.xxl),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: Text(s.done),
               ),
             ),
           ],
-        ],
-      ),
+        );
+      },
     );
   }
 }
@@ -288,7 +511,7 @@ class _LevelSelector extends StatelessWidget {
       decoration: BoxDecoration(
         color: Tokens.paper,
         borderRadius: BorderRadius.circular(Tokens.radiusM),
-        border: Border.all(color: Tokens.line, width: 1.5),
+        boxShadow: Tokens.shadow,
       ),
       padding: const EdgeInsets.all(4),
       child: IntrinsicHeight(
@@ -341,7 +564,7 @@ class _LevelSelector extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     if (selected && l != NeedLevel.none) ...[
-                      Icon(Icons.check_rounded, size: 18, color: fg),
+                      Icon(AppIcons.check, size: 18, color: fg),
                       const SizedBox(width: 4),
                     ],
                     Flexible(

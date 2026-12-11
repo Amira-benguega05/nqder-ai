@@ -71,3 +71,8 @@ node_modules/
 # Firebase secrets for the emulator (GEMINI_API_KEY etc.) — never commit
 *.local
 .secret.local
+
+
+# Preview-only photos (not consented, never committed). Real photos go in app/assets/photos/.
+app/assets/photos/preview/*
+!app/assets/photos/preview/.gitkeep

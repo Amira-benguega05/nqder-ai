@@ -72,6 +72,12 @@ class Registry {
   }
 }
 
+/// Bumped after any write (review, evidence, moderation) so open screens
+/// reload what the backend now says.
+class DataChanges extends ChangeNotifier {
+  void bump() => notifyListeners();
+}
+
 class AppScope extends InheritedWidget {
   const AppScope({
     super.key,
@@ -79,6 +85,7 @@ class AppScope extends InheritedWidget {
     required this.locale,
     required this.profile,
     required this.registry,
+    required this.changes,
     required super.child,
   });
 
@@ -86,6 +93,7 @@ class AppScope extends InheritedWidget {
   final LocaleController locale;
   final ProfileController profile;
   final Registry registry;
+  final DataChanges changes;
 
   static AppScope of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<AppScope>();

@@ -2,6 +2,8 @@ import 'dart:typed_data';
 
 import '../models/models.dart';
 
+export '../models/models.dart';
+
 /// The only way screens talk to the backend. M2 provides the real
 /// implementation (callable Functions); [FixtureRepository] stands in until
 /// then. Matching and verification are always decided by the backend.
@@ -32,6 +34,67 @@ abstract class NqderRepository {
     required String venueId,
     required String featureId,
   });
+
+  // ---------------------------------------------------------- establishment
+
+  /// Venues the signed-in owner manages.
+  Future<List<Venue>> ownedVenues(String ownerId);
+
+  /// inspectContribution: photo and/or review to candidate observations,
+  /// gaps and follow-up requests. Image and text are treated as data.
+  Future<InspectionResult> inspectContribution({
+    required String venueId,
+    required String section,
+    EvidencePhoto? photo,
+    String? reviewText,
+  });
+
+  /// Sends the owner-corrected observations as pending candidates.
+  Future<SubmissionReceipt> submitObservations({
+    required String ownerId,
+    required String venueId,
+    required List<Observation> observations,
+  });
+
+  /// Follow-up evidence: a measurement with unit, date and optional photo.
+  /// Always pending: an owner can never verify their own evidence.
+  Future<SubmissionReceipt> submitMeasurement({
+    required String ownerId,
+    required String venueId,
+    required String featureId,
+    required num value,
+    required String unit,
+    required DateTime measuredOn,
+    String? note,
+    EvidencePhoto? photo,
+  });
+
+  /// generateImprovements: prioritised checklist from current evidence.
+  Future<List<ChecklistItem>> checklist(String venueId);
+
+  /// Scoped recognition, only when criteria are verified; null otherwise.
+  Future<Recognition?> recognition(String venueId);
+
+  // ---------------------------------------------------------- moderation
+
+  Future<List<PendingEvidence>> pendingEvidence(String moderatorId);
+
+  /// moderateObservation: server checks the role and that the moderator is
+  /// not the submitter, then updates state and writes an audit event.
+  Future<AuditEvent> moderate({
+    required String moderatorId,
+    required String evidenceId,
+    required ModerationDecision decision,
+    num? value,
+    required String reason,
+  });
+}
+
+/// Demo accounts until Firebase Auth is wired. Roles are enforced by the
+/// backend, never by the app.
+class DemoAccounts {
+  static const owner = 'owner_cafe_atlas';
+  static const moderator = 'moderator_demo';
 }
 
 /// A photo chosen by the person, with explicit consent and the venue section.

@@ -1,0 +1,208 @@
+{
+  "library": "nqder-guidelines",
+  "version": "0.1.0",
+  "checked_on": "2026-12-11",
+  "owner": "M5",
+  "notes": [
+    "All snippets are unvalidated: status 'to_validate' until a qualified local assessor reviews them.",
+    "reference_values are cited external benchmarks for owner guidance only. findMatches must compare against the user's own value, never these numbers.",
+    "No Algerian dimension is included: Executive Decree 26-98 technical norms have not been reviewed.",
+    "UI must never present a snippet as a compliance or certification statement."
+  ],
+  "sources": {
+    "ADA2010": {
+      "title": "2010 ADA Standards for Accessible Design (US Access Board)",
+      "url": "https://www.access-board.gov/ada/",
+      "jurisdiction": "United States",
+      "applicability": "external reference only, not Algerian law"
+    },
+    "OSM_WHEELCHAIR": {
+      "title": "OpenStreetMap wiki, Key:wheelchair",
+      "url": "https://wiki.openstreetmap.org/wiki/Key:wheelchair",
+      "jurisdiction": "data convention",
+      "applicability": "data export mapping only"
+    },
+    "DZ_DECREE_26_98": {
+      "title": "Executive Decree 26-98 of 31 January 2026 on accessibility modalities (Radio Algerie summary)",
+      "url": "https://news.radioalgerie.dz/fr/node/80309",
+      "jurisdiction": "Algeria",
+      "applicability": "governing rules; full text and technical norms not yet reviewed"
+    },
+    "SPEC_V3": {
+      "title": "Nqder AI Cahier des charges V3",
+      "url": null,
+      "jurisdiction": "internal",
+      "applicability": "team proposal"
+    }
+  },
+  "snippets": [
+    {
+      "id": "G01",
+      "feature_id": "door_clearance",
+      "priority": "critical",
+      "action": {
+        "fr": "Ouvrez la porte à 90° et mesurez l'ouverture libre entre la face de la porte et la butée opposée.",
+        "en": "Open the door to 90° and measure the clear opening between the door face and the opposite stop."
+      },
+      "evidence_request": { "kind": "measurement", "unit": "cm", "photo": "tape across the opening", "date_required": true },
+      "reference": { "source": "ADA2010", "section": "404.2.3", "text": "32 in (815 mm) minimum clear width" },
+      "reference_values": { "min_clear_width_mm": 815 },
+      "applies_to": "every public entrance and WC door",
+      "status": "to_validate"
+    },
+    {
+      "id": "G02",
+      "feature_id": "step_free_entrance",
+      "priority": "critical",
+      "action": {
+        "fr": "Mesurez tout seuil ou marche à l'entrée. Jusqu'à 13 mm, un chanfrein peut suffire ; au-delà, il faut une rampe.",
+        "en": "Measure any threshold or step at the entrance. Up to 13 mm a bevel may be enough; above that a ramp is needed."
+      },
+      "evidence_request": { "kind": "measurement", "unit": "cm", "photo": "ruler against the step", "date_required": true },
+      "reference": { "source": "ADA2010", "section": "303.2-303.4", "text": "1/4 in (6.4 mm) vertical; up to 1/2 in (13 mm) bevelled; above 1/2 in ramped" },
+      "reference_values": { "vertical_max_mm": 6.4, "bevel_max_mm": 13 },
+      "applies_to": "main and alternative entrances",
+      "status": "to_validate"
+    },
+    {
+      "id": "G03",
+      "feature_id": "step_free_entrance",
+      "priority": "evidence_gap",
+      "action": {
+        "fr": "Indiquez le nombre et la hauteur des marches pour pouvoir partager les données plus tard.",
+        "en": "Record step count and height so the data can be shared later."
+      },
+      "evidence_request": { "kind": "count_and_measurement", "unit": "cm", "photo": "entrance", "date_required": true },
+      "reference": { "source": "OSM_WHEELCHAIR", "section": "values", "text": "limited = one step of 7 cm or less; no = higher step" },
+      "reference_values": { "osm_limited_step_max_cm": 7 },
+      "applies_to": "data export only, not matching",
+      "status": "to_validate"
+    },
+    {
+      "id": "G04",
+      "feature_id": "ramp",
+      "priority": "critical",
+      "action": {
+        "fr": "Mesurez la hauteur totale et la longueur horizontale de la rampe ; la pente est calculée par le serveur.",
+        "en": "Measure the ramp's total rise and horizontal length; the server computes the slope."
+      },
+      "evidence_request": { "kind": "measurement", "unit": "cm", "fields": ["rise", "run"], "photo": "full ramp", "date_required": true },
+      "reference": { "source": "ADA2010", "section": "405.2", "text": "running slope not steeper than 1:12" },
+      "reference_values": { "max_slope_ratio": "1:12" },
+      "applies_to": "permanent ramps",
+      "status": "to_validate"
+    },
+    {
+      "id": "G05",
+      "feature_id": "ramp",
+      "priority": "evidence_gap",
+      "action": {
+        "fr": "Vérifiez la largeur libre, les paliers en haut et en bas, et les mains courantes si la hauteur dépasse 150 mm.",
+        "en": "Check clear width, landings at top and bottom, and handrails when the rise exceeds 150 mm."
+      },
+      "evidence_request": { "kind": "measurement_and_photos", "unit": "cm", "photo": "both landings and handrails", "date_required": true },
+      "reference": { "source": "ADA2010", "section": "405.5, 405.7, 405.8", "text": "36 in (915 mm) clear width; landings top and bottom; handrails above 6 in (150 mm) rise" },
+      "reference_values": { "min_clear_width_mm": 915, "handrail_rise_threshold_mm": 150 },
+      "applies_to": "permanent ramps",
+      "status": "to_validate"
+    },
+    {
+      "id": "G06",
+      "feature_id": "interior_circulation",
+      "priority": "evidence_gap",
+      "action": {
+        "fr": "Mesurez le point le plus étroit entre l'entrée, les tables et les toilettes.",
+        "en": "Measure the narrowest point on the route from entrance to seating and WC."
+      },
+      "evidence_request": { "kind": "measurement", "unit": "cm", "photo": "narrowest point", "date_required": true },
+      "reference": { "source": "ADA2010", "section": "403.5.1", "text": "36 in (915 mm) minimum walking surface clear width" },
+      "reference_values": { "min_clear_width_mm": 915 },
+      "applies_to": "customer areas",
+      "status": "to_validate"
+    },
+    {
+      "id": "G07",
+      "feature_id": "accessible_wc",
+      "priority": "critical",
+      "action": {
+        "fr": "Vérifiez séparément trois éléments : largeur de porte, espace de rotation intérieur, barres d'appui latérale et arrière. Un panneau seul ne suffit pas.",
+        "en": "Check three parts separately: door width, turning space inside, grab bars on side and rear walls. A sign alone does not count."
+      },
+      "evidence_request": { "kind": "composite", "unit": "cm", "fields": ["door_width", "turning_diameter"], "photo": "each grab bar", "date_required": true },
+      "reference": { "source": "ADA2010", "section": "304.3.1, 603.2.1, 604.5", "text": "60 in (1525 mm) turning circle; turning space within the room; grab bars on side and rear walls" },
+      "reference_values": { "turning_diameter_mm": 1525 },
+      "applies_to": "customer WC",
+      "status": "to_validate"
+    },
+    {
+      "id": "G08",
+      "feature_id": "accessible_parking",
+      "priority": "preference",
+      "action": {
+        "fr": "Mesurez la place réservée et son allée d'accès, ou indiquez « pas de parking » avec une raison.",
+        "en": "Measure the reserved bay and its access aisle, or mark 'no parking' with a reason."
+      },
+      "evidence_request": { "kind": "measurement", "unit": "cm", "fields": ["bay_width", "aisle_width"], "photo": "bay", "date_required": true },
+      "reference": { "source": "ADA2010", "section": "502.2, 502.3.1", "text": "car 96 in (2440 mm); access aisle 60 in (1525 mm)" },
+      "reference_values": { "car_bay_min_mm": 2440, "aisle_min_mm": 1525 },
+      "applies_to": "only venues with their own parking",
+      "status": "to_validate"
+    },
+    {
+      "id": "G09",
+      "feature_id": "accessible_seating",
+      "priority": "evidence_gap",
+      "action": {
+        "fr": "Mesurez la hauteur libre sous une table et l'espace au sol à côté.",
+        "en": "Measure the free height under one table and the floor space beside it."
+      },
+      "evidence_request": { "kind": "measurement", "unit": "cm", "fields": ["under_table_height", "floor_space"], "photo": "table", "date_required": true },
+      "reference": { "source": "ADA2010", "section": "305.3, 306.3", "text": "clear floor space 30 x 48 in (760 x 1220 mm); knee clearance zone" },
+      "reference_values": { "clear_floor_mm": [760, 1220] },
+      "applies_to": "dining tables",
+      "status": "to_validate"
+    },
+    {
+      "id": "G10",
+      "feature_id": "stairs",
+      "priority": "critical",
+      "action": {
+        "fr": "Comptez les marches sur chaque accès et indiquez si une autre entrée les évite.",
+        "en": "Count steps on each route and say whether another entrance avoids them."
+      },
+      "evidence_request": { "kind": "count", "unit": "steps", "photo": "steps", "notes": "alternative route", "date_required": true },
+      "reference": { "source": "OSM_WHEELCHAIR", "section": "values", "text": "no = entry step higher than 7 cm" },
+      "reference_values": null,
+      "applies_to": "every venue with steps",
+      "status": "to_validate"
+    },
+    {
+      "id": "G11",
+      "feature_id": "*",
+      "priority": "reference_note",
+      "action": {
+        "fr": "Les normes techniques algériennes s'appliquent. Consultez un expert qualifié avant toute déclaration de conformité.",
+        "en": "Algerian technical norms apply. Ask a qualified assessor before any compliance statement."
+      },
+      "evidence_request": null,
+      "reference": { "source": "DZ_DECREE_26_98", "section": "art. 2", "text": "architectural provisions of buildings and public places must meet technical norms" },
+      "reference_values": null,
+      "applies_to": "all Algerian venues",
+      "status": "to_validate"
+    },
+    {
+      "id": "G12",
+      "feature_id": "quiet_hours",
+      "priority": "preference",
+      "action": {
+        "fr": "Ajoutez des créneaux calmes datés (par exemple les matins en semaine).",
+        "en": "Add dated quiet periods (for example weekday mornings)."
+      },
+      "evidence_request": { "kind": "note", "unit": null, "photo": null, "date_required": true },
+      "reference": { "source": "SPEC_V3", "section": "06 Catalogue", "text": "quietness is a dated optional preference, never inferred from a photo" },
+      "reference_values": null,
+      "applies_to": "optional preference",
+      "status": "proposal"
+    }
+  ]
+}
