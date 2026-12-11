@@ -6,7 +6,7 @@ import '../core/l10n/strings.dart';
 import '../core/state/app_state.dart';
 import '../core/theme/app_theme.dart';
 import '../core/widgets/common.dart';
-import '../features/citizen/needs/needs_screen.dart';
+import 'shell.dart';
 
 class NqderApp extends StatefulWidget {
   const NqderApp(
@@ -21,6 +21,7 @@ class NqderApp extends StatefulWidget {
 class _NqderAppState extends State<NqderApp> {
   late final locale = LocaleController(widget.initialLanguage);
   final profile = ProfileController();
+  final changes = DataChanges();
   late Future<Registry> _registry = _loadRegistry();
 
   Future<Registry> _loadRegistry() async {
@@ -35,6 +36,7 @@ class _NqderAppState extends State<NqderApp> {
   void dispose() {
     locale.dispose();
     profile.dispose();
+    changes.dispose();
     super.dispose();
   }
 
@@ -47,7 +49,7 @@ class _NqderAppState extends State<NqderApp> {
         builder: (context, snap) {
           final Widget home;
           if (snap.hasData) {
-            home = const NeedsScreen();
+            home = const AppShell();
           } else if (snap.hasError) {
             home = Scaffold(
               body: Center(
@@ -79,6 +81,7 @@ class _NqderAppState extends State<NqderApp> {
             locale: locale,
             profile: profile,
             registry: snap.data!,
+            changes: changes,
             child: app,
           );
         },

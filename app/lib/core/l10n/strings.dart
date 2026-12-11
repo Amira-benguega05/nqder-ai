@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../models/models.dart';
+import 'owner_strings.dart';
 
 /// App languages. Arabic is laid out right to left by Flutter automatically.
 const supportedLanguages = ['fr', 'ar', 'en'];
@@ -16,7 +17,13 @@ class S {
   static S of(BuildContext context) =>
       S(Localizations.localeOf(context).languageCode);
 
-  String _t(String key) => _strings[key]?[lang] ?? _strings[key]?['fr'] ?? key;
+  String _t(String key) {
+    final m = _strings[key] ?? ownerStrings[key];
+    return m?[lang] ?? m?['fr'] ?? key;
+  }
+
+  /// Lookup used by feature-specific string extensions.
+  String tr(String key) => _t(key);
 
   String get appName => 'Nqder AI';
   String get tagline => _t('tagline');
@@ -455,6 +462,11 @@ const _strings = <String, Map<String, String>>{
     'ar': 'تحليل صورة بالذكاء الاصطناعي',
     'en': 'AI analysis of a photo'
   },
+  'source_moderator_review': {
+    'fr': 'Mesure vérifiée par un modérateur indépendant',
+    'ar': 'قياس تحقق منه مراجع مستقل',
+    'en': 'Measurement checked by an independent moderator'
+  },
   'source_none': {
     'fr': 'Aucune source',
     'ar': 'لا يوجد مصدر',
@@ -544,10 +556,11 @@ const _strings = <String, Map<String, String>>{
   },
   'notCertification': {
     'fr':
-        'Informations vérifiées par un relecteur indépendant. Ce n’est pas une certification légale.',
-    'ar': 'معلومات تحقق منها مراجع مستقل. هذه ليست شهادة قانونية.',
+        'Nqder AI n’est ni une certification d’accessibilité ni un contrôle de conformité réglementaire. Chaque information indique sa source, sa date et son état de vérification.',
+    'ar':
+        'Nqder AI ليس شهادة إتاحة ولا فحصًا للمطابقة مع القوانين. تُعرض كل معلومة مع مصدرها وتاريخها وحالة التحقق منها.',
     'en':
-        'Facts checked by an independent reviewer. This is not a legal certification.',
+        'Nqder AI is not an accessibility certification or a legal compliance check. Every item shows its source, date and verification state.',
   },
   'contributeTitle': {
     'fr': 'Donner mon avis',
@@ -627,15 +640,19 @@ const _strings = <String, Map<String, String>>{
   },
   'consentLabel': {
     'fr':
-        'J’ai le droit de partager cette photo et elle ne montre ni visage ni plaque.',
-    'ar': 'يحق لي مشاركة هذه الصورة، وهي لا تظهر وجوهاً ولا لوحات سيارات.',
+        'J’autorise Nqder AI à analyser cette photo et ce texte, et à les afficher sur la fiche du lieu après vérification.',
+    'ar':
+        'أوافق على أن يحلل Nqder AI هذه الصورة وهذا النص، وأن يعرضهما في صفحة المكان بعد التحقق.',
     'en':
-        'I have the right to share this photo, and it shows no faces or number plates.',
+        'I allow Nqder AI to analyse this photo and text and to show them on the venue page after verification.',
   },
   'consentHelp': {
-    'fr': 'La photo sert de preuve et peut être affichée après relecture.',
-    'ar': 'تستخدم الصورة كدليل وقد تعرض بعد المراجعة.',
-    'en': 'The photo is used as evidence and may be shown after review.',
+    'fr':
+        'La photo ne montre ni visage, ni plaque d’immatriculation, ni information privée. Je peux demander leur suppression à tout moment.',
+    'ar':
+        'لا تُظهر الصورة وجوهًا أو لوحات ترقيم أو معلومات خاصة. يمكنني طلب حذفهما في أي وقت.',
+    'en':
+        'The photo shows no faces, number plates or private details. I can ask for their removal at any time.',
   },
   'consentRequired': {
     'fr': 'Confirmez votre accord pour envoyer la photo, ou retirez-la.',

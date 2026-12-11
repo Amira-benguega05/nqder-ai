@@ -1,4 +1,4 @@
-# Nqder AI: Flutter app (citizen side)
+# Nqder AI: Flutter app (citizen, establishment and moderation)
 
 Citizen screens from the V3 specification, built by M3. Runs fully offline on
 fixture data until the backend (M2) is ready.
@@ -21,6 +21,13 @@ flutter run -d chrome # quick check in a browser
 | Results | `lib/features/citizen/search/results_screen.dart` | Grouped: matches, needs confirmation, not compatible. Stars never move a venue between groups |
 | S3 Venue detail | `lib/features/citizen/venue/venue_screen.dart` | Verdict with a reason per need; every feature with state, value, source, check date and expiry; stars kept separate; "ask the venue" for unknown needs |
 | Contribution | `lib/features/citizen/contribute/contribute_screen.dart` | Rating, review, visit date, optional photo with consent; always pending moderation |
+| Mode switch | `lib/app/shell.dart` | Bottom bar: Citizen, Venue, Moderation. Roles are enforced by the backend, not by this switch |
+| Venue home | `lib/features/owner/owner_home_screen.dart` | Owner's venue, verified checks, top of the plan, scoped recognition (only verified criteria, with dates) |
+| S4 Guided inspection | `lib/features/owner/inspection_screen.dart` | Section, optional photo, Darja/French/Arabic text, one consent, "Analyse with AI" |
+| S4 AI findings | `lib/features/owner/findings_screen.dart` | Each finding with source, quote and what the AI cannot confirm; owner marks it correct or wrong; requested evidence; "recorded response" badge when the AI is not live |
+| Follow-up evidence | `lib/features/owner/follow_up_screen.dart` | Value in cm, date, notes, optional photo; always pending, the owner cannot verify their own evidence |
+| S5 Improvement plan | `lib/features/owner/checklist_screen.dart` | Priority, status, action, evidence needed, guideline reference marked as external and to be validated |
+| S6 Moderation | `lib/features/moderation/moderation_screen.dart` | Pending evidence, editable value, required reason, approve or reject; the public page and matching update after approval |
 
 Shared, for M4 to reuse:
 
@@ -40,8 +47,16 @@ registry), so one ID is used everywhere.
 
 Screens only talk to `NqderRepository` (`lib/core/data/repository.dart`).
 Write a class that implements it with the callable Functions
-(`parseSearch`, `findMatches`, `submitReview`, ...) and pass it in
+(`parseSearch`, `findMatches`, `submitReview`, `inspectContribution`,
+`submitMeasurement`, `checklist`, `moderate`, ...) and pass it in
 `lib/main.dart` instead of `FixtureRepository`. Nothing else changes.
+
+The demo accounts (`DemoAccounts.owner`, `DemoAccounts.moderator`) stand in
+for signed-in users until Firebase Auth is connected. The fixture already
+refuses what the server must refuse: an owner verifying their own evidence,
+a moderator reviewing their own submission, a decision with no reason.
+The AI findings come from a recorded response (`modelVersion: fixture-v1`)
+and the screen says so.
 
 - Errors: throw `ApiError(code, message, retryable)`; every screen shows a retry state.
 - `FixtureRepository` imitates parsing and matching only so the screens can be

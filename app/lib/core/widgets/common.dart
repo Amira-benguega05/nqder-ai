@@ -316,8 +316,10 @@ class FictionalTag extends StatelessWidget {
       children: [
         const Icon(Icons.science_outlined, size: 16, color: Tokens.inkSoft),
         const SizedBox(width: 4),
-        Text(S.of(context).fictionalNotice,
-            style: const TextStyle(fontSize: 13, color: Tokens.inkSoft)),
+        Flexible(
+          child: Text(S.of(context).fictionalNotice,
+              style: const TextStyle(fontSize: 13, color: Tokens.inkSoft)),
+        ),
       ],
     );
   }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nqder_ai/app/app.dart';
 import 'package:nqder_ai/core/data/fixture_repository.dart';
@@ -13,6 +14,9 @@ Future<void> settle(WidgetTester tester) async {
 }
 
 void main() {
+  // Each test loads the fixtures afresh, inside its own real-time window.
+  setUp(() => rootBundle.clear());
+
   testWidgets('starts in French and switches to right-to-left Arabic',
       (tester) async {
     await tester.pumpWidget(NqderApp(
@@ -30,5 +34,26 @@ void main() {
     final dir =
         Directionality.of(tester.element(find.text('احتياجاتي للوصول')));
     expect(dir, TextDirection.rtl);
+  });
+
+  testWidgets('switches to the establishment and moderation modes',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 900));
+    await tester.pumpWidget(NqderApp(
+      repository: FixtureRepository(latency: Duration.zero),
+    ));
+    await settle(tester);
+
+    await tester.tap(find.text('Établissement').last);
+    await settle(tester);
+    expect(find.text('Mon établissement'), findsWidgets);
+    expect(find.text('Café Atlas'), findsOneWidget);
+    expect(find.text('Nouvelle inspection'), findsOneWidget);
+    expect(find.text('Plan d’amélioration'), findsOneWidget);
+
+    await tester.tap(find.text('Modération').last);
+    await settle(tester);
+    expect(find.text('Preuves à vérifier'), findsOneWidget);
+    await tester.binding.setSurfaceSize(null);
   });
 }

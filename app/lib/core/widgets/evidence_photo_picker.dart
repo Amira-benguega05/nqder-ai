@@ -15,11 +15,22 @@ class EvidencePhotoPicker extends StatefulWidget {
     required this.onChanged,
     this.showConsentError = false,
     this.initialSection = 'entrance',
+    this.showSection = true,
+    this.showConsent = true,
+    this.externalConsent = false,
   });
 
   final ValueChanged<EvidencePhoto?> onChanged;
   final bool showConsentError;
   final String initialSection;
+
+  /// Hide the section menu when the screen already asks for the section.
+  final bool showSection;
+
+  /// Hide the checkbox when the screen asks for one consent covering photo
+  /// and text; [externalConsent] then carries that answer.
+  final bool showConsent;
+  final bool externalConsent;
 
   static const sections = ['entrance', 'interior', 'wc', 'parking', 'seating'];
 
@@ -54,8 +65,8 @@ class _EvidencePhotoPickerState extends State<EvidencePhotoPicker> {
     widget.onChanged(EvidencePhoto(
       bytes: _bytes!,
       fileName: _file!.name,
-      section: _section,
-      consent: _consent,
+      section: widget.showSection ? _section : widget.initialSection,
+      consent: widget.showConsent ? _consent : widget.externalConsent,
     ));
   }
 
@@ -94,6 +105,17 @@ class _EvidencePhotoPickerState extends State<EvidencePhotoPicker> {
   }
 
   @override
+  void didUpdateWidget(EvidencePhotoPicker old) {
+    super.didUpdateWidget(old);
+    if (old.externalConsent != widget.externalConsent ||
+        old.initialSection != widget.initialSection) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _emit();
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final s = S.of(context);
     final t = Theme.of(context).textTheme;
@@ -101,19 +123,20 @@ class _EvidencePhotoPickerState extends State<EvidencePhotoPicker> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        DropdownButtonFormField<String>(
-          value: _section,
-          decoration: InputDecoration(labelText: s.photoSection),
-          items: [
-            for (final sec in EvidencePhotoPicker.sections)
-              DropdownMenuItem(value: sec, child: Text(s.section(sec))),
-          ],
-          onChanged: (v) {
-            setState(() => _section = v ?? _section);
-            _emit();
-          },
-        ),
-        const SizedBox(height: 12),
+        if (widget.showSection)
+          DropdownButtonFormField<String>(
+            value: _section,
+            decoration: InputDecoration(labelText: s.photoSection),
+            items: [
+              for (final sec in EvidencePhotoPicker.sections)
+                DropdownMenuItem(value: sec, child: Text(s.section(sec))),
+            ],
+            onChanged: (v) {
+              setState(() => _section = v ?? _section);
+              _emit();
+            },
+          ),
+        if (widget.showSection) const SizedBox(height: 12),
         if (_file == null)
           OutlinedButton.icon(
             onPressed: _chooseSource,
@@ -147,29 +170,30 @@ class _EvidencePhotoPickerState extends State<EvidencePhotoPicker> {
               label: Text(s.removePhoto),
             ),
           ),
-          Container(
-            decoration: BoxDecoration(
-              color: Tokens.surface,
-              borderRadius: BorderRadius.circular(Tokens.radiusM),
-              border: Border.all(
-                color: widget.showConsentError && !_consent
-                    ? Tokens.noFg
-                    : Tokens.line,
-                width: 1.5,
+          if (widget.showConsent)
+            Container(
+              decoration: BoxDecoration(
+                color: Tokens.surface,
+                borderRadius: BorderRadius.circular(Tokens.radiusM),
+                border: Border.all(
+                  color: widget.showConsentError && !_consent
+                      ? Tokens.noFg
+                      : Tokens.line,
+                  width: 1.5,
+                ),
+              ),
+              child: CheckboxListTile(
+                value: _consent,
+                onChanged: (v) {
+                  setState(() => _consent = v ?? false);
+                  _emit();
+                },
+                controlAffinity: ListTileControlAffinity.leading,
+                title: Text(s.consentLabel, style: t.bodyLarge),
+                subtitle: Text(s.consentHelp, style: t.bodyMedium),
               ),
             ),
-            child: CheckboxListTile(
-              value: _consent,
-              onChanged: (v) {
-                setState(() => _consent = v ?? false);
-                _emit();
-              },
-              controlAffinity: ListTileControlAffinity.leading,
-              title: Text(s.consentLabel, style: t.bodyLarge),
-              subtitle: Text(s.consentHelp, style: t.bodyMedium),
-            ),
-          ),
-          if (widget.showConsentError && !_consent)
+          if (widget.showConsent && widget.showConsentError && !_consent)
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Semantics(
