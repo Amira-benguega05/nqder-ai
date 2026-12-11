@@ -1,0 +1,127 @@
+{
+  "_note": "Fictional demo venues for the hackathon. No real business is described. Replace with M6 seed data when ready.",
+  "venues": [
+    {
+      "id": "v_le_jardin",
+      "name": "Le Jardin",
+      "type": "cafe",
+      "areaId": "didouche",
+      "address": "Rue Didouche Mourad, Alger Centre",
+      "contact": "+213 21 00 00 01",
+      "fictional": true,
+      "rating": {"mean": 4.8, "count": 12, "lastVisit": "2026-12-08"},
+      "features": [
+        {"featureId": "step_free_entrance", "state": "verified_available", "value": true, "sourceType": "moderator_visit", "method": "visit", "capturedAt": "2026-12-10", "reviewedAt": "2026-12-10", "validUntil": "2027-03-10"},
+        {"featureId": "stairs", "state": "verified_available", "value": 0, "unit": "steps", "sourceType": "moderator_visit", "method": "count", "capturedAt": "2026-12-10", "reviewedAt": "2026-12-10", "validUntil": "2027-03-10"},
+        {"featureId": "ramp", "state": "not_applicable", "sourceType": "moderator_visit", "reviewedAt": "2026-12-10", "validUntil": "2027-03-10", "note": {"fr": "Entrée de plain-pied, rampe inutile.", "ar": "المدخل في مستوى الشارع، لا حاجة لمنحدر.", "en": "Level entrance, no ramp needed."}},
+        {"featureId": "door_clearance", "state": "verified_available", "value": 92, "unit": "cm", "sourceType": "moderator_visit", "method": "tape_measure", "capturedAt": "2026-12-10", "reviewedAt": "2026-12-10", "validUntil": "2027-03-10"},
+        {"featureId": "accessible_wc", "state": "user_reported", "sourceType": "owner", "capturedAt": "2026-12-06"},
+        {"featureId": "interior_circulation", "state": "verified_available", "value": 110, "unit": "cm", "sourceType": "moderator_visit", "method": "tape_measure", "capturedAt": "2026-12-10", "reviewedAt": "2026-12-10", "validUntil": "2027-03-10"},
+        {"featureId": "accessible_parking", "state": "unknown"},
+        {"featureId": "accessible_seating", "state": "verified_available", "value": true, "sourceType": "moderator_visit", "method": "visit", "capturedAt": "2026-12-10", "reviewedAt": "2026-12-10", "validUntil": "2027-03-10"},
+        {"featureId": "quiet_hours", "state": "user_reported", "value": "quiet", "sourceType": "citizen", "capturedAt": "2026-12-02", "note": {"fr": "Calme en semaine le matin.", "ar": "هادئ صباح أيام الأسبوع.", "en": "Quiet on weekday mornings."}}
+      ],
+      "reviews": [
+        {"rating": 5, "visitDate": "2026-12-08", "text": "Entrée de plain-pied, le serveur a déplacé une chaise sans qu’on demande."},
+        {"rating": 5, "visitDate": "2026-12-02", "text": "Tranquille le matin, on peut circuler facilement entre les tables."}
+      ]
+    },
+    {
+      "id": "v_cafe_atlas",
+      "name": "Café Atlas",
+      "type": "cafe",
+      "areaId": "didouche",
+      "address": "Boulevard Didouche Mourad, Alger Centre",
+      "contact": "+213 21 00 00 02",
+      "fictional": true,
+      "rating": {"mean": 4.5, "count": 8, "lastVisit": "2026-12-05"},
+      "features": [
+        {"featureId": "step_free_entrance", "state": "verified_available", "value": true, "sourceType": "moderator_visit", "method": "visit", "capturedAt": "2026-12-09", "reviewedAt": "2026-12-09", "validUntil": "2027-03-09"},
+        {"featureId": "stairs", "state": "verified_available", "value": 0, "unit": "steps", "sourceType": "moderator_visit", "method": "count", "capturedAt": "2026-12-09", "reviewedAt": "2026-12-09", "validUntil": "2027-03-09"},
+        {"featureId": "ramp", "state": "ai_observed", "sourceType": "ai", "capturedAt": "2026-12-09"},
+        {"featureId": "door_clearance", "state": "user_reported", "value": null, "unit": "cm", "sourceType": "citizen", "capturedAt": "2026-12-05", "note": {"fr": "Signalée comme étroite, non mesurée.", "ar": "أُبلغ أنها ضيقة، لم تُقس.", "en": "Reported as narrow, not measured."}},
+        {"featureId": "accessible_wc", "state": "unknown"},
+        {"featureId": "interior_circulation", "state": "unknown"},
+        {"featureId": "accessible_parking", "state": "unknown"},
+        {"featureId": "accessible_seating", "state": "user_reported", "value": true, "sourceType": "citizen", "capturedAt": "2026-12-05"},
+        {"featureId": "quiet_hours", "state": "unknown"}
+      ],
+      "reviews": [
+        {"rating": 5, "visitDate": "2026-12-05", "text": "Kayen ramp f lmedkhal, bessah lbab dayeq chwiya."},
+        {"rating": 4, "visitDate": "2026-11-28", "text": "Bon accueil, la porte semble étroite pour un fauteuil large."}
+      ]
+    },
+    {
+      "id": "v_dar_bahdja",
+      "name": "Dar El Bahdja",
+      "type": "cafe",
+      "areaId": "didouche",
+      "address": "Rue Hassiba Ben Bouali, près de Didouche Mourad",
+      "contact": "+213 21 00 00 03",
+      "fictional": true,
+      "rating": {"mean": 4.2, "count": 15, "lastVisit": "2026-12-07"},
+      "features": [
+        {"featureId": "step_free_entrance", "state": "verified_available", "value": true, "sourceType": "moderator_visit", "method": "visit", "capturedAt": "2026-12-07", "reviewedAt": "2026-12-07", "validUntil": "2027-03-07"},
+        {"featureId": "stairs", "state": "verified_available", "value": 1, "unit": "steps", "sourceType": "moderator_visit", "method": "count", "capturedAt": "2026-12-07", "reviewedAt": "2026-12-07", "validUntil": "2027-03-07", "note": {"fr": "Une marche à l’entrée secondaire, l’entrée principale est de plain-pied.", "ar": "درجة واحدة عند المدخل الثانوي، والمدخل الرئيسي في مستوى الشارع.", "en": "One step at the side entrance; the main entrance is level."}},
+        {"featureId": "ramp", "state": "verified_available", "value": true, "sourceType": "moderator_visit", "method": "visit", "capturedAt": "2026-12-07", "reviewedAt": "2026-12-07", "validUntil": "2027-03-07"},
+        {"featureId": "door_clearance", "state": "verified_available", "value": 82, "unit": "cm", "sourceType": "moderator_visit", "method": "tape_measure", "capturedAt": "2026-12-07", "reviewedAt": "2026-12-07", "validUntil": "2027-03-07"},
+        {"featureId": "accessible_wc", "state": "verified_unavailable", "value": false, "sourceType": "moderator_visit", "method": "visit", "capturedAt": "2026-12-07", "reviewedAt": "2026-12-07", "validUntil": "2027-03-07"},
+        {"featureId": "interior_circulation", "state": "verified_available", "value": 95, "unit": "cm", "sourceType": "moderator_visit", "method": "tape_measure", "capturedAt": "2026-12-07", "reviewedAt": "2026-12-07", "validUntil": "2027-03-07"},
+        {"featureId": "accessible_parking", "state": "verified_unavailable", "value": false, "sourceType": "moderator_visit", "method": "visit", "capturedAt": "2026-12-07", "reviewedAt": "2026-12-07", "validUntil": "2027-03-07"},
+        {"featureId": "accessible_seating", "state": "verified_available", "value": true, "sourceType": "moderator_visit", "method": "visit", "capturedAt": "2026-12-07", "reviewedAt": "2026-12-07", "validUntil": "2027-03-07"},
+        {"featureId": "quiet_hours", "state": "user_reported", "value": "busy", "sourceType": "citizen", "capturedAt": "2026-11-20", "note": {"fr": "Animé l’après-midi.", "ar": "مزدحم بعد الظهر.", "en": "Busy in the afternoon."}}
+      ],
+      "reviews": [
+        {"rating": 4, "visitDate": "2026-12-07", "text": "Rampe solide, porte un peu juste pour mon fauteuil."}
+      ]
+    },
+    {
+      "id": "v_petit_port",
+      "name": "Le Petit Port",
+      "type": "restaurant",
+      "areaId": "port_said",
+      "address": "Square Port Saïd, Alger Centre",
+      "contact": "+213 21 00 00 04",
+      "fictional": true,
+      "rating": {"mean": 4.9, "count": 20, "lastVisit": "2026-12-09"},
+      "features": [
+        {"featureId": "step_free_entrance", "state": "verified_unavailable", "value": false, "sourceType": "moderator_visit", "method": "visit", "capturedAt": "2026-12-04", "reviewedAt": "2026-12-04", "validUntil": "2027-03-04"},
+        {"featureId": "stairs", "state": "verified_available", "value": 3, "unit": "steps", "sourceType": "moderator_visit", "method": "count", "capturedAt": "2026-12-04", "reviewedAt": "2026-12-04", "validUntil": "2027-03-04", "note": {"fr": "Trois marches à l’entrée, pas d’entrée alternative.", "ar": "ثلاث درجات عند المدخل، ولا يوجد مدخل بديل.", "en": "Three steps at the entrance, no alternative entry."}},
+        {"featureId": "ramp", "state": "verified_unavailable", "value": false, "sourceType": "moderator_visit", "method": "visit", "capturedAt": "2026-12-04", "reviewedAt": "2026-12-04", "validUntil": "2027-03-04"},
+        {"featureId": "door_clearance", "state": "verified_available", "value": 95, "unit": "cm", "sourceType": "moderator_visit", "method": "tape_measure", "capturedAt": "2026-12-04", "reviewedAt": "2026-12-04", "validUntil": "2027-03-04"},
+        {"featureId": "accessible_wc", "state": "unknown"},
+        {"featureId": "interior_circulation", "state": "verified_available", "value": 120, "unit": "cm", "sourceType": "moderator_visit", "method": "tape_measure", "capturedAt": "2026-12-04", "reviewedAt": "2026-12-04", "validUntil": "2027-03-04"},
+        {"featureId": "accessible_parking", "state": "unknown"},
+        {"featureId": "accessible_seating", "state": "verified_available", "value": true, "sourceType": "moderator_visit", "method": "visit", "capturedAt": "2026-12-04", "reviewedAt": "2026-12-04", "validUntil": "2027-03-04"},
+        {"featureId": "quiet_hours", "state": "user_reported", "value": "quiet", "sourceType": "citizen", "capturedAt": "2026-12-01", "note": {"fr": "Calme le midi en semaine.", "ar": "هادئ وقت الغداء في أيام الأسبوع.", "en": "Quiet at weekday lunchtime."}}
+      ],
+      "reviews": [
+        {"rating": 5, "visitDate": "2026-12-09", "text": "Excellent poisson. Attention, trois marches à l’entrée."}
+      ]
+    },
+    {
+      "id": "v_el_medina",
+      "name": "El Medina",
+      "type": "restaurant",
+      "areaId": "hydra",
+      "address": "Chemin Ahmed Kara, Hydra",
+      "contact": "+213 21 00 00 05",
+      "fictional": true,
+      "rating": {"mean": 4.0, "count": 6, "lastVisit": "2026-11-30"},
+      "features": [
+        {"featureId": "step_free_entrance", "state": "conflicting", "sourceType": "citizen", "capturedAt": "2026-11-30", "reviewedAt": "2026-09-01", "note": {"fr": "Vérifiée en septembre, mais un avis récent signale la rampe bloquée.", "ar": "تم التحقق في سبتمبر، لكن رأياً حديثاً يشير إلى أن المنحدر مسدود.", "en": "Verified in September, but a recent review reports the ramp blocked."}},
+        {"featureId": "stairs", "state": "verified_available", "value": 0, "unit": "steps", "sourceType": "moderator_visit", "method": "count", "capturedAt": "2026-09-01", "reviewedAt": "2026-09-01", "validUntil": "2026-11-30"},
+        {"featureId": "ramp", "state": "conflicting", "sourceType": "citizen", "capturedAt": "2026-11-30"},
+        {"featureId": "door_clearance", "state": "verified_available", "value": 90, "unit": "cm", "sourceType": "moderator_visit", "method": "tape_measure", "capturedAt": "2026-09-01", "reviewedAt": "2026-09-01", "validUntil": "2026-11-30"},
+        {"featureId": "accessible_wc", "state": "verified_available", "value": true, "sourceType": "moderator_visit", "method": "visit", "capturedAt": "2026-09-01", "reviewedAt": "2026-09-01", "validUntil": "2026-11-30"},
+        {"featureId": "interior_circulation", "state": "unknown"},
+        {"featureId": "accessible_parking", "state": "verified_available", "value": true, "sourceType": "moderator_visit", "method": "visit", "capturedAt": "2026-09-01", "reviewedAt": "2026-09-01", "validUntil": "2026-11-30"},
+        {"featureId": "accessible_seating", "state": "unknown"},
+        {"featureId": "quiet_hours", "state": "unknown"}
+      ],
+      "reviews": [
+        {"rating": 4, "visitDate": "2026-11-30", "text": "La rampe était bloquée par des cartons ce jour-là."}
+      ]
+    }
+  ]
+}
