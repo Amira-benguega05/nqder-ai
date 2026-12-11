@@ -10,7 +10,9 @@ AI-powered accessibility platform that helps people with disabilities discover a
 - `docs/` — Technical documentation and API contracts
 
 Project Structure
+## Project Structure
 
+```text
 nqder-ai/
 ├── app/                    # Flutter application (M3/M4)
 ├── functions/              # BACKEND (M2 + AI integration)
@@ -26,6 +28,7 @@ nqder-ai/
 │   └── fixtures/
 ├── data/                   # Seed data
 └── docs/                   # Documentation
+```
 
 ## Folder Responsibilities
 
