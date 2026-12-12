@@ -15,6 +15,8 @@ import { parseMeasurement, parseModeration, parseWithdraw } from './evidence/rul
 import { checkCanSubmit, findInspection, getVenue, improvementPlanFor, listPending, moderate, saveInspection, saveMeasurement, withdraw } from './evidence/store.js';
 import { findMatches as runMatching, type MatchQuery, type NeedInput } from './matching/engine.js';
 import { loadVenues } from './venues/source.js';
+import { parseRecognition, parseReview, parseReviewModeration } from './reviews/rules.js';
+import { issueRecognition as issue, listPendingReviews, moderateReview as decideReview, revokeRecognition as revoke, saveReview } from './reviews/store.js';
 
 initializeApp();
 setGlobalOptions({ region: 'europe-west1', maxInstances: 10 });
@@ -171,7 +173,8 @@ export const getImprovementPlan = onCall(
 
 /**
  * listPendingEvidence: moderator only. Pending observations, oldest first, with
- * the venue name, the feature's current state and the photo's Storage path.
+ * the venue name, the feature's current state and the photo's Storage path,
+ * plus `reviews`: pending experience reviews (decide them with moderateReview).
  * Input: { venueId?, limit? (default 50, max 200) }
  */
 export const listPendingEvidence = onCall(
@@ -180,8 +183,9 @@ export const listPendingEvidence = onCall(
     requireModerator(req);
     const d = req.data == null ? {} : obj(req.data);
     const limit = typeof d.limit === 'number' && d.limit > 0 ? Math.min(Math.floor(d.limit), 200) : 50;
-    const items = await listPending(optId(d.venueId, 'venueId'), limit);
-    return { items, count: items.length };
+    const venueId = optId(d.venueId, 'venueId');
+    const [items, reviews] = await Promise.all([listPending(venueId, limit), listPendingReviews(venueId, limit)]);
+    return { items, count: items.length, reviews };
   }),
 );
 
@@ -251,5 +255,57 @@ export const findMatches = onCall(
     const now = new Date();
     const results = runMatching(await loadVenues(), query, now);
     return { query, evaluatedAt: now.toISOString(), results };
+  }),
+);
+
+// ------------------------------------------------------------ reviews and recognition
+
+/**
+ * submitReview: an experience review (rating 1-5, text, visit date, optional
+ * photo with consent). Saved pending; counts in the stars only once published.
+ * Input: { venueId, rating, text, visitDate, mediaId?, photoConsent?, idempotencyKey? }
+ * Who: any signed-in user except the venue's owner.
+ */
+export const submitReview = onCall(
+  { timeoutSeconds: 30 },
+  withEnvelope(async (req: CallableRequest) => {
+    const caller = requireCaller(req, 'Sign in to write a review');
+    const r = parseReview(obj(req.data), new Date());
+    const venue = await getVenue(r.venueId);
+    if (venue.ownerId === caller.uid) throw appError('PERMISSION_DENIED', 'Owners cannot review their own venue');
+    return saveReview(caller, r);
+  }),
+);
+
+/**
+ * moderateReview: moderator only, never own review or own venue.
+ * Input: { reviewId, decision: "publish" | "reject", reason }. Publishing recomputes the stars.
+ */
+export const moderateReview = onCall(
+  { timeoutSeconds: 30 },
+  withEnvelope(async (req: CallableRequest) => decideReview(requireModerator(req), parseReviewModeration(obj(req.data)), getRegistry())),
+);
+
+/**
+ * issueRecognition: moderator only. A scoped mark ("step-free entrance and door
+ * width verified"), never a general "accessible" label. Every check in scope must
+ * be verified available and fresh; it expires with the earliest evidence and
+ * ends if one of those checks stops being verified. Shown as venue.recognition.
+ * Input: { venueId, scope: [featureId], reason }
+ */
+export const issueRecognition = onCall(
+  { timeoutSeconds: 30 },
+  withEnvelope(async (req: CallableRequest) => issue(requireModerator(req), parseRecognition(obj(req.data), getRegistry()))),
+);
+
+/** revokeRecognition: moderator only. Input: { recognitionId, reason } */
+export const revokeRecognition = onCall(
+  { timeoutSeconds: 30 },
+  withEnvelope(async (req: CallableRequest) => {
+    const caller = requireModerator(req);
+    const d = obj(req.data);
+    const reason = optString(d.reason, 'reason', 500)?.trim();
+    if (!reason) throw appError('INVALID_ARGUMENT', 'reason is required (recorded in the audit trail)');
+    return revoke(caller, id(d.recognitionId, 'recognitionId'), reason);
   }),
 );

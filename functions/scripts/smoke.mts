@@ -114,5 +114,28 @@ check('after: profile B (90 cm) is incompatible', (await atlasState(90)) === 'in
 check('approval supersedes the older AI "narrow door" finding', (approve.result?.superseded ?? []).length >= 1);
 check('after: door item leaves the owner checklist', !(await doorItem()));
 
+// BE-06: reviews and recognition
+const venueDoc = async () => (await (await fetch(`${FIRESTORE}/venues/${VENUE}`)).json() as any).fields;
+const starCount = async () => Number((await venueDoc()).publicSummary.mapValue.fields.rating.mapValue.fields.count.integerValue);
+check('public venue doc does not expose ownerId', !('ownerId' in (await venueDoc())));
+const starsBefore = await starCount();
+const rev = await call('submitReview', { venueId: VENUE, rating: 5, text: 'Personnel patient, entrée sans marche.', visitDate: new Date().toISOString().slice(0, 10), idempotencyKey: randomUUID() }, citizen);
+check('citizen review saved as pending', rev.result?.moderationState === 'pending', errCode(rev));
+check('owner cannot review their own venue', errCode(await call('submitReview', { venueId: VENUE, rating: 5, text: 'best', visitDate: '2026-12-01' }, owner)) === 'PERMISSION_DENIED');
+check('pending review does not change the stars', (await starCount()) === starsBefore);
+check('moderator sees the review in the pending list', !!(await call('listPendingEvidence', { venueId: VENUE }, moderator)).result?.reviews?.some((r: any) => r.id === rev.result?.reviewId));
+check('citizen cannot publish a review', errCode(await call('moderateReview', { reviewId: rev.result?.reviewId, decision: 'publish', reason: 'x' }, citizen)) === 'PERMISSION_DENIED');
+const pub = await call('moderateReview', { reviewId: rev.result?.reviewId, decision: 'publish', reason: 'Experience review, no personal data' }, moderator);
+check('moderator publishes -> star count +1', pub.result?.moderationState === 'published' && (await starCount()) === starsBefore + 1, errCode(pub));
+
+const scope = ['step_free_entrance', 'door_clearance'];
+check('owner cannot issue recognition', errCode(await call('issueRecognition', { venueId: VENUE, scope, reason: 'x' }, owner)) === 'PERMISSION_DENIED');
+check('recognition refused when a check is not verified', errCode(await call('issueRecognition', { venueId: VENUE, scope: [...scope, 'accessible_wc'], reason: 'x' }, moderator)) === 'CONFLICT');
+const rec = await call('issueRecognition', { venueId: VENUE, scope, reason: 'Entrance and door width verified' }, moderator);
+check('moderator issues scoped recognition with criteria version and expiry', rec.result?.status === 'active' && !!rec.result?.expiresAt && !!rec.result?.criteriaVersion, errCode(rec));
+check('recognition shows on the public venue doc', !!(await venueDoc()).recognition?.mapValue);
+check('moderator revokes it', (await call('revokeRecognition', { recognitionId: rec.result?.recognitionId, reason: 'demo reset' }, moderator)).result?.status === 'revoked');
+check('revoked recognition leaves the venue doc', !(await venueDoc()).recognition?.mapValue);
+
 console.log(failures ? `\n${failures} step(s) FAILED` : '\nPASS: the full demo story works on the emulators');
 process.exit(failures ? 1 : 0);

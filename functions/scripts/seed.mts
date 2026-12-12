@@ -66,7 +66,10 @@ async function prune(db: Firestore, writes: SeedWrite[]) {
       if (!keep.has(f.ref.path)) { await f.ref.delete(); removed++; }
     }
   }
-  for (const d of (await db.collection('reviews').where('isSynthetic', '==', true).get()).docs) {
+  for (const d of [
+    ...(await db.collection('reviews').where('isSynthetic', '==', true).get()).docs,
+    ...(await db.collection('venue_owners').where('isSynthetic', '==', true).get()).docs,
+  ]) {
     if (!keep.has(d.ref.path)) { await d.ref.delete(); removed++; }
   }
   if (removed) console.log(`Removed ${removed} stale seeded documents.`);

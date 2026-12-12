@@ -22,7 +22,7 @@ service cloud.firestore {
       match /features/{featureId} {
         allow read: if isModerator()
           || (request.auth != null
-              && get(/databases/$(database)/documents/venues/$(venueId)).data.ownerId == request.auth.uid);
+              && get(/databases/$(database)/documents/venue_owners/$(venueId)).data.ownerId == request.auth.uid);
       }
     }
 
@@ -31,6 +31,11 @@ service cloud.firestore {
       allow read: if resource.data.moderationState == 'published'
         || isModerator()
         || (request.auth != null && resource.data.authorUid == request.auth.uid);
+    }
+
+    // Who owns a venue: kept out of the public venue doc. Only that owner and moderators.
+    match /venue_owners/{venueId} {
+      allow read: if isModerator() || (request.auth != null && resource.data.ownerId == request.auth.uid);
     }
 
     // Your own profile: role mirror and `owns` (the venues you own), so the
