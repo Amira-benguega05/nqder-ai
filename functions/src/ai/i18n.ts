@@ -1,5 +1,5 @@
 // Arabic (MSA) text for owner-facing instructions, keyed by stable IDs.
-// STATUS: to validate by a native speaker (same rule as docs/product_decisions/trust.md).
+// STATUS: checked by a native speaker on the team (12 Dec 2026), all texts in this file.
 // Guideline snippets in docs/sources/guidelines.json (M5) have fr/en only; the
 // Arabic lives here, keyed by snippet id, so M5's file is untouched. If M5 adds
 // an "ar" field to a snippet, that value wins.
@@ -33,9 +33,9 @@ export const RULE_TEXT: Record<string, Localized> = {
     ar: 'افتح الباب بالكامل وقِس عرض الفتحة الصافية بالسنتيمتر باستعمال شريط قياس.',
   },
   approach: {
-    en: 'Upload one wide photo showing the full route from the street to inside the entrance.',
-    fr: "Ajoutez une photo large montrant tout le trajet, de la rue jusqu'à l'intérieur de l'entrée.",
-    ar: 'أضف صورة واسعة تُظهر المسار كاملًا من الشارع إلى داخل المدخل.',
+    en: 'Upload one wide photo showing the full route from the street to inside the entrance, and a close-up of the door threshold.',
+    fr: "Ajoutez une photo large montrant tout le trajet, de la rue jusqu'à l'intérieur de l'entrée, et une photo rapprochée du seuil de la porte.",
+    ar: 'أضف صورة واسعة تُظهر المسار كاملًا من الشارع إلى داخل المدخل، وصورة قريبة لعتبة الباب.',
   },
   ramp: {
     en: 'Measure the ramp rise and length in cm.',

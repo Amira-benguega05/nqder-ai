@@ -76,3 +76,10 @@ node_modules/
 # Preview-only photos (not consented, never committed). Real photos go in app/assets/photos/.
 app/assets/photos/preview/*
 !app/assets/photos/preview/.gitkeep
+
+# Local-only evaluation with web photos (not ours to publish): never commit
+data/eval_cases/local_web/
+
+# Web-collected venue photos (not ours to publish): kept local, never committed.
+# Put them here to run ai:eval on web_inspect.json; ai:score-web works without them.
+data/web_photos/*.jpg

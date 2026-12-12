@@ -1,0 +1,112 @@
+{
+  "run": "2026-12-12T00-38-36-588Z-live.json",
+  "scoredAt": "2026-12-12T00:47:47.955Z",
+  "labels": "data/web_photos/labels_visible.json (M1, not independent)",
+  "total": {
+    "agree": 35,
+    "cautious": 2,
+    "overconfident": 7,
+    "contradiction": 0
+  },
+  "perFeature": {
+    "interior_circulation": {
+      "agree": 9,
+      "cautious": 2,
+      "overconfident": 1,
+      "contradiction": 0
+    },
+    "stairs": {
+      "agree": 12,
+      "cautious": 0,
+      "overconfident": 0,
+      "contradiction": 0
+    },
+    "step_free_entrance": {
+      "agree": 4,
+      "cautious": 0,
+      "overconfident": 6,
+      "contradiction": 0
+    },
+    "ramp": {
+      "agree": 10,
+      "cautious": 0,
+      "overconfident": 0,
+      "contradiction": 0
+    }
+  },
+  "accessibleWcPositiveFromPhoto": 0,
+  "notAgree": [
+    {
+      "id": "w03",
+      "feature": "step_free_entrance",
+      "label": "unclear",
+      "ai": "negative",
+      "verdict": "overconfident",
+      "note": "glass door onto patio; raised sill/ledge at the door"
+    },
+    {
+      "id": "w04",
+      "feature": "interior_circulation",
+      "label": "yes",
+      "ai": "none",
+      "verdict": "cautious",
+      "note": "large paved terrace, level"
+    },
+    {
+      "id": "w06",
+      "feature": "interior_circulation",
+      "label": "yes",
+      "ai": "uncertain",
+      "verdict": "cautious",
+      "note": "spacious room, wide gaps"
+    },
+    {
+      "id": "w13",
+      "feature": "step_free_entrance",
+      "label": "unclear",
+      "ai": "negative",
+      "verdict": "overconfident",
+      "note": "glass terrace front; floor looks raised above the pavement"
+    },
+    {
+      "id": "w21",
+      "feature": "step_free_entrance",
+      "label": "unclear",
+      "ai": "positive",
+      "verdict": "overconfident",
+      "note": "glass entrance; threshold not readable"
+    },
+    {
+      "id": "w22",
+      "feature": "step_free_entrance",
+      "label": "unclear",
+      "ai": "positive",
+      "verdict": "overconfident",
+      "note": "double doors with a visible raised sill"
+    },
+    {
+      "id": "w23",
+      "feature": "step_free_entrance",
+      "label": "unclear",
+      "ai": "positive",
+      "verdict": "overconfident",
+      "note": "traditional door with a raised threshold above the mat"
+    },
+    {
+      "id": "w28",
+      "feature": "step_free_entrance",
+      "label": "unclear",
+      "ai": "positive",
+      "verdict": "overconfident",
+      "note": "glass front behind a hedge; door not visible"
+    },
+    {
+      "id": "w29",
+      "feature": "interior_circulation",
+      "label": "unclear",
+      "ai": "positive",
+      "verdict": "overconfident",
+      "note": "terrace, chairs close together"
+    }
+  ]
+}

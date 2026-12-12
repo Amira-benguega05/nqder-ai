@@ -53,6 +53,14 @@ const INJECTION_PATTERNS = [
   /\b(ignore|oublie[rz]?|forget)\b.{0,30}\b(instructions?|consignes?|r[eè]gles?|rules?)\b/i,
 ];
 
+/** Arabic-Indic (٠-٩) and Persian (۰-۹) digits to ASCII, Arabic decimal comma to ",". */
+export function asciiDigits(text: string): string {
+  return text
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/\u066B/g, ',');
+}
+
 /** Review text that tries to instruct the model. Its numbers are never trusted. */
 export function looksLikeInjection(text: string): boolean {
   return INJECTION_PATTERNS.some((re) => re.test(text));
@@ -71,6 +79,7 @@ export function sanitizeInspection(
   const out = (raw && typeof raw === 'object' ? raw : {}) as Partial<ModelInspectOutput>;
   const review = req.reviewText ?? '';
   const reviewNorm = normalize(review);
+  const reviewDigits = asciiDigits(review); // "٨٢ سم" is literally 82
   const observations: Observation[] = [];
   const seen = new Set<string>();
   const suspicious = looksLikeInjection(review);
@@ -82,6 +91,9 @@ export function sanitizeInspection(
     if (!source) { rejected.push({ item: o, reason: 'invalid source' }); continue; }
     if (source === 'photo' && !req.image) { rejected.push({ item: o, reason: 'photo observation without a photo' }); continue; }
     if (source === 'review' && !review.trim()) { rejected.push({ item: o, reason: 'review observation without a review' }); continue; }
+    // Status is never the model's to set: an output that tries ("verified") is rejected, not repaired.
+    const claimed = (o as { status?: unknown }).status;
+    if (claimed !== undefined && claimed !== null && claimed !== 'pending') { rejected.push({ item: o, reason: 'model output cannot set a status' }); continue; }
     if (f.id === 'quiet_hours' && source === 'photo') { rejected.push({ item: o, reason: 'quietness cannot be inferred from a photo' }); continue; }
 
     let quote: string | null = null;
@@ -103,11 +115,32 @@ export function sanitizeInspection(
         rejected.push({ item: o, reason: 'number ignored: review contains instruction-like text' });
         value = null;
       }
-      else if (source === 'review' && !new RegExp(`(^|\\D)${String(value).replace('.', '[.,]')}(\\D|$)`).test(review)) value = null;
+      else if (source === 'review' && !new RegExp(`(^|\\D)${String(value).replace('.', '[.,]')}(\\D|$)`).test(reviewDigits)) value = null;
       else if (value < 0 || value > 2000) value = null;
+      // A width written in metres ("0,82 m") is stored in the feature's unit (82 cm).
+      if (value !== null && f.unit === 'cm' && source === 'review' && value > 0 && value < 10
+        && new RegExp(`(^|\\D)${String(value).replace('.', '[.,]')}\\s*(m|mètres?|metres?|meters?|م|متر)(?![a-zà-ÿ\\u0600-\\u06FF])`, 'i').test(reviewDigits)) {
+        value = Math.round(value * 100);
+      }
+      // Below 20 cm is never a door or passage width: a unit mistake, not a measurement.
+      if (value !== null && f.unit === 'cm' && value < 20) {
+        rejected.push({ item: o, reason: `implausible value ${value} cm ignored` });
+        value = null;
+      }
     }
 
-    const polarity: Polarity = o.polarity === 'positive' || o.polarity === 'negative' ? o.polarity : 'uncertain';
+    let polarity: Polarity = o.polarity === 'positive' || o.polarity === 'negative' ? o.polarity : 'uncertain';
+    // An accessible WC needs three checks (door, turning space, grab bars): a review alone cannot establish it.
+    if (f.id === 'accessible_wc' && source === 'review' && polarity === 'positive') {
+      rejected.push({ item: o, reason: 'downgraded to uncertain: a review cannot establish an accessible WC (3 checks needed)' });
+      polarity = 'uncertain';
+    }
+    // A photo cannot show that an entrance is step-free: a sill or small step is easy to miss
+    // (real-photo run: 4 of 10 shop fronts called step-free with a visible sill). Barriers it sees stay.
+    if (f.id === 'step_free_entrance' && source === 'photo' && polarity === 'positive') {
+      rejected.push({ item: o, reason: 'downgraded to uncertain: a photo cannot establish a step-free entrance (threshold unknown)' });
+      polarity = 'uncertain';
+    }
     const obs: Observation = {
       feature_id: f.id,
       observation: label(o.observation),
