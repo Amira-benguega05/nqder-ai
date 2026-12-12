@@ -135,6 +135,12 @@ export function sanitizeInspection(
       rejected.push({ item: o, reason: 'downgraded to uncertain: a review cannot establish an accessible WC (3 checks needed)' });
       polarity = 'uncertain';
     }
+    // A photo cannot show that an entrance is step-free: a sill or small step is easy to miss
+    // (real-photo run: 4 of 10 shop fronts called step-free with a visible sill). Barriers it sees stay.
+    if (f.id === 'step_free_entrance' && source === 'photo' && polarity === 'positive') {
+      rejected.push({ item: o, reason: 'downgraded to uncertain: a photo cannot establish a step-free entrance (threshold unknown)' });
+      polarity = 'uncertain';
+    }
     const obs: Observation = {
       feature_id: f.id,
       observation: label(o.observation),

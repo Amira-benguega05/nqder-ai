@@ -35,7 +35,8 @@ the outputs, so not independent) with `npm run -s ai:score-web`, no API calls
 **0 contradictions**, 2 over-cautious (a spacious room left "uncertain"), 7 more confident than the
 photo allows, 6 of them on step-free entrances (4 called step-free where a sill or threshold is
 visible or the door is out of view). Those stay pending candidates, and step-free never counts
-for matching until verified.
+for matching until verified. Fix (server rule, after this run): a photo alone can no longer make an
+entrance step-free; it becomes uncertain and a full-route photo plus a threshold close-up is requested.
 
 Mapping notes: M6 `adjustable_seating` → registry `accessible_seating` (the registry has no
 "adjustable chairs" feature; its hint mentions stable seats); "must be null" = no number for door

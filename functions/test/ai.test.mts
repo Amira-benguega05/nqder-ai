@@ -120,6 +120,22 @@ test('M6 insp-014: a width in metres is stored in cm; a sub-20 cm width is dropp
   assert.equal(cm.observations[0].value, null);
 });
 
+test('a photo alone cannot make an entrance step-free: uncertain + route/threshold photo requested', async () => {
+  const res = await inspectContribution(req({ image: img }), fakeProvider({ observations: [
+    { feature_id: 'step_free_entrance', observation: 'level_entrance', polarity: 'positive', value: null, source: 'photo', quote: null, visible_cue: 'glass door at pavement level' },
+  ], requests: [], unsupported: [] }), reg);
+  assert.equal(res.observations[0].polarity, 'uncertain');
+  const q = res.requests.find((r) => r.feature_id === 'step_free_entrance' && r.kind === 'photo');
+  assert.ok(q && /threshold/.test(q.instruction.en ?? '') && /seuil/.test(q.instruction.fr ?? '') && q.instruction.ar);
+});
+
+test('a photo can still report a visible barrier at the entrance', () => {
+  const r = sanitizeInspection({ observations: [
+    { feature_id: 'step_free_entrance', observation: 'step_at_door', polarity: 'negative', value: null, source: 'photo', quote: null, visible_cue: 'one step at the door' },
+  ], requests: [], unsupported: [] }, req({ image: img }), reg);
+  assert.equal(r.observations[0].polarity, 'negative');
+});
+
 test('M6 insp-009: a review alone cannot make the WC accessible (downgraded to uncertain)', () => {
   const r = sanitizeInspection({ observations: [
     { feature_id: 'accessible_wc', observation: 'reported_grab_bar', polarity: 'positive', value: null, source: 'review', quote: 'fiha barre', visible_cue: null },

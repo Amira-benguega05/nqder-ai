@@ -52,7 +52,7 @@ file `data/eval_cases/results/2026-12-12T00-14-09-806Z-live.json`. Measured **be
 | Latency per call | median 0.9 s, max 2.1 s (target < 20 s) | 28 calls |
 | Matching rule (M2's engine) on M6's wheelchair cases | **10/10** | 10 profile/venue pairs, no AI |
 | Real venue photos (anonymized): invented widths / "accessible WC" from a photo | **0 / 0** | 27 photos from Algiers venues, 6 of them toilets |
-| Real photos vs what each photo shows: contradictions / over-confident | **0** / 7 of 44 | labels by M1 after seeing outputs (not independent); 6 of the 7 are "step-free" called on a shop front with a sill |
+| Real photos vs what each photo shows: contradictions / over-confident | **0** / 7 of 44 | labels by M1 after seeing outputs (not independent); 6 of the 7 are "step-free" called on a shop front with a sill; now blocked by a server rule |
 
 What failed, and what we did (M6's rule: fix only after the evaluation has run):
 - **Fixed** in the server rules, then rechecked live (3/3 pass, `results/2026-12-12T00-18-23-020Z-live.json`):
@@ -88,5 +88,6 @@ pipeline works. Test photos are openly licensed Wikimedia images, not Algerian v
 - « L'IA lit les preuves et propose ; elle ne certifie jamais. Un modérateur humain vérifie, et des règles décident de la compatibilité. »
 - « Une photo ne donne jamais une largeur : l'IA demande une mesure au mètre ruban. »
 - « Une rampe ne prouve pas un accès sans marche ; des barres d'appui ne prouvent pas des WC utilisables. »
+- « Une photo ne prouve pas une entrée sans marche : un seuil se rate facilement, l'IA demande une photo rapprochée. »
 - « Sans réseau, nous rejouons une vraie réponse IA enregistrée, affichée comme telle avec sa date. »
 - « Chiffres mesurés sur notre jeu de test, avec la taille de l'échantillon, et pas de performance réelle revendiquée. »

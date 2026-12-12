@@ -33,9 +33,9 @@ export const RULE_TEXT: Record<string, Localized> = {
     ar: 'افتح الباب بالكامل وقِس عرض الفتحة الصافية بالسنتيمتر باستعمال شريط قياس.',
   },
   approach: {
-    en: 'Upload one wide photo showing the full route from the street to inside the entrance.',
-    fr: "Ajoutez une photo large montrant tout le trajet, de la rue jusqu'à l'intérieur de l'entrée.",
-    ar: 'أضف صورة واسعة تُظهر المسار كاملًا من الشارع إلى داخل المدخل.',
+    en: 'Upload one wide photo showing the full route from the street to inside the entrance, and a close-up of the door threshold.',
+    fr: "Ajoutez une photo large montrant tout le trajet, de la rue jusqu'à l'intérieur de l'entrée, et une photo rapprochée du seuil de la porte.",
+    ar: 'أضف صورة واسعة تُظهر المسار كاملًا من الشارع إلى داخل المدخل، وصورة قريبة لعتبة الباب.',
   },
   ramp: {
     en: 'Measure the ramp rise and length in cm.',
