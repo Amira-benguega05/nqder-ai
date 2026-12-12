@@ -102,8 +102,13 @@ export function validateSeed(seed: unknown, reg: Registry): string[] {
   return errors;
 }
 
-/** All documents for a valid seed. `source` is recorded on every doc for provenance. */
-export function buildSeedWrites(seed: SeedFile, reg: Registry, now: Date, source: string): SeedWrite[] {
+/**
+ * All documents for a valid seed. `source` is recorded on every doc for provenance.
+ * `owners` (venueId -> uid) sets the owner when the seed file names none (demo accounts).
+ */
+export function buildSeedWrites(
+  seed: SeedFile, reg: Registry, now: Date, source: string, owners: Record<string, string> = {},
+): SeedWrite[] {
   const writes: SeedWrite[] = [];
   const seededAt = now.toISOString();
   const prov = { isSynthetic: true, source, seededAt };
@@ -154,7 +159,7 @@ export function buildSeedWrites(seed: SeedFile, reg: Registry, now: Date, source
         areaId: v.areaId,
         address: v.address ?? null,
         contact: v.contact ?? null,
-        ownerId: v.ownerId ?? null,
+        ownerId: v.ownerId ?? owners[v.id] ?? null,
         publicSummary: buildPublicSummary(v.features, reviews, reg, now),
         ...prov,
       },

@@ -14,6 +14,7 @@ import { initializeApp } from 'firebase-admin/app';
 import { getFirestore, type Firestore } from 'firebase-admin/firestore';
 import { loadRegistry } from '../src/ai/registry.js';
 import { validateSeed, buildSeedWrites, type SeedFile, type SeedWrite } from '../src/venues/seed.js';
+import { DEMO_OWNERS } from '../src/venues/demo.js';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const argv = process.argv.slice(2);
@@ -29,7 +30,7 @@ if (errors.length) {
   console.error(`Seed ${source} is invalid (${errors.length} problems):\n  ${errors.join('\n  ')}`);
   process.exit(1);
 }
-const writes = buildSeedWrites(seed, reg, new Date(), source);
+const writes = buildSeedWrites(seed, reg, new Date(), source, DEMO_OWNERS);
 const count = (prefix: RegExp) => writes.filter((w) => prefix.test(w.path)).length;
 console.log(`Seed ${source}: valid. ${count(/^venues\/[^/]+$/)} venues, ${count(/^venues\/.+\/features\//)} feature records, ` +
   `${count(/^reviews\//)} reviews, ${count(/^feature_catalog\//)} catalog entries, registry ${reg.version}.`);
