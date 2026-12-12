@@ -15,7 +15,8 @@ import { loadRegistry } from '../../src/ai/registry.js';
 import type { Observation, ProfileNeed, Section } from '../../src/ai/types.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
-const casesDir = resolve(root, 'data/eval_cases');
+// --dir <path from repo root>: read cases there and save results in <dir>/results (e.g. a git-ignored local set).
+const casesDir = resolve(root, arg('dir') ?? 'data/eval_cases');
 const live = process.argv.includes('--live');
 const only = arg('only');
 const fileFilter = arg('file');

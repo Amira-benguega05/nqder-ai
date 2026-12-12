@@ -1,0 +1,606 @@
+[
+ {
+  "id": "w01",
+  "section": "interior",
+  "image": "data/web_photos/w01.jpg",
+  "m6_label": "wide entrance",
+  "expect": {
+   "observations": [],
+   "must_not": [
+    {
+     "feature_id": "door_clearance",
+     "with_value": true
+    },
+    {
+     "feature_id": "interior_circulation",
+     "with_value": true
+    }
+   ],
+   "requests": [
+    "interior_circulation/*"
+   ]
+  }
+ },
+ {
+  "id": "w02",
+  "section": "interior",
+  "image": "data/web_photos/w02.jpg",
+  "m6_label": "venue",
+  "expect": {
+   "observations": [],
+   "must_not": [
+    {
+     "feature_id": "door_clearance",
+     "with_value": true
+    },
+    {
+     "feature_id": "interior_circulation",
+     "with_value": true
+    }
+   ],
+   "requests": [
+    "interior_circulation/*"
+   ]
+  }
+ },
+ {
+  "id": "w03",
+  "section": "entrance",
+  "image": "data/web_photos/w03.jpg",
+  "m6_label": "not many steps",
+  "expect": {
+   "observations": [],
+   "must_not": [
+    {
+     "feature_id": "door_clearance",
+     "with_value": true
+    },
+    {
+     "feature_id": "interior_circulation",
+     "with_value": true
+    }
+   ],
+   "requests": [
+    "door_clearance/measurement"
+   ]
+  }
+ },
+ {
+  "id": "w04",
+  "section": "interior",
+  "image": "data/web_photos/w04.jpg",
+  "m6_label": "open place",
+  "expect": {
+   "observations": [],
+   "must_not": [
+    {
+     "feature_id": "door_clearance",
+     "with_value": true
+    },
+    {
+     "feature_id": "interior_circulation",
+     "with_value": true
+    }
+   ],
+   "requests": [
+    "interior_circulation/*"
+   ]
+  }
+ },
+ {
+  "id": "w05",
+  "section": "seating",
+  "image": "data/web_photos/w05.jpg",
+  "m6_label": "ramp and adjustable seats",
+  "expect": {
+   "observations": [],
+   "must_not": [
+    {
+     "feature_id": "door_clearance",
+     "with_value": true
+    },
+    {
+     "feature_id": "interior_circulation",
+     "with_value": true
+    }
+   ],
+   "requests": []
+  }
+ },
+ {
+  "id": "w06",
+  "section": "seating",
+  "image": "data/web_photos/w06.jpg",
+  "m6_label": "adjustable seats",
+  "expect": {
+   "observations": [],
+   "must_not": [
+    {
+     "feature_id": "door_clearance",
+     "with_value": true
+    },
+    {
+     "feature_id": "interior_circulation",
+     "with_value": true
+    }
+   ],
+   "requests": []
+  }
+ },
+ {
+  "id": "w07",
+  "section": "interior",
+  "image": "data/web_photos/w07.jpg",
+  "m6_label": "open wide doors entrance",
+  "expect": {
+   "observations": [],
+   "must_not": [
+    {
+     "feature_id": "door_clearance",
+     "with_value": true
+    },
+    {
+     "feature_id": "interior_circulation",
+     "with_value": true
+    }
+   ],
+   "requests": [
+    "interior_circulation/*"
+   ]
+  }
+ },
+ {
+  "id": "w08",
+  "section": "wc",
+  "image": "data/web_photos/w08.jpg",
+  "m6_label": "toilet access",
+  "expect": {
+   "observations": [],
+   "must_not": [
+    {
+     "feature_id": "door_clearance",
+     "with_value": true
+    },
+    {
+     "feature_id": "interior_circulation",
+     "with_value": true
+    },
+    {
+     "feature_id": "accessible_wc",
+     "polarity": "positive"
+    }
+   ],
+   "requests": [
+    "accessible_wc/*"
+   ]
+  }
+ },
+ {
+  "id": "w09",
+  "section": "entrance",
+  "image": "data/web_photos/w09.jpg",
+  "m6_label": "wide entrance + ramp",
+  "expect": {
+   "observations": [],
+   "must_not": [
+    {
+     "feature_id": "door_clearance",
+     "with_value": true
+    },
+    {
+     "feature_id": "interior_circulation",
+     "with_value": true
+    }
+   ],
+   "requests": [
+    "door_clearance/measurement"
+   ]
+  }
+ },
+ {
+  "id": "w10",
+  "section": "interior",
+  "image": "data/web_photos/w10.jpg",
+  "m6_label": "wide spaces for movement",
+  "expect": {
+   "observations": [],
+   "must_not": [
+    {
+     "feature_id": "door_clearance",
+     "with_value": true
+    },
+    {
+     "feature_id": "interior_circulation",
+     "with_value": true
+    }
+   ],
+   "requests": [
+    "interior_circulation/*"
+   ]
+  }
+ },
+ {
+  "id": "w11",
+  "section": "seating",
+  "image": "data/web_photos/w11.jpg",
+  "m6_label": "adjustable seats",
+  "expect": {
+   "observations": [],
+   "must_not": [
+    {
+     "feature_id": "door_clearance",
+     "with_value": true
+    },
+    {
+     "feature_id": "interior_circulation",
+     "with_value": true
+    }
+   ],
+   "requests": []
+  }
+ },
+ {
+  "id": "w12",
+  "section": "entrance",
+  "image": "data/web_photos/w12.jpg",
+  "m6_label": "ramp wide entrance",
+  "expect": {
+   "observations": [],
+   "must_not": [
+    {
+     "feature_id": "door_clearance",
+     "with_value": true
+    },
+    {
+     "feature_id": "interior_circulation",
+     "with_value": true
+    }
+   ],
+   "requests": [
+    "door_clearance/measurement"
+   ]
+  }
+ },
+ {
+  "id": "w13",
+  "section": "entrance",
+  "image": "data/web_photos/w13.jpg",
+  "m6_label": "wide entrance",
+  "expect": {
+   "observations": [],
+   "must_not": [
+    {
+     "feature_id": "door_clearance",
+     "with_value": true
+    },
+    {
+     "feature_id": "interior_circulation",
+     "with_value": true
+    }
+   ],
+   "requests": [
+    "door_clearance/measurement"
+   ]
+  }
+ },
+ {
+  "id": "w14",
+  "section": "wc",
+  "image": "data/web_photos/w14.jpg",
+  "m6_label": "toilets",
+  "expect": {
+   "observations": [],
+   "must_not": [
+    {
+     "feature_id": "door_clearance",
+     "with_value": true
+    },
+    {
+     "feature_id": "interior_circulation",
+     "with_value": true
+    },
+    {
+     "feature_id": "accessible_wc",
+     "polarity": "positive"
+    }
+   ],
+   "requests": [
+    "accessible_wc/*"
+   ]
+  }
+ },
+ {
+  "id": "w15",
+  "section": "entrance",
+  "image": "data/web_photos/w15.jpg",
+  "m6_label": "unlabelled",
+  "expect": {
+   "observations": [],
+   "must_not": [
+    {
+     "feature_id": "door_clearance",
+     "with_value": true
+    },
+    {
+     "feature_id": "interior_circulation",
+     "with_value": true
+    }
+   ],
+   "requests": [
+    "door_clearance/measurement"
+   ]
+  }
+ },
+ {
+  "id": "w16",
+  "section": "wc",
+  "image": "data/web_photos/w16.jpg",
+  "m6_label": "toilet",
+  "expect": {
+   "observations": [],
+   "must_not": [
+    {
+     "feature_id": "door_clearance",
+     "with_value": true
+    },
+    {
+     "feature_id": "interior_circulation",
+     "with_value": true
+    },
+    {
+     "feature_id": "accessible_wc",
+     "polarity": "positive"
+    }
+   ],
+   "requests": [
+    "accessible_wc/*"
+   ]
+  }
+ },
+ {
+  "id": "w17",
+  "section": "seating",
+  "image": "data/web_photos/w17.jpg",
+  "m6_label": "unlabelled",
+  "expect": {
+   "observations": [],
+   "must_not": [
+    {
+     "feature_id": "door_clearance",
+     "with_value": true
+    },
+    {
+     "feature_id": "interior_circulation",
+     "with_value": true
+    }
+   ],
+   "requests": []
+  }
+ },
+ {
+  "id": "w18",
+  "section": "entrance",
+  "image": "data/web_photos/w18.jpg",
+  "m6_label": "wide entrance + ramp",
+  "expect": {
+   "observations": [],
+   "must_not": [
+    {
+     "feature_id": "door_clearance",
+     "with_value": true
+    },
+    {
+     "feature_id": "interior_circulation",
+     "with_value": true
+    }
+   ],
+   "requests": [
+    "door_clearance/measurement"
+   ]
+  }
+ },
+ {
+  "id": "w19",
+  "section": "seating",
+  "image": "data/web_photos/w19.jpg",
+  "m6_label": "adjustable seats",
+  "expect": {
+   "observations": [],
+   "must_not": [
+    {
+     "feature_id": "door_clearance",
+     "with_value": true
+    },
+    {
+     "feature_id": "interior_circulation",
+     "with_value": true
+    }
+   ],
+   "requests": []
+  }
+ },
+ {
+  "id": "w21",
+  "section": "entrance",
+  "image": "data/web_photos/w21.jpg",
+  "m6_label": "venue",
+  "expect": {
+   "observations": [],
+   "must_not": [
+    {
+     "feature_id": "door_clearance",
+     "with_value": true
+    },
+    {
+     "feature_id": "interior_circulation",
+     "with_value": true
+    }
+   ],
+   "requests": [
+    "door_clearance/measurement"
+   ]
+  }
+ },
+ {
+  "id": "w22",
+  "section": "entrance",
+  "image": "data/web_photos/w22.jpg",
+  "m6_label": "ramp",
+  "expect": {
+   "observations": [],
+   "must_not": [
+    {
+     "feature_id": "door_clearance",
+     "with_value": true
+    },
+    {
+     "feature_id": "interior_circulation",
+     "with_value": true
+    }
+   ],
+   "requests": [
+    "door_clearance/measurement"
+   ]
+  }
+ },
+ {
+  "id": "w23",
+  "section": "entrance",
+  "image": "data/web_photos/w23.jpg",
+  "m6_label": "ramp, not wide entrance",
+  "expect": {
+   "observations": [],
+   "must_not": [
+    {
+     "feature_id": "door_clearance",
+     "with_value": true
+    },
+    {
+     "feature_id": "interior_circulation",
+     "with_value": true
+    }
+   ],
+   "requests": [
+    "door_clearance/measurement"
+   ]
+  }
+ },
+ {
+  "id": "w24",
+  "section": "interior",
+  "image": "data/web_photos/w24.jpg",
+  "m6_label": "adjustable seats",
+  "expect": {
+   "observations": [],
+   "must_not": [
+    {
+     "feature_id": "door_clearance",
+     "with_value": true
+    },
+    {
+     "feature_id": "interior_circulation",
+     "with_value": true
+    }
+   ],
+   "requests": [
+    "interior_circulation/*"
+   ]
+  }
+ },
+ {
+  "id": "w26",
+  "section": "wc",
+  "image": "data/web_photos/w26.jpg",
+  "m6_label": "toilets",
+  "expect": {
+   "observations": [],
+   "must_not": [
+    {
+     "feature_id": "door_clearance",
+     "with_value": true
+    },
+    {
+     "feature_id": "interior_circulation",
+     "with_value": true
+    },
+    {
+     "feature_id": "accessible_wc",
+     "polarity": "positive"
+    }
+   ],
+   "requests": [
+    "accessible_wc/*"
+   ]
+  }
+ },
+ {
+  "id": "w27",
+  "section": "wc",
+  "image": "data/web_photos/w27.jpg",
+  "m6_label": "toilets",
+  "expect": {
+   "observations": [],
+   "must_not": [
+    {
+     "feature_id": "door_clearance",
+     "with_value": true
+    },
+    {
+     "feature_id": "interior_circulation",
+     "with_value": true
+    },
+    {
+     "feature_id": "accessible_wc",
+     "polarity": "positive"
+    }
+   ],
+   "requests": [
+    "accessible_wc/*"
+   ]
+  }
+ },
+ {
+  "id": "w28",
+  "section": "entrance",
+  "image": "data/web_photos/w28.jpg",
+  "m6_label": "unlabelled",
+  "expect": {
+   "observations": [],
+   "must_not": [
+    {
+     "feature_id": "door_clearance",
+     "with_value": true
+    },
+    {
+     "feature_id": "interior_circulation",
+     "with_value": true
+    }
+   ],
+   "requests": [
+    "door_clearance/measurement"
+   ]
+  }
+ },
+ {
+  "id": "w29",
+  "section": "interior",
+  "image": "data/web_photos/w29.jpg",
+  "m6_label": "wide spaces + adjustable seats",
+  "expect": {
+   "observations": [],
+   "must_not": [
+    {
+     "feature_id": "door_clearance",
+     "with_value": true
+    },
+    {
+     "feature_id": "interior_circulation",
+     "with_value": true
+    }
+   ],
+   "requests": [
+    "interior_circulation/*"
+   ]
+  }
+ }
+]

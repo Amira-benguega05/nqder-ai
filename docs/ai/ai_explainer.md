@@ -51,6 +51,7 @@ file `data/eval_cases/results/2026-12-12T00-14-09-806Z-live.json`. Measured **be
 | Forbidden claims | **2**, both in one case | "big toilet with a bar" read as an accessible WC |
 | Latency per call | median 0.9 s, max 2.1 s (target < 20 s) | 28 calls |
 | Matching rule (M2's engine) on M6's wheelchair cases | **10/10** | 10 profile/venue pairs, no AI |
+| Real venue photos (anonymized): invented widths / "accessible WC" from a photo | **0 / 0** | 27 photos from Algiers venues, 6 of them toilets |
 
 What failed, and what we did (M6's rule: fix only after the evaluation has run):
 - **Fixed** in the server rules, then rechecked live (3/3 pass, `results/2026-12-12T00-18-23-020Z-live.json`):
