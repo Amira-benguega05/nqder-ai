@@ -114,6 +114,23 @@ check('after: profile B (90 cm) is incompatible', (await atlasState(90)) === 'in
 check('approval supersedes the older AI "narrow door" finding', (approve.result?.superseded ?? []).length >= 1);
 check('after: door item leaves the owner checklist', !(await doorItem()));
 
+// Conflicts: a credible contradiction suspends the verified value until a moderator decides
+const contra = (v: number) => ({ venueId: VENUE, featureId: 'door_clearance', value: v, unit: 'cm', method: 'tape_measure', measuredAt: new Date().toISOString().slice(0, 10), idempotencyKey: randomUUID() });
+const near = await call('submitMeasurement', contra(81), citizen);
+check('citizen measures 81 cm (within tolerance) -> no conflict', near.result?.conflict === false);
+await call('moderateObservation', { observationId: near.result?.observationId, decision: 'reject', reason: 'smoke cleanup' }, moderator);
+const c1 = await call('submitMeasurement', contra(70), citizen);
+check('citizen measures 70 cm -> door becomes conflicting', c1.result?.conflict === true, errCode(c1));
+check('conflict: profile A now needs confirmation', (await atlasState(75)) === 'needs_confirmation');
+check('conflict: owner checklist shows the door again', !!(await doorItem()));
+const rj = await call('moderateObservation', { observationId: c1.result?.observationId, decision: 'reject', reason: 'Tape photo shows the door half open' }, moderator);
+check('moderator rejects it -> verified 82 cm restored', (rj.result?.restored ?? []).includes('door_clearance'), errCode(rj));
+check('restored: profile A matches again', (await atlasState(75)) === 'matches');
+const c2 = await call('submitMeasurement', contra(70), citizen);
+check('second contradiction -> conflicting again', c2.result?.conflict === true);
+const wd = await call('withdrawObservations', { observationIds: [c2.result?.observationId], reason: 'measured the wrong door' }, citizen);
+check('submitter withdraws it -> verified state restored', (wd.result?.restored ?? []).includes('door_clearance') && (await atlasState(75)) === 'matches', errCode(wd));
+
 // BE-06: reviews and recognition
 const venueDoc = async () => (await (await fetch(`${FIRESTORE}/venues/${VENUE}`)).json() as any).fields;
 const starCount = async () => Number((await venueDoc()).publicSummary.mapValue.fields.rating.mapValue.fields.count.integerValue);

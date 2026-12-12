@@ -12,7 +12,7 @@ import { appError, withEnvelope } from './common/errors.js';
 import { obj, id, optId, mediaIdOf, optString } from './common/input.js';
 import { requireCaller, requireModerator } from './common/auth.js';
 import { parseMeasurement, parseModeration, parseWithdraw } from './evidence/rules.js';
-import { checkCanSubmit, findInspection, getVenue, improvementPlanFor, listPending, moderate, saveInspection, saveMeasurement, withdraw } from './evidence/store.js';
+import { checkCanSubmit, findInspection, getVenue, improvementPlanFor, listPending, markConflicts, moderate, releaseConflicts, saveInspection, saveMeasurement, withdraw } from './evidence/store.js';
 import { findMatches as runMatching, type MatchQuery, type NeedInput } from './matching/engine.js';
 import { loadVenues } from './venues/source.js';
 import { parseRecognition, parseReview, parseReviewModeration } from './reviews/rules.js';
@@ -112,7 +112,9 @@ export const inspectContribution = onCall(
 
     const image = mediaId ? await loadImage(caller.uid, mediaId) : null;
     const result = await getAi().inspectContribution({ venueId, section, reviewText, image, mediaId });
-    return saveInspection(caller, result, reviewText, key);
+    const saved = await saveInspection(caller, result, reviewText, key);
+    const conflicts = await markConflicts(venueId, (saved.observations as { id: string }[]).map((o) => o.id), getRegistry());
+    return { ...saved, conflicts };
   }),
 );
 
@@ -134,7 +136,9 @@ export const submitMeasurement = onCall(
     const caller = requireCaller(req, 'Sign in to submit a measurement');
     const m = parseMeasurement(obj(req.data), getRegistry(), new Date());
     checkCanSubmit(caller, await getVenue(m.venueId));
-    return saveMeasurement(caller, m);
+    const saved = await saveMeasurement(caller, m);
+    const conflicts = await markConflicts(m.venueId, [saved.observationId], getRegistry());
+    return { ...saved, conflict: conflicts.length > 0 };
   }),
 );
 
@@ -148,7 +152,8 @@ export const withdrawObservations = onCall(
   withEnvelope(async (req: CallableRequest) => {
     const caller = requireCaller(req);
     const { observationIds, reason } = parseWithdraw(obj(req.data));
-    return withdraw(caller, observationIds, reason);
+    const res = await withdraw(caller, observationIds, reason);
+    return { ...res, restored: await releaseConflicts(observationIds, getRegistry()) };
   }),
 );
 
@@ -193,14 +198,22 @@ export const listPendingEvidence = onCall(
  * moderateObservation: moderator only, never on their own submission or venue.
  * approve -> feature state verified (with reviewedAt, validUntil, reviewer),
  * publicSummary recomputed, audit event written, all in one transaction.
- * reject -> observation rejected + audit event; feature state unchanged.
+ * reject -> observation rejected + audit event; feature state unchanged, except that a
+ *   conflict it caused is lifted (`restored`) once no contradicting report is left.
+ * A credible report that contradicts a fresh verified value (submitMeasurement,
+ * inspectContribution) sets the feature to "conflicting" until a moderator decides.
  *
  * Input: { observationId, decision: "approve" | "reject", reason, value?, unit? }
  *   value/unit: optional correction (e.g. the moderator re-measured 81 cm).
  */
 export const moderateObservation = onCall(
   { timeoutSeconds: 30 },
-  withEnvelope(async (req: CallableRequest) => moderate(requireModerator(req), parseModeration(obj(req.data)), getRegistry())),
+  withEnvelope(async (req: CallableRequest) => {
+    const input = parseModeration(obj(req.data));
+    const res = await moderate(requireModerator(req), input, getRegistry());
+    const restored = input.decision === 'reject' ? await releaseConflicts([input.observationId], getRegistry()) : [];
+    return { ...res, restored };
+  }),
 );
 
 // ------------------------------------------------------------ matching

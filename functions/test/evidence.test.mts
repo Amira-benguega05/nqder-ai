@@ -121,3 +121,24 @@ test('withdraw: submitter only, pending only, 1-50 ids', () => {
   assert.equal(code(() => checkCanWithdraw(obs(), 'demo_citizen')), 'PERMISSION_DENIED');
   assert.equal(code(() => checkCanWithdraw(obs({ status: 'approved' }), 'demo_owner')), 'CONFLICT');
 });
+
+test('conflict: only credible contradictions of fresh verified state', async () => {
+  const { contradicts } = await import('../src/evidence/rules.js');
+  const door = reg.feature('door_clearance')!;
+  const ramp = reg.feature('step_free_entrance')!;
+  const quiet = reg.feature('quiet_hours')!;
+  const vDoor = { featureId: 'door_clearance', state: 'verified_available', value: 82, unit: 'cm', validUntil: '2027-03-12' };
+  assert.equal(contradicts(vDoor, { value: 75, polarity: null }, door, NOW), true, '75 vs 82 cm');
+  assert.equal(contradicts(vDoor, { value: 80, polarity: null }, door, NOW), false, 'within 3 cm');
+  assert.equal(contradicts(vDoor, { value: null, polarity: 'negative' }, door, NOW), false, 'vague "narrow" is not a contradiction');
+  assert.equal(contradicts({ ...vDoor, validUntil: '2026-01-01' }, { value: 60, polarity: null }, door, NOW), false, 'stale: nothing to contradict');
+  assert.equal(contradicts({ ...vDoor, state: 'unknown' }, { value: 60, polarity: null }, door, NOW), false);
+  const vStep = { featureId: 'step_free_entrance', state: 'verified_available', value: true, validUntil: '2027-03-12' };
+  assert.equal(contradicts(vStep, { value: null, polarity: 'negative' }, ramp, NOW), true);
+  assert.equal(contradicts(vStep, { value: false, polarity: null }, ramp, NOW), true);
+  assert.equal(contradicts(vStep, { value: null, polarity: 'uncertain' }, ramp, NOW), false);
+  assert.equal(contradicts({ ...vStep, state: 'verified_unavailable' }, { value: null, polarity: 'positive' }, ramp, NOW), true);
+  assert.equal(contradicts({ featureId: 'quiet_hours', state: 'verified_available', value: 'quiet', validUntil: '2027-03-12' }, { value: 'busy', polarity: 'negative' }, quiet, NOW), false);
+  const already = { ...vDoor, state: 'conflicting', conflict: { prior: { state: 'verified_available', value: 82, unit: 'cm', reviewedAt: null, validUntil: '2027-03-12', reviewerId: 'm' }, observationIds: ['o1'], since: '' } };
+  assert.equal(contradicts(already, { value: 70, polarity: null }, door, NOW), true, 'compares with the suspended verified value');
+});

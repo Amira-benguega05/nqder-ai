@@ -13,7 +13,7 @@ import { appError } from '../common/errors.js';
 import type { VenueFeature } from '../matching/engine.js';
 import { buildPublicSummary, type PublicReview } from '../venues/summary.js';
 import {
-  checkCanModerate, checkCanWithdraw, decideApproval,
+  checkCanModerate, checkCanWithdraw, contradicts, decideApproval, type ConflictInfo,
   type MeasurementInput, type ModerationInput, type ObservationDoc,
 } from './rules.js';
 
@@ -299,6 +299,7 @@ export async function moderate(caller: Caller, input: ModerationInput, reg: Regi
         featureId: obs.featureId,
         reviewerId: caller.uid,
         latestReportAt: obs.capturedAt,
+        conflict: null, // a moderator decision on the feature settles any conflict
       };
     }
 
@@ -344,5 +345,106 @@ export async function moderate(caller: Caller, input: ModerationInput, reg: Regi
       superseded,
       feature: next ? pick(next) : pick(prior),
     };
+  });
+}
+
+// ------------------------------------------------------------ conflicts
+
+type FeatureWithConflict = VenueFeature & { conflict?: ConflictInfo | null; reviewerId?: string | null };
+
+/**
+ * After new pending reports are saved: any that credibly contradicts a fresh
+ * verified state suspends it as "conflicting" (matching then says needs
+ * confirmation, the owner checklist shows it) until a moderator decides.
+ * The verified snapshot is kept in feature.conflict.prior. Returns the flagged featureIds.
+ */
+export async function markConflicts(venueId: string, observationIds: string[], reg: Registry): Promise<string[]> {
+  if (!observationIds.length) return [];
+  const venueRef = db().doc(`venues/${venueId}`);
+  return db().runTransaction(async (tx) => {
+    const obsSnaps = await Promise.all(observationIds.map((i) => tx.get(db().doc(`observations/${i}`))));
+    const [featuresSnap, reviewsSnap] = await Promise.all([
+      tx.get(venueRef.collection('features')), tx.get(db().collection('reviews').where('venueId', '==', venueId)),
+    ]);
+    const features = new Map(featuresSnap.docs.map((d) => [d.id, { ...(d.data() as FeatureWithConflict), featureId: d.id }]));
+    const now = new Date();
+    const at = now.toISOString();
+    const flagged = new Set<string>();
+    for (const o of obsSnaps) {
+      if (!o.exists || o.get('status') !== 'pending') continue;
+      const obs = o.data() as ObservationDoc;
+      const def = reg.feature(obs.featureId);
+      const f = features.get(obs.featureId);
+      if (!def || !f || !contradicts(f, obs, def, now)) continue;
+      const conflict: ConflictInfo = f.state === 'conflicting' && f.conflict
+        ? { ...f.conflict, observationIds: [...new Set([...f.conflict.observationIds, o.id])] }
+        : {
+          prior: { state: f.state, value: f.value ?? null, unit: f.unit ?? null, reviewedAt: f.reviewedAt ?? null, validUntil: f.validUntil ?? null, reviewerId: f.reviewerId ?? null },
+          observationIds: [o.id],
+          since: at,
+        };
+      features.set(obs.featureId, { ...f, state: 'conflicting', conflict });
+      flagged.add(obs.featureId);
+    }
+    if (!flagged.size) return [];
+    for (const fid of flagged) {
+      const f = features.get(fid)!;
+      tx.set(venueRef.collection('features').doc(fid), { state: 'conflicting', conflict: f.conflict, latestReportAt: at }, { merge: true });
+      tx.create(db().collection('audit_events').doc(), {
+        actorId: 'system', actorRole: 'system', action: 'feature.conflict', targetId: fid, venueId, featureId: fid,
+        priorState: f.conflict!.prior, observationIds: f.conflict!.observationIds, reason: 'new report contradicts the verified state', timestamp: at,
+      });
+    }
+    const reviews = reviewsSnap.docs.map((d) => d.data() as PublicReview);
+    tx.update(venueRef, { publicSummary: buildPublicSummary([...features.values()], reviews, reg, now) });
+    return [...flagged];
+  });
+}
+
+/**
+ * A contradicting report was rejected or withdrawn: drop it from the conflict;
+ * when none is left, restore the suspended verified state.
+ */
+export async function releaseConflicts(observationIds: string[], reg: Registry): Promise<string[]> {
+  if (!observationIds.length) return [];
+  return db().runTransaction(async (tx) => {
+    const obsSnaps = await Promise.all(observationIds.map((i) => tx.get(db().doc(`observations/${i}`))));
+    const keys = new Map<string, { venueId: string; featureId: string }>();
+    for (const o of obsSnaps) if (o.exists) keys.set(`${o.get('venueId')}/${o.get('featureId')}`, { venueId: o.get('venueId'), featureId: o.get('featureId') });
+    const venues = [...new Set([...keys.values()].map((k) => k.venueId))];
+    const loaded = await Promise.all(venues.map(async (v) => {
+      const ref = db().doc(`venues/${v}`);
+      const [fs, rs] = await Promise.all([tx.get(ref.collection('features')), tx.get(db().collection('reviews').where('venueId', '==', v))]);
+      return { v, ref, features: new Map(fs.docs.map((d) => [d.id, { ...(d.data() as FeatureWithConflict), featureId: d.id }])), reviews: rs.docs.map((d) => d.data() as PublicReview) };
+    }));
+    const now = new Date();
+    const at = now.toISOString();
+    const restored: string[] = [];
+    for (const { v, ref, features, reviews } of loaded) {
+      let changed = false;
+      for (const { featureId } of [...keys.values()].filter((k) => k.venueId === v)) {
+        const f = features.get(featureId);
+        if (!f || f.state !== 'conflicting' || !f.conflict) continue;
+        const left = f.conflict.observationIds.filter((i) => !observationIds.includes(i));
+        if (left.length === f.conflict.observationIds.length) continue;
+        const fref = ref.collection('features').doc(featureId);
+        if (left.length) {
+          tx.set(fref, { conflict: { ...f.conflict, observationIds: left } }, { merge: true });
+          continue;
+        }
+        const p = f.conflict.prior;
+        const back = { state: p.state, value: p.value, unit: p.unit, reviewedAt: p.reviewedAt, validUntil: p.validUntil, reviewerId: p.reviewerId, conflict: null };
+        tx.set(fref, back, { merge: true });
+        features.set(featureId, { ...f, ...back } as FeatureWithConflict);
+        tx.create(db().collection('audit_events').doc(), {
+          actorId: 'system', actorRole: 'system', action: 'feature.conflict_cleared', targetId: featureId, venueId: v, featureId,
+          newState: p, observationIds: f.conflict.observationIds, reason: 'contradicting reports rejected or withdrawn', timestamp: at,
+        });
+        restored.push(featureId);
+        changed = true;
+      }
+      if (changed) tx.update(ref, { publicSummary: buildPublicSummary([...features.values()], reviews, reg, now) });
+    }
+    return restored;
   });
 }
