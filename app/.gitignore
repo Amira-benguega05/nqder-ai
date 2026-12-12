@@ -46,3 +46,6 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Real Firebase settings for builds (see firebase_config.example.json)
+firebase_config.json

@@ -1,0 +1,8 @@
+{
+  "FIREBASE_API_KEY": "from Firebase console > Project settings > Your apps",
+  "FIREBASE_APP_ID": "1:...:android:...",
+  "FIREBASE_SENDER_ID": "...",
+  "FIREBASE_PROJECT_ID": "nqder-ai",
+  "FIREBASE_STORAGE_BUCKET": "nqder-ai.firebasestorage.app",
+  "REMOTE_MATCHING": false
+}

@@ -75,6 +75,7 @@ class NqderPage extends StatelessWidget {
     this.bottom,
     this.leading,
     this.large = false,
+    this.actions = const [],
   });
 
   final String title;
@@ -85,6 +86,9 @@ class NqderPage extends StatelessWidget {
   /// Top-level pages: a big title under a quiet bar, like a section of
   /// the app rather than a step in a flow.
   final bool large;
+
+  /// Extra app bar actions, shown before the language switch.
+  final List<Widget> actions;
 
   @override
   Widget build(BuildContext context) {
@@ -109,7 +113,7 @@ class NqderPage extends StatelessWidget {
       appBar: AppBar(
         leading: leading,
         title: large ? null : Text(title),
-        actions: const [LanguageMenu(), SizedBox(width: 4)],
+        actions: [...actions, const LanguageMenu(), const SizedBox(width: 4)],
       ),
       body: SafeArea(
         child: Align(

@@ -80,6 +80,7 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
                       venue: widget.venue,
                       featureId: item.featureId,
                       kind: evidenceKindFor(context, item.featureId),
+                      unit: unitFor(context, item.featureId),
                       instruction: item.evidence,
                     ),
                   ),

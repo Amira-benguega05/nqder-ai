@@ -76,3 +76,41 @@ TalkBack (M6, DT-05).
 
 Readex Pro (SIL Open Font License, `assets/fonts/OFL.txt`), chosen for reading
 ease in both Latin and Arabic.
+
+
+## Sign-in and backend
+
+Citizens never need an account. The Établissement and Modération tabs ask for
+a sign-in; the role comes from the server (ID token custom claim
+`role: "owner"` or `role: "moderator"`), the app only reads it.
+
+Three ways to run:
+
+| Mode | Command | What happens |
+| --- | --- | --- |
+| Demo (default) | `flutter run` | No server. Local data, "Continue with the demo account" on the sign-in screens. |
+| Emulators | `flutter run --dart-define=USE_EMULATORS=true` (Android emulator: add `--dart-define=EMULATOR_HOST=10.0.2.2`) | Firebase Auth and Functions emulators (`firebase emulators:start --only auth,functions`). |
+| Real project | `flutter run --dart-define-from-file=firebase_config.json` | Copy `firebase_config.example.json` to `firebase_config.json` (git-ignored) and fill it from the Firebase console. |
+
+What goes to the server (Firebase mode):
+
+- Search: `parseSearch`, `findMatches` (`REMOTE_MATCHING=false` keeps matching local).
+- Venues and published reviews: Firestore `venues/{id}` (publicSummary) and `reviews`.
+- Owner: their venues from `users/{uid}.owns`; `inspectContribution` (photo uploaded
+  first to `media/{uid}/{mediaId}`); findings marked wrong are dropped with
+  `withdrawObservations`; `submitMeasurement` (with `requestId` and an optional photo);
+  `getImprovementPlan`.
+- Moderator: `listPendingEvidence` (evidence and reviews, with photos),
+  `moderateObservation`, `moderateReview`, `issueRecognition`, `revokeRecognition`.
+- Citizen reviews: `submitReview` (pending until published).
+- Recognition: read from `venues/{id}.recognition`, hidden once `expiresAt` has passed.
+- Still local: "ask the venue" (no callable yet).
+
+End-to-end check on the emulators (from the repo root, with the functions built):
+`firebase emulators:start`, then in `functions/`: `npm run seed && npm run demo:accounts`,
+then `flutter run -d chrome --dart-define=USE_EMULATORS=true`. Demo accounts:
+`owner@nqder.test`, `moderator@nqder.test` (password: `DEMO_PASSWORD`, see
+`functions/.env.example`).
+
+`test/backend_contract_test.dart` checks the app against a real
+`findMatches` response from the emulator.

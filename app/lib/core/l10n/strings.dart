@@ -25,6 +25,9 @@ class S {
   /// Lookup used by feature-specific string extensions.
   String tr(String key) => _t(key);
 
+  bool has(String key) =>
+      _strings.containsKey(key) || ownerStrings.containsKey(key);
+
   String get appName => 'Nqder AI';
   String get tagline => _t('tagline');
   String get homeSub => _t('homeSub');

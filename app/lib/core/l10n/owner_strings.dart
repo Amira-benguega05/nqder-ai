@@ -4,6 +4,27 @@ import 'strings.dart';
 /// Establishment and moderation copy. Fixed texts (consent, AI label,
 /// non-certification, recognition) follow docs/product_decisions/trust.md.
 extension OwnerStrings on S {
+  String get signInOwnerTitle => tr('signInOwnerTitle');
+  String get signInModTitle => tr('signInModTitle');
+  String get signInOwnerIntro => tr('signInOwnerIntro');
+  String get signInModIntro => tr('signInModIntro');
+  String get emailLabel => tr('emailLabel');
+  String get passwordLabel => tr('passwordLabel');
+  String get showPassword => tr('showPassword');
+  String get hidePassword => tr('hidePassword');
+  String get signIn => tr('signIn');
+  String get signingIn => tr('signingIn');
+  String get signOut => tr('signOut');
+  String get emailInvalid => tr('emailInvalid');
+  String get passwordRequired => tr('passwordRequired');
+  String authError(String code, {String role = ''}) =>
+      tr('authErr_$code').replaceAll('{r}', role);
+  String get demoModeTitle => tr('demoModeTitle');
+  String get demoModeBody => tr('demoModeBody');
+  String get continueDemo => tr('continueDemo');
+  String signedInAs(String who) => tr('signedInAs').replaceAll('{e}', who);
+  String get roleOwner => tr('roleOwner');
+  String get roleModerator => tr('roleModerator');
   String get modeCitizen => tr('modeCitizen');
   String get modeOwner => tr('modeOwner');
   String get modeModerator => tr('modeModerator');
@@ -47,7 +68,17 @@ extension OwnerStrings on S {
   String get aiLabel => tr('aiLabel');
   String get recordedBadge => tr('recordedBadge');
   String obsSource(String source) => tr('obsSource_$source');
+
+  /// Known labels are translated; anything else the live AI returns falls
+  /// back to a sentence built from its source and polarity.
+  String observationLabel(Observation o) => has('obs_${o.observation}')
+      ? tr('obs_${o.observation}')
+      : tr('obsPol_${o.source == 'photo' ? 'photo' : 'review'}_${o.polarity}');
   String obsLabel(String observation) => tr('obs_$observation');
+  String aiModeBadge(String mode, String? date) =>
+      tr('aiMode_$mode').replaceAll('{d}', date ?? '');
+  String get seenOnPhoto => tr('seenOnPhoto');
+  String get unsupportedTopics => tr('unsupportedTopics');
   String get notEstablished => tr('notEstablished');
   String get keepFinding => tr('keepFinding');
   String get discardFinding => tr('discardFinding');
@@ -100,9 +131,146 @@ extension OwnerStrings on S {
   String evidenceKind(String kind) => tr('kind_$kind');
   String get photoAttached => tr('photoAttached');
   String get selfReviewError => tr('selfReviewError');
+  String get presenceLabel => tr('presenceLabel');
+  String get reviewKind => tr('reviewKind');
+  String get publishReview => tr('publishReview');
+  String get reviewPublished => tr('reviewPublished');
+  String get reviewRejected => tr('reviewRejected');
+  String get reviewReasonHint => tr('reviewReasonHint');
+  String get recognitionsTitle => tr('recognitionsTitle');
+  String get recognitionsIntro => tr('recognitionsIntro');
+  String get recognitionNoneShort => tr('recognitionNoneShort');
+  String activeUntil(String d) => tr('activeUntil').replaceAll('{d}', d);
+  String get scopeLabel => tr('scopeLabel');
+  String get eligibleNone => tr('eligibleNone');
+  String get issueRecognition => tr('issueRecognition');
+  String get revokeRecognition => tr('revokeRecognition');
+  String get recognitionIssued => tr('recognitionIssued');
+  String get recognitionRevoked => tr('recognitionRevoked');
+  String verifiedFor(String c) => tr('verifiedFor').replaceAll('{c}', c);
+  String get valuePresent => tr('valuePresent');
+  String get valueAbsent => tr('valueAbsent');
+  String get presenceRequired => tr('presenceRequired');
+  String get valueRequired => tr('valueRequired');
 }
 
 const ownerStrings = <String, Map<String, String>>{
+  'signInOwnerTitle': {
+    'fr': 'Espace établissement',
+    'ar': 'فضاء المؤسسة',
+    'en': 'Venue space'
+  },
+  'signInModTitle': {
+    'fr': 'Espace modération',
+    'ar': 'فضاء المراجعة',
+    'en': 'Moderation space'
+  },
+  'signInOwnerIntro': {
+    'fr':
+        'Connectez-vous avec le compte de votre établissement. Les citoyens n’ont pas besoin de compte.',
+    'ar': 'سجّل الدخول بحساب مؤسستك. المواطنون لا يحتاجون إلى حساب.',
+    'en': 'Sign in with your venue’s account. Citizens don’t need an account.',
+  },
+  'signInModIntro': {
+    'fr':
+        'Réservé aux modérateurs indépendants. Chaque décision est enregistrée.',
+    'ar': 'مخصص للمشرفين المستقلين. كل قرار يُسجَّل.',
+    'en': 'For independent moderators only. Every decision is recorded.',
+  },
+  'emailLabel': {
+    'fr': 'Adresse email',
+    'ar': 'البريد الإلكتروني',
+    'en': 'Email address'
+  },
+  'passwordLabel': {
+    'fr': 'Mot de passe',
+    'ar': 'كلمة المرور',
+    'en': 'Password'
+  },
+  'showPassword': {
+    'fr': 'Afficher le mot de passe',
+    'ar': 'إظهار كلمة المرور',
+    'en': 'Show password'
+  },
+  'hidePassword': {
+    'fr': 'Masquer le mot de passe',
+    'ar': 'إخفاء كلمة المرور',
+    'en': 'Hide password'
+  },
+  'signIn': {'fr': 'Se connecter', 'ar': 'تسجيل الدخول', 'en': 'Sign in'},
+  'signingIn': {
+    'fr': 'Connexion…',
+    'ar': 'جارٍ تسجيل الدخول…',
+    'en': 'Signing in…'
+  },
+  'signOut': {'fr': 'Se déconnecter', 'ar': 'تسجيل الخروج', 'en': 'Sign out'},
+  'emailInvalid': {
+    'fr': 'Entrez une adresse email valide.',
+    'ar': 'أدخل بريداً إلكترونياً صحيحاً.',
+    'en': 'Enter a valid email address.'
+  },
+  'passwordRequired': {
+    'fr': 'Entrez votre mot de passe.',
+    'ar': 'أدخل كلمة المرور.',
+    'en': 'Enter your password.'
+  },
+  'authErr_wrong-credentials': {
+    'fr': 'Email ou mot de passe incorrect.',
+    'ar': 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
+    'en': 'Wrong email or password.',
+  },
+  'authErr_no-role': {
+    'fr': 'Ce compte n’a pas le rôle {r}. Demandez à l’équipe de l’ajouter.',
+    'ar': 'هذا الحساب لا يملك دور {r}. اطلب من الفريق إضافته.',
+    'en': 'This account doesn’t have the {r} role. Ask the team to add it.',
+  },
+  'authErr_too-many-requests': {
+    'fr': 'Trop d’essais. Réessayez dans quelques minutes.',
+    'ar': 'محاولات كثيرة. أعد المحاولة بعد بضع دقائق.',
+    'en': 'Too many attempts. Try again in a few minutes.',
+  },
+  'authErr_network': {
+    'fr': 'Pas de connexion internet. Vérifiez-la et réessayez.',
+    'ar': 'لا يوجد اتصال بالإنترنت. تحقق منه وأعد المحاولة.',
+    'en': 'No internet connection. Check it and try again.',
+  },
+  'authErr_unknown': {
+    'fr': 'Connexion impossible. Réessayez.',
+    'ar': 'تعذر تسجيل الدخول. أعد المحاولة.',
+    'en': 'Couldn’t sign in. Try again.'
+  },
+  'authErr_demo-mode': {
+    'fr': 'Aucun serveur connecté : utilisez le compte de démonstration.',
+    'ar': 'لا يوجد خادم متصل: استعمل الحساب التجريبي.',
+    'en': 'No server connected: use the demo account.',
+  },
+  'demoModeTitle': {
+    'fr': 'Mode démo',
+    'ar': 'الوضع التجريبي',
+    'en': 'Demo mode'
+  },
+  'demoModeBody': {
+    'fr':
+        'Aucun serveur n’est connecté : l’application utilise des données de démonstration.',
+    'ar': 'لا يوجد خادم متصل: يستعمل التطبيق بيانات تجريبية.',
+    'en': 'No server is connected: the app uses demo data.',
+  },
+  'continueDemo': {
+    'fr': 'Continuer avec le compte de démonstration',
+    'ar': 'المتابعة بالحساب التجريبي',
+    'en': 'Continue with the demo account',
+  },
+  'signedInAs': {
+    'fr': 'Connecté : {e}',
+    'ar': 'متصل: {e}',
+    'en': 'Signed in: {e}'
+  },
+  'roleOwner': {
+    'fr': 'propriétaire',
+    'ar': 'صاحب المؤسسة',
+    'en': 'venue owner'
+  },
+  'roleModerator': {'fr': 'modérateur', 'ar': 'مشرف', 'en': 'moderator'},
   'modeCitizen': {'fr': 'Citoyen', 'ar': 'مواطن', 'en': 'Citizen'},
   'modeOwner': {'fr': 'Établissement', 'ar': 'المؤسسة', 'en': 'Venue'},
   'modeModerator': {'fr': 'Modération', 'ar': 'المراجعة', 'en': 'Moderation'},
@@ -276,6 +444,87 @@ const ownerStrings = <String, Map<String, String>>{
     'ar': 'في نصك',
     'en': 'In your text'
   },
+  'obs_steps_visible': {
+    'fr': 'Marches visibles',
+    'ar': 'درجات ظاهرة',
+    'en': 'Visible steps'
+  },
+  'obs_ramp_visible': {
+    'fr': 'Rampe visible',
+    'ar': 'منحدر ظاهر',
+    'en': 'Visible ramp'
+  },
+  'obs_reported_ramp': {
+    'fr': 'Rampe signalée',
+    'ar': 'منحدر مُبلغ عنه',
+    'en': 'Ramp reported'
+  },
+  'obs_reported_quiet_time': {
+    'fr': 'Moment calme signalé',
+    'ar': 'وقت هادئ مُبلغ عنه',
+    'en': 'Quiet time reported'
+  },
+  'obsPol_photo_positive': {
+    'fr': 'Visible sur la photo',
+    'ar': 'ظاهر في الصورة',
+    'en': 'Visible on the photo'
+  },
+  'obsPol_photo_negative': {
+    'fr': 'Obstacle visible sur la photo',
+    'ar': 'عائق ظاهر في الصورة',
+    'en': 'Barrier visible on the photo'
+  },
+  'obsPol_photo_uncertain': {
+    'fr': 'Pas clair sur la photo',
+    'ar': 'غير واضح في الصورة',
+    'en': 'Not clear on the photo'
+  },
+  'obsPol_review_positive': {
+    'fr': 'Signalé présent',
+    'ar': 'أُبلغ عن وجوده',
+    'en': 'Reported present'
+  },
+  'obsPol_review_negative': {
+    'fr': 'Signalé comme obstacle',
+    'ar': 'أُبلغ عنه كعائق',
+    'en': 'Reported as a barrier'
+  },
+  'obsPol_review_uncertain': {
+    'fr': 'Signalé, à préciser',
+    'ar': 'مُبلغ عنه، يحتاج توضيحاً',
+    'en': 'Reported, needs detail'
+  },
+  'aiMode_live': {
+    'fr': 'Analyse de l’IA en direct',
+    'ar': 'تحليل مباشر بالذكاء الاصطناعي',
+    'en': 'Live AI analysis'
+  },
+  'aiMode_recorded': {
+    'fr': 'Réponse de l’IA enregistrée le {d}, rejouée (service indisponible)',
+    'ar':
+        'رد مسجل من الذكاء الاصطناعي بتاريخ {d}، أعيد تشغيله (الخدمة غير متاحة)',
+    'en': 'AI answer recorded on {d}, replayed (service unavailable)',
+  },
+  'aiMode_mock': {
+    'fr': 'Réponse de démonstration, IA non connectée',
+    'ar': 'رد تجريبي، الذكاء الاصطناعي غير متصل',
+    'en': 'Demo response, AI not connected',
+  },
+  'aiMode_fallback': {
+    'fr': 'Règles par mots-clés, sans IA (service indisponible)',
+    'ar': 'قواعد بالكلمات المفتاحية، بدون ذكاء اصطناعي (الخدمة غير متاحة)',
+    'en': 'Keyword rules, no AI (service unavailable)',
+  },
+  'seenOnPhoto': {
+    'fr': 'Sur la photo',
+    'ar': 'في الصورة',
+    'en': 'On the photo'
+  },
+  'unsupportedTopics': {
+    'fr': 'Mentionné mais pas encore suivi par Nqder',
+    'ar': 'مذكور لكن لا يتابعه Nqder بعد',
+    'en': 'Mentioned but not tracked by Nqder yet',
+  },
   'obs_ramp_candidate': {
     'fr': 'Rampe possible',
     'ar': 'منحدر محتمل',
@@ -398,6 +647,11 @@ const ownerStrings = <String, Map<String, String>>{
     'ar': 'دليل حرج ناقص',
     'en': 'Critical evidence gap'
   },
+  'prio_evidenceGap': {
+    'fr': 'Preuve manquante',
+    'ar': 'دليل ناقص',
+    'en': 'Evidence gap'
+  },
   'prio_preferred': {
     'fr': 'Amélioration souhaitée',
     'ar': 'تحسين مرغوب',
@@ -515,6 +769,97 @@ const ownerStrings = <String, Map<String, String>>{
     'fr': 'Photo jointe',
     'ar': 'صورة مرفقة',
     'en': 'Photo attached'
+  },
+  'reviewKind': {'fr': 'Avis', 'ar': 'رأي', 'en': 'Review'},
+  'publishReview': {'fr': 'Publier', 'ar': 'نشر', 'en': 'Publish'},
+  'reviewPublished': {
+    'fr': 'Avis publié. Il compte maintenant dans les étoiles.',
+    'ar': 'تم نشر الرأي. أصبح يُحسب في النجوم.',
+    'en': 'Review published. It now counts in the stars.',
+  },
+  'reviewRejected': {
+    'fr': 'Avis refusé.',
+    'ar': 'تم رفض الرأي.',
+    'en': 'Review rejected.'
+  },
+  'reviewReasonHint': {
+    'fr': 'Ex. Avis respectueux, sans information privée',
+    'ar': 'مثال: رأي محترم، بدون معلومات خاصة',
+    'en': 'E.g. Respectful, no private information',
+  },
+  'recognitionsTitle': {
+    'fr': 'Reconnaissances',
+    'ar': 'الاعترافات',
+    'en': 'Recognitions'
+  },
+  'recognitionsIntro': {
+    'fr':
+        'Limitée aux critères vérifiés et encore valides. Elle expire avec la preuve la plus ancienne.',
+    'ar': 'تقتصر على المعايير المحققة والصالحة. تنتهي مع أقدم دليل.',
+    'en':
+        'Limited to checks that are verified and still valid. It expires with the oldest evidence.',
+  },
+  'recognitionNoneShort': {
+    'fr': 'Aucune reconnaissance',
+    'ar': 'لا يوجد اعتراف',
+    'en': 'No recognition'
+  },
+  'activeUntil': {
+    'fr': 'Active jusqu’au {d}',
+    'ar': 'سارٍ حتى {d}',
+    'en': 'Active until {d}'
+  },
+  'scopeLabel': {
+    'fr': 'Critères inclus',
+    'ar': 'المعايير المشمولة',
+    'en': 'Checks included'
+  },
+  'eligibleNone': {
+    'fr': 'Aucun critère vérifié et encore valide pour l’instant.',
+    'ar': 'لا يوجد معيار محقق وصالح حالياً.',
+    'en': 'No check is verified and still valid yet.',
+  },
+  'issueRecognition': {
+    'fr': 'Délivrer la reconnaissance',
+    'ar': 'منح الاعتراف',
+    'en': 'Issue recognition'
+  },
+  'revokeRecognition': {
+    'fr': 'Retirer la reconnaissance',
+    'ar': 'سحب الاعتراف',
+    'en': 'Revoke recognition'
+  },
+  'recognitionIssued': {
+    'fr': 'Reconnaissance délivrée.',
+    'ar': 'تم منح الاعتراف.',
+    'en': 'Recognition issued.'
+  },
+  'recognitionRevoked': {
+    'fr': 'Reconnaissance retirée.',
+    'ar': 'تم سحب الاعتراف.',
+    'en': 'Recognition revoked.'
+  },
+  'verifiedFor': {
+    'fr': 'Vérifié par un modérateur : {c}',
+    'ar': 'تحقق منه مشرف: {c}',
+    'en': 'Checked by a moderator: {c}',
+  },
+  'presenceLabel': {
+    'fr': 'Ce que montre la preuve',
+    'ar': 'ما يُظهره الدليل',
+    'en': 'What the evidence shows'
+  },
+  'valuePresent': {'fr': 'Présent', 'ar': 'موجود', 'en': 'Present'},
+  'valueAbsent': {'fr': 'Absent', 'ar': 'غير موجود', 'en': 'Absent'},
+  'presenceRequired': {
+    'fr': 'Choisissez présent ou absent pour approuver.',
+    'ar': 'اختر موجود أو غير موجود للموافقة.',
+    'en': 'Choose present or absent to approve.',
+  },
+  'valueRequired': {
+    'fr': 'Indiquez la valeur mesurée pour approuver.',
+    'ar': 'أدخل القيمة المقاسة للموافقة.',
+    'en': 'Enter the measured value to approve.',
   },
   'selfReviewError': {
     'fr': 'Vous ne pouvez pas vérifier votre propre envoi.',

@@ -80,9 +80,11 @@ class Need {
         minValue: clearMin ? null : (minValue ?? this.minValue),
       );
 
+  /// findMatches need: a number in the feature's unit, "quiet" for the
+  /// preference-only quiet_hours (true would never match it), else true.
   Map<String, dynamic> toJson() => {
         'feature_id': featureId,
-        'value': minValue ?? true,
+        'value': minValue ?? (featureId == 'quiet_hours' ? 'quiet' : true),
       };
 }
 
@@ -184,7 +186,7 @@ class RatingSummary {
   factory RatingSummary.fromJson(Map<String, dynamic>? j) => j == null
       ? const RatingSummary(mean: 0, count: 0)
       : RatingSummary(
-          mean: (j['mean'] as num).toDouble(),
+          mean: (j['mean'] as num?)?.toDouble() ?? 0,
           count: (j['count'] as num).toInt(),
           lastVisit: _date(j['lastVisit']),
         );
@@ -359,6 +361,7 @@ extension VenueCopy on Venue {
 /// sets a verified state: these are candidates only.
 class Observation {
   const Observation({
+    this.id,
     required this.featureId,
     required this.observation,
     required this.source,
@@ -366,8 +369,12 @@ class Observation {
     this.value,
     this.unit,
     this.uncertainty = const {},
+    this.polarity = 'uncertain',
+    this.cue,
   });
 
+  /// Server id once saved as pending evidence (null in demo mode).
+  final String? id;
   final String featureId;
 
   /// e.g. ramp_candidate, visible_steps, reported_narrow, reported_present.
@@ -378,7 +385,14 @@ class Observation {
   final String? unit;
   final Localized uncertainty;
 
+  /// positive | negative | uncertain (from the AI service).
+  final String polarity;
+
+  /// What is visible on the photo, in the AI's words (source = photo).
+  final String? cue;
+
   Observation copyWith({String? observation}) => Observation(
+        id: id,
         featureId: featureId,
         observation: observation ?? this.observation,
         source: source,
@@ -386,18 +400,23 @@ class Observation {
         value: value,
         unit: unit,
         uncertainty: uncertainty,
+        polarity: polarity,
+        cue: cue,
       );
 }
 
 /// A follow-up the AI asks for: a measurement or a specific photo.
 class EvidenceRequest {
   const EvidenceRequest({
+    this.id,
     required this.featureId,
     required this.kind,
     required this.instruction,
     this.unit,
   });
 
+  /// Server request id, sent back with the answer (requestId).
+  final String? id;
   final String featureId;
   final String kind; // measurement | photo
   final Localized instruction;
@@ -410,18 +429,29 @@ class InspectionResult {
     required this.requests,
     required this.modelVersion,
     this.recorded = false,
+    this.mode = 'mock',
+    this.recordedAt,
+    this.unsupported = const [],
   });
 
   final List<Observation> observations;
   final List<EvidenceRequest> requests;
   final String modelVersion;
 
+  /// live | recorded | mock | fallback (AiMeta.mode). Only live is a fresh
+  /// model answer; the others are labelled in the interface.
+  final String mode;
+  final DateTime? recordedAt;
+
+  /// Topics the AI heard that are outside the feature registry (e.g. elevator).
+  final List<String> unsupported;
+
   /// True when this is a recorded or fixture response, not live inference.
   /// The interface must say so (work plan, fallback hierarchy).
   final bool recorded;
 }
 
-enum ChecklistPriority { criticalBarrier, criticalGap, preferred }
+enum ChecklistPriority { criticalBarrier, criticalGap, evidenceGap, preferred }
 
 enum ChecklistStatus { open, resubmitted, reviewed, resolved }
 
@@ -467,13 +497,18 @@ class PendingEvidence {
     this.note,
     this.observation,
     this.hasPhoto = false,
+    this.polarity,
+    this.photoPath,
+    this.quote,
+    this.rating,
+    this.text,
   });
 
   final String id;
   final String venueId;
   final String venueName;
   final String featureId;
-  final String kind; // measurement | observation
+  final String kind; // measurement | observation | review
   final String submittedBy;
   final String submitterRole; // owner | citizen
   final DateTime submittedAt;
@@ -483,6 +518,17 @@ class PendingEvidence {
   final String? note;
   final String? observation;
   final bool hasPhoto;
+
+  /// positive | negative | uncertain for AI findings.
+  final String? polarity;
+
+  /// Storage path of the photo (moderators may read it).
+  final String? photoPath;
+  final String? quote;
+
+  /// kind == review: the experience review waiting to be published.
+  final int? rating;
+  final String? text;
 }
 
 enum ModerationDecision { approve, reject }
@@ -512,8 +558,14 @@ class Recognition {
   const Recognition(
       {required this.criteria,
       required this.verifiedAt,
-      required this.expiresAt});
+      required this.expiresAt,
+      this.id});
   final List<VenueFeature> criteria;
   final DateTime verifiedAt;
   final DateTime expiresAt;
+
+  /// Issued by a moderator (needed to revoke it).
+  final String? id;
+
+  bool activeAt(DateTime now) => expiresAt.isAfter(now);
 }

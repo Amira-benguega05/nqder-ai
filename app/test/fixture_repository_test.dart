@@ -195,8 +195,27 @@ void main() {
       final items = await repo.checklist('ven_cafe_atlas');
       expect(items.firstWhere((i) => i.featureId == 'door_clearance').status,
           ChecklistStatus.resolved);
+      // Recognition is issued by a moderator, scoped to verified checks.
+      expect(await repo.recognition('ven_cafe_atlas'), isNull);
+      await repo.issueRecognition(
+          moderatorId: DemoAccounts.moderator,
+          venueId: 'ven_cafe_atlas',
+          scope: ['step_free_entrance', 'door_clearance'],
+          reason: 'Both checks verified');
       final rec = await repo.recognition('ven_cafe_atlas');
       expect(rec!.criteria.map((f) => f.featureId), contains('door_clearance'));
+      expect(
+          () => repo.issueRecognition(
+              moderatorId: DemoAccounts.moderator,
+              venueId: 'ven_cafe_atlas',
+              scope: ['ramp'],
+              reason: 'Ramp is not verified'),
+          throwsA(isA<ApiError>()));
+      await repo.revokeRecognition(
+          moderatorId: DemoAccounts.moderator,
+          recognitionId: rec.id!,
+          reason: 'Test');
+      expect(await repo.recognition('ven_cafe_atlas'), isNull);
     });
 
     test('a moderator decision needs a reason', () async {
@@ -226,5 +245,28 @@ void main() {
       expect(door.guidelineId, 'G01');
       expect(door.priority, ChecklistPriority.criticalGap);
     });
+  });
+
+  test('a review stays pending until a moderator publishes it', () async {
+    final repo = FixtureRepository(latency: Duration.zero);
+    final before = (await repo.venue('ven_le_jardin')).rating.count;
+    final r = await repo.submitReview(
+        venueId: 'ven_le_jardin',
+        rating: 4,
+        text: 'Bien',
+        visitDate: DateTime(2026, 12, 10));
+    expect((await repo.venue('ven_le_jardin')).rating.count, before);
+    final pending = await repo.pendingEvidence(DemoAccounts.moderator);
+    expect(pending.where((p) => p.kind == 'review'), hasLength(1));
+    await repo.moderateReview(
+        moderatorId: DemoAccounts.moderator,
+        reviewId: r.id,
+        publish: true,
+        reason: 'Respectful');
+    expect((await repo.venue('ven_le_jardin')).rating.count, before + 1);
+    expect(
+        (await repo.pendingEvidence(DemoAccounts.moderator))
+            .where((p) => p.kind == 'review'),
+        isEmpty);
   });
 }
