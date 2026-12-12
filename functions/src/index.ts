@@ -9,6 +9,10 @@ import { initializeApp } from 'firebase-admin/app';
 import { getStorage } from 'firebase-admin/storage';
 import { createAi, loadRegistry, SECTIONS, type ImageInput, type ProfileNeed, type Section } from './ai/index.js';
 import { appError, withEnvelope } from './common/errors.js';
+import { obj, id, optId, mediaIdOf, optString } from './common/input.js';
+import { requireCaller, requireModerator } from './common/auth.js';
+import { parseMeasurement, parseModeration } from './evidence/rules.js';
+import { checkCanSubmit, findInspection, getVenue, listPending, moderate, saveInspection, saveMeasurement } from './evidence/store.js';
 import { findMatches as runMatching, type MatchQuery, type NeedInput } from './matching/engine.js';
 import { loadVenues } from './venues/source.js';
 
@@ -24,35 +28,9 @@ const GEMINI_API_KEY = defineSecret('GEMINI_API_KEY');
 let ai: ReturnType<typeof createAi> | undefined;
 const getAi = () => (ai ??= createAi()); // lazily, once the secret is in process.env
 
-const ID_RE = /^[A-Za-z0-9_-]{1,128}$/;
-// Storage file name: an id plus an optional image extension (abc123 or abc123.jpg). No other dots, so no "../".
-const MEDIA_ID_RE = /^[A-Za-z0-9_-]{1,128}(\.(jpg|jpeg|png|webp|heic))?$/i;
 const MAX_QUERY_CHARS = 500;
 
 // ------------------------------------------------------------ input helpers
-
-function obj(data: unknown): Record<string, unknown> {
-  if (!data || typeof data !== 'object' || Array.isArray(data)) throw appError('INVALID_ARGUMENT', 'Request body must be an object');
-  return data as Record<string, unknown>;
-}
-
-function id(v: unknown, field: string): string {
-  if (typeof v !== 'string' || !ID_RE.test(v)) throw appError('INVALID_ARGUMENT', `${field} must be an id ([A-Za-z0-9_-], max 128)`);
-  return v;
-}
-
-function mediaIdOf(v: unknown): string {
-  if (typeof v !== 'string' || !MEDIA_ID_RE.test(v)) {
-    throw appError('INVALID_ARGUMENT', 'mediaId must be an id with an optional image extension (e.g. abc123.jpg)');
-  }
-  return v;
-}
-
-function optString(v: unknown, field: string): string | null {
-  if (v === undefined || v === null || v === '') return null;
-  if (typeof v !== 'string') throw appError('INVALID_ARGUMENT', `${field} must be a string`);
-  return v;
-}
 
 function profile(v: unknown): ProfileNeed[] {
   if (v === undefined || v === null) return [];
@@ -101,19 +79,20 @@ export const parseSearch = onCall(
 
 /**
  * inspectContribution: photo (mediaId) and/or review -> candidate observations,
- * evidence gaps and follow-up requests. Everything returned is a proposal
- * (status "pending"); nothing here changes verified venue state.
+ * evidence gaps and follow-up requests. Saved as pending observations and open
+ * requests (with ids, for submitMeasurement's requestId); verified venue state
+ * never changes here.
  *
- * Input: { venueId, section, reviewText?, mediaId? }
+ * Input: { venueId, section, reviewText?, mediaId?, idempotencyKey? }
  *   mediaId = file name the app uploaded to Storage at media/{uid}/{mediaId},
  *   with or without an image extension (abc123 or abc123.jpg).
- * TODO(BE-04): role check (venue owner or citizen), write pending observations
- * + modelVersion/promptVersion to Firestore.
+ *   idempotencyKey: a UUID per submission; a repeat returns the first result (no second AI call).
+ * Who: any signed-in user; an owner account only for its own venue.
  */
 export const inspectContribution = onCall(
   { secrets: [GEMINI_API_KEY], timeoutSeconds: 60, memory: '512MiB' },
   withEnvelope(async (req: CallableRequest) => {
-    if (!req.auth) throw appError('UNAUTHENTICATED', 'Sign in to submit evidence');
+    const caller = requireCaller(req, 'Sign in to submit evidence');
     const d = obj(req.data);
     const venueId = id(d.venueId, 'venueId');
     if (typeof d.section !== 'string' || !SECTIONS.includes(d.section as Section)) {
@@ -123,10 +102,67 @@ export const inspectContribution = onCall(
     const reviewText = optString(d.reviewText, 'reviewText');
     const mediaId = d.mediaId === undefined || d.mediaId === null ? null : mediaIdOf(d.mediaId);
     if (!reviewText && !mediaId) throw appError('INVALID_ARGUMENT', 'Send a photo (mediaId), a review, or both');
+    const key = optId(d.idempotencyKey, 'idempotencyKey');
 
-    const image = mediaId ? await loadImage(req.auth.uid, mediaId) : null;
-    return getAi().inspectContribution({ venueId, section, reviewText, image, mediaId });
+    const repeat = await findInspection(caller, key);
+    if (repeat) return repeat;
+    checkCanSubmit(caller, await getVenue(venueId));
+
+    const image = mediaId ? await loadImage(caller.uid, mediaId) : null;
+    const result = await getAi().inspectContribution({ venueId, section, reviewText, image, mediaId });
+    return saveInspection(caller, result, reviewText, key);
   }),
+);
+
+// ------------------------------------------------------------ evidence and moderation
+
+/**
+ * submitMeasurement: a measured value (e.g. door clear width 82 cm, tape
+ * measure, date) -> one pending observation. Never sets verified state.
+ *
+ * Input: { venueId, featureId, value, unit, measuredAt, method, requestId?, note?, idempotencyKey? }
+ *   numeric features: value number + the registry unit; other features: value true/false.
+ *   method: tape_measure | count | visit | photo. requestId: the follow-up request it answers.
+ * Who: any signed-in user; an owner account only for its own venue.
+ */
+export const submitMeasurement = onCall(
+  { timeoutSeconds: 30 },
+  withEnvelope(async (req: CallableRequest) => {
+    const caller = requireCaller(req, 'Sign in to submit a measurement');
+    const m = parseMeasurement(obj(req.data), getRegistry(), new Date());
+    checkCanSubmit(caller, await getVenue(m.venueId));
+    return saveMeasurement(caller, m);
+  }),
+);
+
+/**
+ * listPendingEvidence: moderator only. Pending observations, oldest first, with
+ * the venue name, the feature's current state and the photo's Storage path.
+ * Input: { venueId?, limit? (default 50, max 200) }
+ */
+export const listPendingEvidence = onCall(
+  { timeoutSeconds: 30 },
+  withEnvelope(async (req: CallableRequest) => {
+    requireModerator(req);
+    const d = req.data == null ? {} : obj(req.data);
+    const limit = typeof d.limit === 'number' && d.limit > 0 ? Math.min(Math.floor(d.limit), 200) : 50;
+    const items = await listPending(optId(d.venueId, 'venueId'), limit);
+    return { items, count: items.length };
+  }),
+);
+
+/**
+ * moderateObservation: moderator only, never on their own submission or venue.
+ * approve -> feature state verified (with reviewedAt, validUntil, reviewer),
+ * publicSummary recomputed, audit event written, all in one transaction.
+ * reject -> observation rejected + audit event; feature state unchanged.
+ *
+ * Input: { observationId, decision: "approve" | "reject", reason, value?, unit? }
+ *   value/unit: optional correction (e.g. the moderator re-measured 81 cm).
+ */
+export const moderateObservation = onCall(
+  { timeoutSeconds: 30 },
+  withEnvelope(async (req: CallableRequest) => moderate(requireModerator(req), parseModeration(obj(req.data)), getRegistry())),
 );
 
 // ------------------------------------------------------------ matching

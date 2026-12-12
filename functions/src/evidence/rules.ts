@@ -1,0 +1,194 @@
+// Evidence rules (BE-04), pure: no Firestore, `now` passed in.
+//
+// Everything a person or the AI submits is an observation with status
+// "pending". Only a moderator turns one into feature state, never on their own
+// submission or their own venue. Verified state always carries reviewedAt and
+// validUntil (freshness), so it turns stale on its own.
+import type { FeatureDef, Registry } from '../ai/registry.js';
+import { appError } from '../common/errors.js';
+import { optDate, optString, optId, id } from '../common/input.js';
+import type { Role } from '../common/auth.js';
+
+export type SourceType = 'photo' | 'review' | 'measurement';
+export type ObservationStatus = 'pending' | 'approved' | 'rejected';
+export const METHODS = ['tape_measure', 'count', 'visit', 'photo'] as const;
+export type Method = (typeof METHODS)[number];
+
+export interface ObservationDoc {
+  venueId: string;
+  featureId: string;
+  sourceType: SourceType;
+  status: ObservationStatus;
+  value: number | boolean | string | null;
+  unit: string | null;
+  submittedBy: string;
+  submitterRole: Role;
+  createdAt: string;
+  /** When the evidence was captured (photo/review time, or the measurement date). */
+  capturedAt: string;
+  section?: string | null;
+  observation?: string | null;
+  polarity?: 'positive' | 'negative' | 'uncertain' | null;
+  quote?: string | null;
+  visibleCue?: string | null;
+  mediaId?: string | null;
+  requestId?: string | null;
+  method?: Method | null;
+  note?: string | null;
+  inspectionId?: string | null;
+  modelVersion?: string | null;
+  promptVersion?: string | null;
+  inferenceMode?: string | null;
+  reviewedBy?: string | null;
+  reviewedAt?: string | null;
+  decisionReason?: string | null;
+}
+
+export interface FeatureUpdate {
+  state: 'verified_available' | 'verified_unavailable' | 'user_reported';
+  value: number | boolean | string | null;
+  unit: string | null;
+  sourceType: SourceType;
+  method: string | null;
+  capturedAt: string;
+  reviewedAt: string;
+  validUntil: string | null;
+}
+
+// ------------------------------------------------------------ measurement input
+
+export interface MeasurementInput {
+  venueId: string;
+  featureId: string;
+  value: number | boolean;
+  unit: string | null;
+  measuredAt: string;
+  method: Method;
+  requestId: string | null;
+  note: string | null;
+  idempotencyKey: string | null;
+}
+
+export function parseMeasurement(d: Record<string, unknown>, reg: Registry, now: Date): MeasurementInput {
+  const venueId = id(d.venueId, 'venueId');
+  const def = typeof d.featureId === 'string' ? reg.feature(d.featureId) : undefined;
+  if (!def) throw appError('INVALID_FEATURE_ID', 'featureId is not in the feature registry');
+  if (def.preferenceOnly) throw appError('INVALID_ARGUMENT', `${def.id} is a dated preference, not a measurement: submit it as a review`);
+
+  let value: number | boolean;
+  let unit: string | null = null;
+  if (def.type === 'numeric') {
+    if (typeof d.value !== 'number' || !Number.isFinite(d.value) || d.value < 0 || d.value > 10000) {
+      throw appError('INVALID_ARGUMENT', `${def.id} needs a number in ${def.unit}`);
+    }
+    if (d.unit !== def.unit) throw appError('INVALID_ARGUMENT', `${def.id} is measured in ${def.unit}; send unit "${def.unit}"`);
+    value = d.value;
+    unit = def.unit;
+  } else {
+    if (typeof d.value !== 'boolean') throw appError('INVALID_ARGUMENT', `${def.id} needs true (present) or false (absent)`);
+    value = d.value;
+  }
+
+  if (!METHODS.includes(d.method as Method)) throw appError('INVALID_ARGUMENT', `method must be one of ${METHODS.join(', ')}`);
+  const measuredAt = optDate(d.measuredAt, 'measuredAt');
+  if (!measuredAt) throw appError('INVALID_ARGUMENT', 'measuredAt is required (when the measurement was taken)');
+  if (new Date(measuredAt).getTime() > now.getTime() + 24 * 3600 * 1000) throw appError('INVALID_ARGUMENT', 'measuredAt is in the future');
+
+  return {
+    venueId,
+    featureId: def.id,
+    value,
+    unit,
+    measuredAt,
+    method: d.method as Method,
+    requestId: optId(d.requestId, 'requestId'),
+    note: optString(d.note, 'note', 500),
+    idempotencyKey: optId(d.idempotencyKey, 'idempotencyKey'),
+  };
+}
+
+// ------------------------------------------------------------ moderation
+
+export interface ModerationInput {
+  observationId: string;
+  decision: 'approve' | 'reject';
+  reason: string;
+  /** Optional corrected value (e.g. the moderator re-measured). */
+  value: number | boolean | string | null;
+  unit: string | null;
+}
+
+export function parseModeration(d: Record<string, unknown>): ModerationInput {
+  const observationId = id(d.observationId, 'observationId');
+  if (d.decision !== 'approve' && d.decision !== 'reject') throw appError('INVALID_ARGUMENT', 'decision must be approve or reject');
+  const reason = optString(d.reason, 'reason', 500);
+  if (!reason || !reason.trim()) throw appError('INVALID_ARGUMENT', 'reason is required (recorded in the audit trail)');
+  const v = d.value;
+  if (v !== undefined && v !== null && typeof v !== 'number' && typeof v !== 'boolean' && typeof v !== 'string') {
+    throw appError('INVALID_ARGUMENT', 'value must be a number, true/false or a short text');
+  }
+  return {
+    observationId,
+    decision: d.decision,
+    reason: reason.trim(),
+    value: (v as ModerationInput['value']) ?? null,
+    unit: optString(d.unit, 'unit', 20),
+  };
+}
+
+/**
+ * Independence check: the moderator may not decide on evidence they submitted
+ * or on a venue they own. Already-decided evidence cannot be decided again.
+ */
+export function checkCanModerate(obs: ObservationDoc, venueOwnerId: string | null, moderatorUid: string): void {
+  if (obs.submittedBy === moderatorUid) throw appError('PERMISSION_DENIED', 'You cannot moderate evidence you submitted');
+  if (venueOwnerId && venueOwnerId === moderatorUid) throw appError('PERMISSION_DENIED', 'You cannot moderate evidence for a venue you own');
+  if (obs.status !== 'pending') throw appError('CONFLICT', `This evidence was already ${obs.status}`);
+}
+
+const addDays = (d: Date, days: number) => new Date(d.getTime() + days * 86400000).toISOString().slice(0, 10);
+
+/** The feature state an approval produces. Throws when the evidence cannot establish it. */
+export function decideApproval(
+  obs: ObservationDoc, def: FeatureDef, input: Pick<ModerationInput, 'value' | 'unit'>, now: Date, freshnessDays: number,
+): FeatureUpdate {
+  const base = {
+    sourceType: obs.sourceType,
+    method: obs.method ?? (obs.sourceType === 'measurement' ? null : obs.sourceType),
+    capturedAt: obs.capturedAt,
+    reviewedAt: now.toISOString(),
+  };
+
+  // quiet_hours: a moderator can accept a dated report, never "verify" quietness.
+  if (def.preferenceOnly) {
+    const value = typeof input.value === 'string' ? input.value
+      : typeof obs.value === 'string' ? obs.value
+        : obs.polarity === 'negative' ? 'busy' : obs.polarity === 'positive' ? 'quiet' : null;
+    if (value === null) throw appError('INVALID_ARGUMENT', `Approving ${def.id} needs a value (quiet or busy)`);
+    return { ...base, state: 'user_reported', value, unit: null, validUntil: null };
+  }
+
+  if (def.type === 'numeric') {
+    const value = input.value ?? obs.value;
+    if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
+      throw appError('INVALID_ARGUMENT', `Approving ${def.id} needs a measured value in ${def.unit}: send value, or reject and request a measurement`);
+    }
+    const unit = input.unit ?? obs.unit ?? def.unit;
+    if (unit !== def.unit) throw appError('INVALID_ARGUMENT', `${def.id} is measured in ${def.unit}, not ${unit}`);
+    return { ...base, state: 'verified_available', value, unit, validUntil: addDays(now, freshnessDays) };
+  }
+
+  // boolean / composite: present (true) or absent (false).
+  if (input.value !== null && typeof input.value !== 'boolean') throw appError('INVALID_ARGUMENT', `${def.id} takes true or false`);
+  const value = typeof input.value === 'boolean' ? input.value
+    : typeof obs.value === 'boolean' ? obs.value
+      : obs.polarity === 'positive' ? true : obs.polarity === 'negative' ? false : null;
+  if (value === null) throw appError('INVALID_ARGUMENT', `This evidence is uncertain: send value true or false to approve ${def.id}`);
+  return {
+    ...base,
+    state: value ? 'verified_available' : 'verified_unavailable',
+    value,
+    unit: null,
+    validUntil: addDays(now, freshnessDays),
+  };
+}
