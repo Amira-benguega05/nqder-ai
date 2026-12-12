@@ -179,8 +179,10 @@ function evaluateNeed(need: MergedNeed, f: VenueFeature | undefined, now: Date, 
   // never enough to pass an essential (they are never essential, see mergeNeeds).
   if (opts.preferenceOnly.includes(need.feature_id)) {
     const usable = state === 'user_reported' || state === 'verified_available';
-    if (usable && typeof need.value === 'string' && f?.value === need.value) return r('pass', 'preference_reported');
-    if (usable && f?.value != null && f.value !== need.value) return r('fail', 'preference_not_met');
+    // value true means "the usual good value": quiet for quiet_hours.
+    const wanted = need.value === true ? 'quiet' : need.value;
+    if (usable && typeof wanted === 'string' && f?.value === wanted) return r('pass', 'preference_reported');
+    if (usable && f?.value != null && f.value !== wanted) return r('fail', 'preference_not_met');
     return r('unknown', state === 'stale' ? 'stale' : 'unknown');
   }
 

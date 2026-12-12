@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { HttpsError } from 'firebase-functions/v2/https';
 import { loadRegistry } from '../src/ai/registry.js';
-import { parseMeasurement, parseModeration, checkCanModerate, decideApproval, type ObservationDoc } from '../src/evidence/rules.js';
+import { parseMeasurement, parseModeration, parseWithdraw, checkCanWithdraw, checkCanModerate, decideApproval, type ObservationDoc } from '../src/evidence/rules.js';
 import { evaluateVenue, type VenueFeature } from '../src/matching/engine.js';
 
 const reg = loadRegistry();
@@ -106,4 +106,18 @@ test('demo story: approved 82 cm moves Café Atlas from needs_confirmation to A 
   const after = before.map((f) => (f.featureId === 'door_clearance' ? { featureId: 'door_clearance', ...u } : f));
   assert.equal(evaluateVenue(venue(after), q(75), NOW).state, 'matches');
   assert.equal(evaluateVenue(venue(after), q(90), NOW).state, 'incompatible');
+});
+
+test('measurement: optional photo of the tape (mediaId with extension); bad names rejected', () => {
+  assert.equal(parseMeasurement({ ...measurement, mediaId: 'tape_82.jpg' }, reg, NOW).mediaId, 'tape_82.jpg');
+  assert.equal(parseMeasurement(measurement, reg, NOW).mediaId, null);
+  assert.equal(code(() => parseMeasurement({ ...measurement, mediaId: '../x.jpg' }, reg, NOW)), 'INVALID_ARGUMENT');
+});
+
+test('withdraw: submitter only, pending only, 1-50 ids', () => {
+  assert.deepEqual(parseWithdraw({ observationIds: ['a', 'a', 'b'] }).observationIds, ['a', 'b']);
+  assert.equal(code(() => parseWithdraw({ observationIds: [] })), 'INVALID_ARGUMENT');
+  assert.equal(code(() => checkCanWithdraw(obs(), 'demo_owner')), 'NO_ERROR');
+  assert.equal(code(() => checkCanWithdraw(obs(), 'demo_citizen')), 'PERMISSION_DENIED');
+  assert.equal(code(() => checkCanWithdraw(obs({ status: 'approved' }), 'demo_owner')), 'CONFLICT');
 });

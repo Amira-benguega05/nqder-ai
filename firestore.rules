@@ -33,8 +33,14 @@ service cloud.firestore {
         || (request.auth != null && resource.data.authorUid == request.auth.uid);
     }
 
+    // Your own profile: role mirror and `owns` (the venues you own), so the
+    // owner app can find its venue. Written by the server only.
+    match /users/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+    }
+
     // Everything else (observations, media, improvements, recognitions,
-    // audit_events, users) stays server-only until its endpoint defines access.
+    // audit_events) stays server-only until its endpoint defines access.
     match /{document=**} {
       allow read, write: if false;
     }
