@@ -14,6 +14,8 @@ StatusStyle priorityStyle(ChecklistPriority p) => switch (p) {
         const StatusStyle(Tokens.noFg, Tokens.noBg, AppIcons.blocked),
       ChecklistPriority.criticalGap =>
         const StatusStyle(Tokens.waitFg, Tokens.waitBg, AppIcons.priority),
+      ChecklistPriority.evidenceGap =>
+        const StatusStyle(Tokens.waitFg, Tokens.waitBg, AppIcons.help),
       ChecklistPriority.preferred =>
         const StatusStyle(Tokens.unkFg, Tokens.unkBg, AppIcons.trendUp),
     };
@@ -139,11 +141,19 @@ class _Labeled extends StatelessWidget {
   }
 }
 
-/// Features measured in cm get a measurement form; others a photo.
+/// Numeric features (door width, steps...) get a measurement form; others
+/// are answered with a photo.
 String evidenceKindFor(BuildContext context, String featureId) {
   final f =
       AppScope.of(context).registry.features.where((f) => f.id == featureId);
-  return f.isNotEmpty && f.first.unit == 'cm' ? 'measurement' : 'photo';
+  return f.isNotEmpty && f.first.type == 'numeric' ? 'measurement' : 'photo';
+}
+
+/// The registry unit of a feature (cm, steps), cm when none.
+String unitFor(BuildContext context, String featureId) {
+  final f =
+      AppScope.of(context).registry.features.where((f) => f.id == featureId);
+  return f.isNotEmpty ? (f.first.unit ?? 'cm') : 'cm';
 }
 
 /// Shared helper so both the home preview and the full plan open the same

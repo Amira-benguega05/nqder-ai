@@ -44,6 +44,10 @@ class _FindingsScreenState extends State<FindingsScreen> {
         ownerId: DemoAccounts.owner,
         venueId: widget.venue.id,
         observations: kept,
+        discarded: [
+          for (var i = 0; i < _keep.length; i++)
+            if (!_keep[i]) widget.result.observations[i],
+        ],
       );
       scope.changes.bump();
       if (!mounted) return;
@@ -96,11 +100,17 @@ class _FindingsScreenState extends State<FindingsScreen> {
               text: s.aiLabel,
               fg: Tokens.waitFg,
               bg: Tokens.waitBg),
-          if (r.recorded) ...[
+          if (r.recorded || r.mode != 'live') ...[
             const SizedBox(height: 8),
             _Banner(
               icon: AppIcons.demo,
-              text: '${s.recordedBadge} (${r.modelVersion})',
+              text: r.mode == 'mock' && r.modelVersion == 'fixture-v1'
+                  ? '${s.recordedBadge} (${r.modelVersion})'
+                  : s.aiModeBadge(
+                      r.mode,
+                      r.recordedAt == null
+                          ? null
+                          : formatDate(r.recordedAt!, s.lang)),
               fg: Tokens.unkFg,
               bg: Tokens.unkBg,
             ),
@@ -132,7 +142,13 @@ class _FindingsScreenState extends State<FindingsScreen> {
                       builder: (_) => FollowUpScreen(
                         venue: widget.venue,
                         featureId: req.featureId,
-                        kind: req.kind,
+                        requestId: req.id,
+                        // Only numeric features take a measured value on the
+                        // server; others (e.g. ramp) are answered with a photo.
+                        kind: req.kind == 'measurement' &&
+                                _numeric(context, req.featureId)
+                            ? 'measurement'
+                            : 'photo',
                         instruction: req.instruction,
                         unit: req.unit ?? 'cm',
                       ),
@@ -146,6 +162,13 @@ class _FindingsScreenState extends State<FindingsScreen> {
               const SizedBox(height: 10),
             ],
           ],
+          if (r.unsupported.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            Text(s.unsupportedTopics,
+                style: t.labelMedium?.copyWith(color: Tokens.inkSoft)),
+            const SizedBox(height: 6),
+            Text(r.unsupported.join(s.sep), style: t.bodyMedium),
+          ],
           if (_error != null) ...[
             const SizedBox(height: 12),
             Semantics(
@@ -158,6 +181,12 @@ class _FindingsScreenState extends State<FindingsScreen> {
       ),
     );
   }
+}
+
+bool _numeric(BuildContext context, String featureId) {
+  final f =
+      AppScope.of(context).registry.features.where((f) => f.id == featureId);
+  return f.isNotEmpty && f.first.type == 'numeric';
 }
 
 class _Banner extends StatelessWidget {
@@ -237,7 +266,7 @@ class _ObservationCard extends StatelessWidget {
             const SizedBox(height: 6),
             Text(scope.registry.featureLabel(obs.featureId, s.lang),
                 style: t.titleMedium),
-            Text(s.obsLabel(obs.observation),
+            Text(s.observationLabel(obs),
                 style: t.bodyLarge?.copyWith(fontSize: 16)),
             if (obs.quote != null) ...[
               const SizedBox(height: 8),
@@ -254,6 +283,10 @@ class _ObservationCard extends StatelessWidget {
             if (uncertainty.isNotEmpty) ...[
               const SizedBox(height: 8),
               Text('${s.notEstablished}: $uncertainty', style: t.bodyMedium),
+            ],
+            if (obs.cue != null && obs.cue!.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text('${s.seenOnPhoto}: ${obs.cue}', style: t.bodyMedium),
             ],
             if (!kept) ...[
               const SizedBox(height: 6),

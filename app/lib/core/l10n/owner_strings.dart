@@ -68,7 +68,17 @@ extension OwnerStrings on S {
   String get aiLabel => tr('aiLabel');
   String get recordedBadge => tr('recordedBadge');
   String obsSource(String source) => tr('obsSource_$source');
+
+  /// Known labels are translated; anything else the live AI returns falls
+  /// back to a sentence built from its source and polarity.
+  String observationLabel(Observation o) => has('obs_${o.observation}')
+      ? tr('obs_${o.observation}')
+      : tr('obsPol_${o.source == 'photo' ? 'photo' : 'review'}_${o.polarity}');
   String obsLabel(String observation) => tr('obs_$observation');
+  String aiModeBadge(String mode, String? date) =>
+      tr('aiMode_$mode').replaceAll('{d}', date ?? '');
+  String get seenOnPhoto => tr('seenOnPhoto');
+  String get unsupportedTopics => tr('unsupportedTopics');
   String get notEstablished => tr('notEstablished');
   String get keepFinding => tr('keepFinding');
   String get discardFinding => tr('discardFinding');
@@ -121,6 +131,11 @@ extension OwnerStrings on S {
   String evidenceKind(String kind) => tr('kind_$kind');
   String get photoAttached => tr('photoAttached');
   String get selfReviewError => tr('selfReviewError');
+  String get presenceLabel => tr('presenceLabel');
+  String get valuePresent => tr('valuePresent');
+  String get valueAbsent => tr('valueAbsent');
+  String get presenceRequired => tr('presenceRequired');
+  String get valueRequired => tr('valueRequired');
 }
 
 const ownerStrings = <String, Map<String, String>>{
@@ -413,6 +428,87 @@ const ownerStrings = <String, Map<String, String>>{
     'ar': 'في نصك',
     'en': 'In your text'
   },
+  'obs_steps_visible': {
+    'fr': 'Marches visibles',
+    'ar': 'درجات ظاهرة',
+    'en': 'Visible steps'
+  },
+  'obs_ramp_visible': {
+    'fr': 'Rampe visible',
+    'ar': 'منحدر ظاهر',
+    'en': 'Visible ramp'
+  },
+  'obs_reported_ramp': {
+    'fr': 'Rampe signalée',
+    'ar': 'منحدر مُبلغ عنه',
+    'en': 'Ramp reported'
+  },
+  'obs_reported_quiet_time': {
+    'fr': 'Moment calme signalé',
+    'ar': 'وقت هادئ مُبلغ عنه',
+    'en': 'Quiet time reported'
+  },
+  'obsPol_photo_positive': {
+    'fr': 'Visible sur la photo',
+    'ar': 'ظاهر في الصورة',
+    'en': 'Visible on the photo'
+  },
+  'obsPol_photo_negative': {
+    'fr': 'Obstacle visible sur la photo',
+    'ar': 'عائق ظاهر في الصورة',
+    'en': 'Barrier visible on the photo'
+  },
+  'obsPol_photo_uncertain': {
+    'fr': 'Pas clair sur la photo',
+    'ar': 'غير واضح في الصورة',
+    'en': 'Not clear on the photo'
+  },
+  'obsPol_review_positive': {
+    'fr': 'Signalé présent',
+    'ar': 'أُبلغ عن وجوده',
+    'en': 'Reported present'
+  },
+  'obsPol_review_negative': {
+    'fr': 'Signalé comme obstacle',
+    'ar': 'أُبلغ عنه كعائق',
+    'en': 'Reported as a barrier'
+  },
+  'obsPol_review_uncertain': {
+    'fr': 'Signalé, à préciser',
+    'ar': 'مُبلغ عنه، يحتاج توضيحاً',
+    'en': 'Reported, needs detail'
+  },
+  'aiMode_live': {
+    'fr': 'Analyse de l’IA en direct',
+    'ar': 'تحليل مباشر بالذكاء الاصطناعي',
+    'en': 'Live AI analysis'
+  },
+  'aiMode_recorded': {
+    'fr': 'Réponse de l’IA enregistrée le {d}, rejouée (service indisponible)',
+    'ar':
+        'رد مسجل من الذكاء الاصطناعي بتاريخ {d}، أعيد تشغيله (الخدمة غير متاحة)',
+    'en': 'AI answer recorded on {d}, replayed (service unavailable)',
+  },
+  'aiMode_mock': {
+    'fr': 'Réponse de démonstration, IA non connectée',
+    'ar': 'رد تجريبي، الذكاء الاصطناعي غير متصل',
+    'en': 'Demo response, AI not connected',
+  },
+  'aiMode_fallback': {
+    'fr': 'Règles par mots-clés, sans IA (service indisponible)',
+    'ar': 'قواعد بالكلمات المفتاحية، بدون ذكاء اصطناعي (الخدمة غير متاحة)',
+    'en': 'Keyword rules, no AI (service unavailable)',
+  },
+  'seenOnPhoto': {
+    'fr': 'Sur la photo',
+    'ar': 'في الصورة',
+    'en': 'On the photo'
+  },
+  'unsupportedTopics': {
+    'fr': 'Mentionné mais pas encore suivi par Nqder',
+    'ar': 'مذكور لكن لا يتابعه Nqder بعد',
+    'en': 'Mentioned but not tracked by Nqder yet',
+  },
   'obs_ramp_candidate': {
     'fr': 'Rampe possible',
     'ar': 'منحدر محتمل',
@@ -535,6 +631,11 @@ const ownerStrings = <String, Map<String, String>>{
     'ar': 'دليل حرج ناقص',
     'en': 'Critical evidence gap'
   },
+  'prio_evidenceGap': {
+    'fr': 'Preuve manquante',
+    'ar': 'دليل ناقص',
+    'en': 'Evidence gap'
+  },
   'prio_preferred': {
     'fr': 'Amélioration souhaitée',
     'ar': 'تحسين مرغوب',
@@ -652,6 +753,23 @@ const ownerStrings = <String, Map<String, String>>{
     'fr': 'Photo jointe',
     'ar': 'صورة مرفقة',
     'en': 'Photo attached'
+  },
+  'presenceLabel': {
+    'fr': 'Ce que montre la preuve',
+    'ar': 'ما يُظهره الدليل',
+    'en': 'What the evidence shows'
+  },
+  'valuePresent': {'fr': 'Présent', 'ar': 'موجود', 'en': 'Present'},
+  'valueAbsent': {'fr': 'Absent', 'ar': 'غير موجود', 'en': 'Absent'},
+  'presenceRequired': {
+    'fr': 'Choisissez présent ou absent pour approuver.',
+    'ar': 'اختر موجود أو غير موجود للموافقة.',
+    'en': 'Choose present or absent to approve.',
+  },
+  'valueRequired': {
+    'fr': 'Indiquez la valeur mesurée pour approuver.',
+    'ar': 'أدخل القيمة المقاسة للموافقة.',
+    'en': 'Enter the measured value to approve.',
   },
   'selfReviewError': {
     'fr': 'Vous ne pouvez pas vérifier votre propre envoi.',

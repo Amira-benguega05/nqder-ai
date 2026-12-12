@@ -92,15 +92,22 @@ Three ways to run:
 | Emulators | `flutter run --dart-define=USE_EMULATORS=true` (Android emulator: add `--dart-define=EMULATOR_HOST=10.0.2.2`) | Firebase Auth and Functions emulators (`firebase emulators:start --only auth,functions`). |
 | Real project | `flutter run --dart-define-from-file=firebase_config.json` | Copy `firebase_config.example.json` to `firebase_config.json` (git-ignored) and fill it from the Firebase console. |
 
-What goes to the server today:
+What goes to the server (Firebase mode):
 
-- `parseSearch` (the AI) when Firebase is on.
-- `findMatches` only with `REMOTE_MATCHING=true`. It stays local by default
-  because moderation still runs on local data: until BE-04 stores verified
-  evidence (VENUE_SOURCE=firestore), the server would not see a moderator's
-  approval and the demo story would not update.
-- Owner and moderator actions still use local demo data until their
-  callables exist.
+- Search: `parseSearch`, `findMatches` (`REMOTE_MATCHING=false` keeps matching local).
+- Venues and published reviews: Firestore `venues/{id}` (publicSummary) and `reviews`.
+- Owner: their venues from `users/{uid}.owns`; `inspectContribution` (photo uploaded
+  first to `media/{uid}/{mediaId}`); findings marked wrong are dropped with
+  `withdrawObservations`; `submitMeasurement` (with `requestId` and an optional photo);
+  `getImprovementPlan`.
+- Moderator: `listPendingEvidence` (with the photo), `moderateObservation`.
+- Still local: writing a citizen review and "ask the venue" (no callable yet).
+
+End-to-end check on the emulators (from the repo root, with the functions built):
+`firebase emulators:start`, then in `functions/`: `npm run seed && npm run demo:accounts`,
+then `flutter run -d chrome --dart-define=USE_EMULATORS=true`. Demo accounts:
+`owner@nqder.test`, `moderator@nqder.test` (password: `DEMO_PASSWORD`, see
+`functions/.env.example`).
 
 `test/backend_contract_test.dart` checks the app against a real
 `findMatches` response from the emulator.

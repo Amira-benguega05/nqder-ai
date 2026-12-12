@@ -56,4 +56,50 @@ void main() {
     expect(quiet.essential, isFalse);
     expect(quiet.outcome, ReasonOutcome.pass);
   });
+
+  test('inspectContribution response maps to findings and requests', () {
+    final raw = jsonDecode(
+            File('test/fixtures/inspect_response.json').readAsStringSync())
+        as Map<String, dynamic>;
+    // The server adds ids to each finding and request (BE-04).
+    raw['observations'] = [
+      for (final (i, o) in (raw['observations'] as List).indexed)
+        {...o as Map, 'id': 'obs$i'}
+    ];
+    raw['requests'] = [
+      for (final (i, r) in (raw['requests'] as List).indexed)
+        {...r as Map, 'id': 'req$i'}
+    ];
+    final r = RemoteRepository.inspectionFromJson(raw);
+    expect(r.observations.first.id, 'obs0');
+    expect(r.observations.first.quote, 'Kayen ramp f lmedkhal');
+    expect(r.requests.first.id, 'req0');
+    expect(r.requests.first.kind, 'measurement');
+    expect(r.requests.first.instruction['fr'], isNotEmpty);
+    expect(r.mode, 'mock');
+    expect(r.recorded, isTrue);
+  });
+
+  test('a Firestore venue with no published review still loads', () {
+    final v = RemoteRepository.venueFromDoc('ven_x', {
+      'name': 'X',
+      'type': 'cafe',
+      'areaId': 'hydra',
+      'isSynthetic': true,
+      'publicSummary': {
+        'features': [
+          {
+            'featureId': 'door_clearance',
+            'state': 'verified_available',
+            'value': 82,
+            'unit': 'cm'
+          }
+        ],
+        'rating': {'mean': null, 'count': 0, 'lastVisit': null},
+      },
+    }, const []);
+    expect(v.fictional, isTrue);
+    expect(v.rating.count, 0);
+    expect(v.feature('door_clearance').value, 82);
+  });
 }

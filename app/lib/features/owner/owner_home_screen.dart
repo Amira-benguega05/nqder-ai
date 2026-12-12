@@ -75,6 +75,7 @@ class _OwnerHomeScreenState extends State<OwnerHomeScreen> {
           venue: v,
           featureId: item.featureId,
           kind: evidenceKindFor(context, item.featureId),
+          unit: unitFor(context, item.featureId),
           instruction: item.evidence,
         ),
       ),

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/data/remote_repository.dart';
+
 import '../../core/data/repository.dart';
 import '../../core/l10n/owner_strings.dart';
 import '../../core/l10n/strings.dart';
@@ -113,6 +115,26 @@ class _PendingCardState extends State<_PendingCard> {
   bool _busy = false;
   String? _error;
 
+  /// Present or absent, for yes/no features (from the finding's polarity).
+  late bool? _present = switch (widget.evidence.polarity) {
+    'positive' => true,
+    'negative' => false,
+    _ => null,
+  };
+
+  String _type(BuildContext context) {
+    final f = AppScope.of(context)
+        .registry
+        .features
+        .where((f) => f.id == widget.evidence.featureId);
+    return f.isEmpty ? 'boolean' : f.first.type;
+  }
+
+  bool _numeric(BuildContext context) => _type(context) == 'numeric';
+  bool _yesNo(BuildContext context) =>
+      widget.evidence.kind != 'measurement' &&
+      (_type(context) == 'boolean' || _type(context) == 'composite');
+
   @override
   void dispose() {
     _reason.dispose();
@@ -123,6 +145,13 @@ class _PendingCardState extends State<_PendingCard> {
   Future<void> _decide(ModerationDecision d) async {
     setState(() => _tried = true);
     if (_reason.text.trim().isEmpty) return;
+    final value = _numeric(context)
+        ? num.tryParse(_value.text.replaceAll(',', '.'))
+        : null;
+    if (d == ModerationDecision.approve) {
+      if (_numeric(context) && value == null) return;
+      if (_yesNo(context) && _present == null) return;
+    }
     final scope = AppScope.of(context);
     final s = S.of(context);
     final messenger = ScaffoldMessenger.of(context);
@@ -135,9 +164,8 @@ class _PendingCardState extends State<_PendingCard> {
         moderatorId: DemoAccounts.moderator,
         evidenceId: widget.evidence.id,
         decision: d,
-        value: widget.evidence.kind == 'measurement'
-            ? num.tryParse(_value.text.replaceAll(',', '.'))
-            : null,
+        value: value,
+        present: _yesNo(context) ? _present : null,
         reason: _reason.text.trim(),
       );
       final when = formatDate(event.timestamp, s.lang);
@@ -198,7 +226,14 @@ class _PendingCardState extends State<_PendingCard> {
           if (e.value != null)
             Text('${e.value} ${e.unit ?? ''}', style: t.headlineSmall)
           else if (e.observation != null)
-            Text(s.obsLabel(e.observation!), style: t.bodyLarge),
+            Text(
+                s.observationLabel(Observation(
+                  featureId: e.featureId,
+                  observation: e.observation!,
+                  source: e.hasPhoto ? 'photo' : 'review',
+                  polarity: e.polarity ?? 'uncertain',
+                )),
+                style: t.bodyLarge),
           const SizedBox(height: 6),
           Text(
             e.submitterRole == 'owner'
@@ -216,7 +251,58 @@ class _PendingCardState extends State<_PendingCard> {
                 style: t.bodyMedium?.copyWith(fontStyle: FontStyle.italic)),
           ],
           const SizedBox(height: 14),
-          if (e.kind == 'measurement') ...[
+          if (e.photoPath != null && scope.repository is RemoteRepository) ...[
+            ClipRRect(
+              borderRadius: BorderRadius.circular(Tokens.radiusM),
+              child: AspectRatio(
+                aspectRatio: 4 / 3,
+                child: FutureBuilder<List<int>?>(
+                  future: (scope.repository as RemoteRepository)
+                      .photoBytes(e.photoPath!),
+                  builder: (context, snap) => snap.data == null
+                      ? const ColoredBox(color: Tokens.sand)
+                      : Image.memory(Uint8List.fromList(snap.data!),
+                          fit: BoxFit.cover),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
+          if (e.quote != null && e.quote!.isNotEmpty) ...[
+            Text('“${e.quote}”',
+                style: t.bodyMedium?.copyWith(fontStyle: FontStyle.italic)),
+            const SizedBox(height: 10),
+          ],
+          if (_yesNo(context)) ...[
+            Text(s.presenceLabel,
+                style: t.labelMedium?.copyWith(color: Tokens.inkSoft)),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: Space.s,
+              children: [
+                for (final v in [true, false])
+                  ChoiceChip(
+                    label: Text(v ? s.valuePresent : s.valueAbsent),
+                    selected: _present == v,
+                    showCheckmark: false,
+                    labelStyle: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: _present == v ? Colors.white : Tokens.ink,
+                    ),
+                    onSelected: (_) => setState(() => _present = v),
+                  ),
+              ],
+            ),
+            if (_tried && _present == null)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(s.presenceRequired,
+                    style: const TextStyle(color: Tokens.noFg, fontSize: 14)),
+              ),
+            const SizedBox(height: 10),
+          ],
+          if (_numeric(context)) ...[
             TextField(
               controller: _value,
               keyboardType:
@@ -225,8 +311,14 @@ class _PendingCardState extends State<_PendingCard> {
                 FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
                 LengthLimitingTextInputFormatter(6)
               ],
+              onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
-                  labelText: s.correctedValue, suffixText: e.unit),
+                  labelText: s.correctedValue,
+                  suffixText: e.unit,
+                  errorText: _tried &&
+                          num.tryParse(_value.text.replaceAll(',', '.')) == null
+                      ? s.valueRequired
+                      : null),
             ),
             const SizedBox(height: 10),
           ],

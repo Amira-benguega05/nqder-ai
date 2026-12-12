@@ -20,6 +20,7 @@ class FollowUpScreen extends StatefulWidget {
     required this.kind,
     this.instruction = const {},
     this.unit = 'cm',
+    this.requestId,
   });
 
   final Venue venue;
@@ -27,6 +28,9 @@ class FollowUpScreen extends StatefulWidget {
   final String kind; // measurement | photo
   final Localized instruction;
   final String unit;
+
+  /// The AI's follow-up request this answers, if any.
+  final String? requestId;
 
   @override
   State<FollowUpScreen> createState() => _FollowUpScreenState();
@@ -50,13 +54,16 @@ class _FollowUpScreenState extends State<FollowUpScreen> {
     super.dispose();
   }
 
+  /// A step count can be 0; a width cannot.
+  num get _min => widget.unit == 'steps' ? 0 : 1;
+
   num? get _parsed => num.tryParse(_value.text.replaceAll(',', '.'));
 
   bool get _valid {
     if (_photo != null && !_photo!.consent) return false;
     if (_measurement) {
       final v = _parsed;
-      return v != null && v > 0 && v <= 1000;
+      return v != null && v >= _min && v <= 1000;
     }
     return _photo != null;
   }
@@ -80,17 +87,15 @@ class _FollowUpScreenState extends State<FollowUpScreen> {
           measuredOn: _date,
           note: _notes.text.trim().isEmpty ? null : _notes.text.trim(),
           photo: _photo,
+          requestId: widget.requestId,
         );
       } else {
-        await scope.repository.submitObservations(
-          ownerId: DemoAccounts.owner,
+        // A requested photo goes through the same inspection as any photo.
+        await scope.repository.inspectContribution(
           venueId: widget.venue.id,
-          observations: [
-            Observation(
-                featureId: widget.featureId,
-                observation: 'photo_added',
-                source: 'photo'),
-          ],
+          section: sectionFor(widget.featureId),
+          photo: _photo,
+          reviewText: _notes.text.trim().isEmpty ? null : _notes.text.trim(),
         );
       }
       scope.changes.bump();
@@ -170,7 +175,7 @@ class _FollowUpScreenState extends State<FollowUpScreen> {
                 labelText: s.valueLabel,
                 suffixText: widget.unit,
                 errorText: _tried &&
-                        (_parsed == null || _parsed! <= 0 || _parsed! > 1000)
+                        (_parsed == null || _parsed! < _min || _parsed! > 1000)
                     ? s.valueInvalid
                     : null,
               ),
@@ -271,3 +276,12 @@ class _CannotVerify extends StatelessWidget {
     );
   }
 }
+
+/// The part of the venue a feature is checked in (inspection sections).
+String sectionFor(String featureId) => switch (featureId) {
+      'accessible_wc' => 'wc',
+      'interior_circulation' || 'quiet_hours' => 'interior',
+      'accessible_parking' => 'parking',
+      'accessible_seating' => 'seating',
+      _ => 'entrance',
+    };

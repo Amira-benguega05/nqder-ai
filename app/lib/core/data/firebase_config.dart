@@ -33,6 +33,10 @@ class FirebaseConfig {
         appId: _appId.isEmpty ? '1:000000000000:web:0000000000000000' : _appId,
         messagingSenderId: _senderId.isEmpty ? '000000000000' : _senderId,
         projectId: _projectId,
-        storageBucket: _bucket.isEmpty ? null : _bucket,
+        // The emulators need the bucket named; the project default is
+        // <project>.firebasestorage.app.
+        storageBucket: _bucket.isNotEmpty
+            ? _bucket
+            : (useEmulators ? '$_projectId.firebasestorage.app' : null),
       );
 }

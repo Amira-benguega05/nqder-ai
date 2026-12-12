@@ -553,6 +553,7 @@ class FixtureRepository implements NqderRepository {
     required String ownerId,
     required String venueId,
     required List<Observation> observations,
+    List<Observation> discarded = const [],
   }) async {
     await _load();
     await _wait();
@@ -608,6 +609,7 @@ class FixtureRepository implements NqderRepository {
     required DateTime measuredOn,
     String? note,
     EvidencePhoto? photo,
+    String? requestId,
   }) async {
     await _load();
     await _wait();
@@ -682,6 +684,7 @@ class FixtureRepository implements NqderRepository {
     required String evidenceId,
     required ModerationDecision decision,
     num? value,
+    bool? present,
     required String reason,
   }) async {
     await _load();
@@ -877,8 +880,12 @@ class FixtureRepository implements NqderRepository {
   Future<Recognition?> recognition(String venueId) async {
     await _load();
     await _wait();
-    final now = _clock();
-    final v = _venue(venueId);
+    return recognitionOf(_venue(venueId), _clock());
+  }
+
+  /// Scoped recognition: verified physical criteria with review and expiry
+  /// dates; null when none. Shared with the remote repository.
+  static Recognition? recognitionOf(Venue v, DateTime now) {
     final passed = [
       for (final f in v.features)
         if (_physical.contains(f.featureId) &&
