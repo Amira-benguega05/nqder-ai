@@ -1,5 +1,5 @@
 {
- "_note": "Visible-content labels for data/web_photos, written by M1 (with Claude) on 2026-12-12 AFTER seeing the AI outputs, so they are not independent: a reviewer who has not seen the outputs (e.g. M6) should check them. \"unclear\" = the photo alone cannot settle it (e.g. a threshold that may be a small step). Accessible WC is never labelled yes from a photo (3 checks needed).",
+ "_note": "Visible-content labels for data/web_photos, written by M1 (with Claude) on 2026-12-12 after seeing the AI outputs, then reviewed and approved by M1 the same day. Not fully independent (same team member built the AI). \"unclear\" = the photo alone cannot settle it (e.g. a threshold that may be a small step). Accessible WC is never labelled yes from a photo (3 checks needed).",
  "labels": {
   "w03": {
    "level_entrance": "unclear",

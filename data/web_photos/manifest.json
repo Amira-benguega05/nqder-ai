@@ -196,5 +196,5 @@
    "manual_boxes": 0
   }
  ],
- "_labels": "m6_label describes the venue (from M6's file names), not what the photo shows. Per-photo visible-content labels are in labels_visible.json (M1, written after seeing the AI outputs: to be checked by M6)."
+ "_labels": "m6_label describes the venue (from M6's file names), not what the photo shows. Per-photo visible-content labels are in labels_visible.json (written by M1 after seeing the AI outputs, reviewed and approved by M1 on 2026-12-12)."
 }
