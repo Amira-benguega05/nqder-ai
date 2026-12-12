@@ -159,11 +159,12 @@ export function buildSeedWrites(
         areaId: v.areaId,
         address: v.address ?? null,
         contact: v.contact ?? null,
-        ownerId: v.ownerId ?? owners[v.id] ?? null,
         publicSummary: buildPublicSummary(v.features, reviews, reg, now),
         ...prov,
       },
     });
+    // Owner kept out of the public venue doc (readable only by that owner, see firestore.rules).
+    writes.push({ path: `venue_owners/${v.id}`, data: { ownerId: v.ownerId ?? owners[v.id] ?? null, ...prov } });
   }
   return writes;
 }

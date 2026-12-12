@@ -26,10 +26,11 @@ export interface VenueDoc {
   [k: string]: unknown;
 }
 
+/** The venue doc plus its owner (kept in the private venue_owners/{venueId}). */
 export async function getVenue(venueId: string): Promise<VenueDoc> {
-  const snap = await db().doc(`venues/${venueId}`).get();
+  const [snap, owner] = await Promise.all([db().doc(`venues/${venueId}`).get(), db().doc(`venue_owners/${venueId}`).get()]);
   if (!snap.exists) throw appError('NOT_FOUND', `Unknown venue ${venueId}`);
-  return snap.data() as VenueDoc;
+  return { ...snap.data(), ownerId: (owner.get('ownerId') as string | undefined) ?? null } as VenueDoc;
 }
 
 /** Citizens may submit for any venue; an owner account only for the venue it owns. */
@@ -263,9 +264,9 @@ export async function moderate(caller: Caller, input: ModerationInput, reg: Regi
     if (!obsSnap.exists) throw appError('NOT_FOUND', `Unknown observation ${input.observationId}`);
     const obs = obsSnap.data() as ObservationDoc;
     const venueRef = db().doc(`venues/${obs.venueId}`);
-    const venueSnap = await tx.get(venueRef);
+    const [venueSnap, ownerSnap] = await Promise.all([tx.get(venueRef), tx.get(db().doc(`venue_owners/${obs.venueId}`))]);
     if (!venueSnap.exists) throw appError('NOT_FOUND', `Unknown venue ${obs.venueId}`);
-    const venue = venueSnap.data() as VenueDoc;
+    const venue = { ...venueSnap.data(), ownerId: (ownerSnap.get('ownerId') as string | undefined) ?? null } as VenueDoc;
     checkCanModerate(obs, venue.ownerId, caller.uid);
 
     const def = reg.feature(obs.featureId);
@@ -307,7 +308,11 @@ export async function moderate(caller: Caller, input: ModerationInput, reg: Regi
       tx.set(featureRef, { ...next, evidenceIds: FieldValue.arrayUnion(obsRef.id) }, { merge: true });
       const all = features.filter((f) => f.featureId !== obs.featureId).concat(next);
       const reviews = reviewsSnap.docs.map((d) => d.data() as PublicReview);
-      tx.update(venueRef, { publicSummary: buildPublicSummary(all, reviews, reg, now) });
+      const rec = venue.recognition as { id?: string; scope?: string[] } | null | undefined;
+      // A recognised check that is no longer verified available ends the recognition.
+      const endsRecognition = !!rec?.scope?.includes(obs.featureId) && next.state !== 'verified_available';
+      tx.update(venueRef, { publicSummary: buildPublicSummary(all, reviews, reg, now), ...(endsRecognition ? { recognition: null } : {}) });
+      if (endsRecognition && rec?.id) tx.update(db().doc(`recognitions/${rec.id}`), { status: 'lapsed', endedAt: decidedAt, endedBy: obsRef.id });
       if (obs.requestId) tx.set(db().doc(`evidence_requests/${obs.requestId}`), { status: 'resolved', resolvedAt: decidedAt }, { merge: true });
       // Older pending reports on this feature are answered by the approved evidence.
       // Reports submitted after it stay pending and still show as conflicts.
