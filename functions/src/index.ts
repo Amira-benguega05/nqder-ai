@@ -17,7 +17,8 @@ setGlobalOptions({ region: 'europe-west1', maxInstances: 10 });
 
 // Emulator: put GEMINI_API_KEY=... in functions/.secret.local (git-ignored).
 // Deployed: firebase functions:secrets:set GEMINI_API_KEY
-// AI_PROVIDER / AI_MODEL / AI_TIMEOUT_MS are plain settings in functions/.env.
+// AI_MODEL / AI_TIMEOUT_MS are plain settings in functions/.env, which Firebase uploads at deploy:
+// never put the key or AI_PROVIDER=mock there (local mock mode goes in functions/.env.local).
 const GEMINI_API_KEY = defineSecret('GEMINI_API_KEY');
 
 let ai: ReturnType<typeof createAi> | undefined;
