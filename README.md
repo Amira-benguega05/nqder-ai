@@ -21,7 +21,8 @@ nqder-ai/
 │       ├── matching/       # M2 matching logic
 │       ├── evidence/       # M2 evidence and moderation
 │       ├── venues/         # M2 venue operations
-│       └── improvements/   # M2 improvements
+│       ├── reviews/        # M2 reviews and recognition
+│       └── common/         # M2 errors, auth roles, input checks
 ├── contracts/              # Shared API schemas and DTOs
 │   ├── features.json
 │   ├── schemas/
@@ -39,7 +40,12 @@ nqder-ai/
 | `functions/src/matching/` | Matching venues against users' accessibility needs. |
 | `functions/src/evidence/` | Evidence submission, validation, verification and moderation. |
 | `functions/src/venues/` | Venue-related operations and accessibility information. |
-| `functions/src/improvements/` | Accessibility improvement suggestions and checklists. |
+| `functions/src/reviews/` | Experience reviews, review moderation and scoped recognition. |
+| `functions/src/common/` | Error envelope, roles, input validation. |
 | `contracts/` | Shared API contracts, schemas, DTOs and test fixtures. |
 | `data/` | Initial and demonstration data used to seed the database. |
 | `docs/` | Technical documentation, architecture decisions and setup instructions. |
+
+## Backend setup
+
+See [functions/README.md](functions/README.md): emulators, seed, demo accounts, `npm run smoke`, AI modes and the full list of callables.
