@@ -1,6 +1,6 @@
 // Local AI test console: runs the REAL AI module from this repo in your browser.
 //   cd functions && npm run ai:console      -> http://localhost:8787
-// Binds to 127.0.0.1 only. The Gemini key stays in functions/.env on this machine.
+// Binds to 127.0.0.1 only. The Gemini key stays in functions/.secret.local on this machine.
 // Each "live" run is one API call (two on a retry); "offline" and "mock" cost nothing.
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -12,7 +12,7 @@ import { GeminiProvider, OfflineProvider, readConfig } from '../../src/ai/provid
 import { MockProvider } from '../../src/ai/mock.js';
 import { loadRegistry } from '../../src/ai/registry.js';
 import { loadRecordings } from '../../src/ai/recordings.js';
-import { loadFixtureVenues, matchVenues } from './match-preview.mjs';
+import { loadFixtureVenues, previewMatches } from './match-preview.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '../../..');
@@ -24,7 +24,7 @@ let liveCalls = 0;
 type Mode = 'live' | 'offline' | 'mock';
 function aiFor(mode: Mode) {
   if (mode === 'live') {
-    if (!cfg.apiKey) throw Object.assign(new Error('GEMINI_API_KEY is not set in functions/.env'), { status: 400 });
+    if (!cfg.apiKey) throw Object.assign(new Error('GEMINI_API_KEY is not set in functions/.secret.local'), { status: 400 });
     const p = new GeminiProvider({ ...cfg, provider: 'gemini' });
     const counted = { name: p.name, model: p.model, generateJson: (r: any) => { liveCalls++; return p.generateJson(r); } };
     return createAi({ provider: counted, registry: reg });
@@ -79,7 +79,7 @@ const server = createServer(async (req, res) => {
       // No AI call: applies the confirmed filters to the app's fixture venues.
       const data = await body(req);
       const { venues, source } = loadFixtureVenues(repo);
-      return send(res, 200, { source, total: venues.length, matches: matchVenues(data.filters, venues) });
+      return send(res, 200, { source, total: venues.length, matches: previewMatches(data.filters, venues) });
     }
     if (req.method === 'POST' && url.pathname.startsWith('/api/')) {
       const data = await body(req);

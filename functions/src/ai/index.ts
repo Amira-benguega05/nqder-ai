@@ -22,15 +22,21 @@ export { AiError };
 export { loadRegistry } from './registry.js';
 
 /**
- * Shared error envelope (spec V3 p.13): { code, message, retryable }.
+ * Error envelope (spec V3 p.13): { code, message, retryable }, with the same
+ * codes as the backend's src/common/errors.ts (toHttpsError), for code that
+ * runs without Firebase (local console, scripts). Callables use withEnvelope.
  * Only invalid input throws from the AI services; provider outages come back
- * as results with meta.mode = "fallback".
+ * as results with meta.mode = "recorded" | "fallback".
  */
-export function toErrorEnvelope(e: unknown): { code: string; message: string; retryable: boolean } {
+export type AiEnvelopeCode = 'INVALID_ARGUMENT' | 'AI_INVALID_OUTPUT' | 'AI_UNAVAILABLE' | 'INTERNAL';
+export function toErrorEnvelope(e: unknown): { code: AiEnvelopeCode; message: string; retryable: boolean } {
   if (e instanceof AiError) {
-    return { code: e.code === 'invalid_output' && !e.retryable ? 'invalid_argument' : e.code, message: e.message, retryable: e.retryable };
+    if (e.code === 'invalid_output' && !e.retryable) return { code: 'INVALID_ARGUMENT', message: e.message, retryable: false };
+    if (e.code === 'invalid_output') return { code: 'AI_INVALID_OUTPUT', message: e.message, retryable: true };
+    if (e.code === 'config') return { code: 'AI_UNAVAILABLE', message: 'AI service is not configured', retryable: true };
+    return { code: 'AI_UNAVAILABLE', message: e.message, retryable: true };
   }
-  return { code: 'internal', message: 'Unexpected AI error', retryable: true };
+  return { code: 'INTERNAL', message: 'Unexpected server error', retryable: true };
 }
 
 export function createProvider(cfg: AiConfig = readConfig(), reg: Registry = loadRegistry()): LlmProvider {

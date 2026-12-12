@@ -248,6 +248,12 @@ test('other errors retry immediately without waiting', async () => {
   assert.equal(r.attempts, 2);
 });
 
+test('timeout: no retry, so the fallback lands inside the callable deadline', async () => {
+  let calls = 0;
+  await assert.rejects(() => withOneRetry(async () => { calls++; throw new AiError('timeout', 'slow'); }));
+  assert.equal(calls, 1);
+});
+
 // ---------------------------------------------------------------- Arabic
 
 test('every fixed follow-up request has fr, en and ar instructions', () => {
