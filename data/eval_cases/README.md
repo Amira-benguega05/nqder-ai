@@ -29,6 +29,14 @@ requested; latency median about 2.5 s. The follow-up requests come from fixed se
 offline run passes too: this test shows the live model does not break the rules on real photos;
 it is not an accuracy score. `local_web/` (git-ignored) holds the original, non-anonymized files.
 
+Scored against per-photo visible labels (`data/web_photos/labels_visible.json`, written by M1 after seeing
+the outputs, so not independent) with `npm run -s ai:score-web`, no API calls
+(`results/2026-12-12T00-38-36-588Z-scored-visible.json`): 44 photo/feature checks: 35 agree,
+**0 contradictions**, 2 over-cautious (a spacious room left "uncertain"), 7 more confident than the
+photo allows, 6 of them on step-free entrances (4 called step-free where a sill or threshold is
+visible or the door is out of view). Those stay pending candidates, and step-free never counts
+for matching until verified.
+
 Mapping notes: M6 `adjustable_seating` → registry `accessible_seating` (the registry has no
 "adjustable chairs" feature; its hint mentions stable seats); "must be null" = no number for door
 width, no positive/negative claim for yes/no features; follow-up codes map to `feature/kind`

@@ -1,0 +1,142 @@
+{
+ "_note": "Visible-content labels for data/web_photos, written by M1 (with Claude) on 2026-12-12 AFTER seeing the AI outputs, so they are not independent: a reviewer who has not seen the outputs (e.g. M6) should check them. \"unclear\" = the photo alone cannot settle it (e.g. a threshold that may be a small step). Accessible WC is never labelled yes from a photo (3 checks needed).",
+ "labels": {
+  "w03": {
+   "level_entrance": "unclear",
+   "ramp": "no",
+   "note": "glass door onto patio; raised sill/ledge at the door"
+  },
+  "w09": {
+   "level_entrance": "unclear",
+   "ramp": "no",
+   "note": "night facade; entrance not clearly visible"
+  },
+  "w12": {
+   "level_entrance": "unclear",
+   "ramp": "no",
+   "note": "sign and plants; no entrance visible"
+  },
+  "w13": {
+   "level_entrance": "unclear",
+   "ramp": "no",
+   "note": "glass terrace front; floor looks raised above the pavement"
+  },
+  "w15": {
+   "level_entrance": "unclear",
+   "ramp": "unclear",
+   "note": "street terrace; flat wooden board on the road, curb; restaurant door not visible"
+  },
+  "w18": {
+   "level_entrance": "unclear",
+   "ramp": "no",
+   "note": "glass shop front with marble plinth and threshold"
+  },
+  "w21": {
+   "level_entrance": "unclear",
+   "ramp": "no",
+   "note": "glass entrance; threshold not readable"
+  },
+  "w22": {
+   "level_entrance": "unclear",
+   "ramp": "no",
+   "note": "double doors with a visible raised sill"
+  },
+  "w23": {
+   "level_entrance": "unclear",
+   "ramp": "no",
+   "note": "traditional door with a raised threshold above the mat"
+  },
+  "w28": {
+   "level_entrance": "unclear",
+   "ramp": "no",
+   "note": "glass front behind a hedge; door not visible"
+  },
+  "w01": {
+   "wide_space": "yes",
+   "steps_inside": "no",
+   "note": "large open dining room"
+  },
+  "w02": {
+   "wide_space": "yes",
+   "steps_inside": "no",
+   "note": "wide open floor"
+  },
+  "w04": {
+   "wide_space": "yes",
+   "steps_inside": "no",
+   "note": "large paved terrace, level"
+  },
+  "w05": {
+   "wide_space": "unclear",
+   "steps_inside": "no",
+   "note": "tables fairly close together"
+  },
+  "w06": {
+   "wide_space": "yes",
+   "steps_inside": "no",
+   "note": "spacious room, wide gaps"
+  },
+  "w07": {
+   "wide_space": "yes",
+   "steps_inside": "no",
+   "note": "open floor; a glass-railed opening to the floor below"
+  },
+  "w10": {
+   "wide_space": "yes",
+   "steps_inside": "no",
+   "note": "open lobby"
+  },
+  "w11": {
+   "wide_space": "unclear",
+   "steps_inside": "no",
+   "note": "narrow aisle between bench and tables"
+  },
+  "w17": {
+   "wide_space": "unclear",
+   "steps_inside": "no",
+   "wheelchair_at_table": "yes",
+   "note": "wheelchair pulled up to a garden table; looks like a staged/stock image"
+  },
+  "w19": {
+   "wide_space": "unclear",
+   "steps_inside": "no",
+   "note": "seated view of a dining room"
+  },
+  "w24": {
+   "wide_space": "yes",
+   "steps_inside": "no",
+   "note": "long straight aisle"
+  },
+  "w29": {
+   "wide_space": "unclear",
+   "steps_inside": "no",
+   "note": "terrace, chairs close together"
+  },
+  "w08": {
+   "grab_bars": "no",
+   "toilet_visible": "no",
+   "note": "washbasin only"
+  },
+  "w14": {
+   "grab_bars": "yes",
+   "toilet_visible": "yes",
+   "note": "horizontal grab bar, wheelchair inside"
+  },
+  "w16": {
+   "grab_bars": "yes",
+   "toilet_visible": "yes",
+   "note": "fold-down and vertical grab bars"
+  },
+  "w26": {
+   "grab_bars": "no",
+   "toilet_visible": "no",
+   "wheelchair_sign": "yes",
+   "note": "door with wheelchair sign; washbasin behind"
+  },
+  "w27": {
+   "grab_bars": "yes",
+   "toilet_visible": "yes",
+   "note": "fold-down grab bar"
+  }
+ }
+}
