@@ -10,6 +10,8 @@ import { randomUUID } from 'node:crypto';
 const PROJECT = process.env.GCLOUD_PROJECT ?? 'nqder-ai';
 const FN = `http://${process.env.FUNCTIONS_EMULATOR_HOST ?? '127.0.0.1:5001'}/${PROJECT}/europe-west1`;
 const AUTH = `http://${process.env.FIREBASE_AUTH_EMULATOR_HOST ?? '127.0.0.1:9099'}/identitytoolkit.googleapis.com/v1`;
+const FIRESTORE = `http://${process.env.FIRESTORE_EMULATOR_HOST ?? '127.0.0.1:8080'}/v1/projects/${PROJECT}/databases/(default)/documents`;
+const STORAGE = `http://${process.env.FIREBASE_STORAGE_EMULATOR_HOST ?? '127.0.0.1:9199'}/v0/b/${PROJECT}.firebasestorage.app/o`;
 const PASSWORD = process.env.DEMO_PASSWORD || 'nqder-demo-2026';
 const VENUE = 'ven_cafe_atlas';
 
@@ -63,23 +65,44 @@ const insp = await call('inspectContribution', {
 const doorRequest = insp.result?.requests?.find((r: any) => r.feature_id === 'door_clearance' && r.kind === 'measurement');
 check('owner inspection returns pending observations with ids', Array.isArray(insp.result?.observations) && insp.result.observations.every((o: any) => o.id && o.status === 'pending'), `mode=${insp.result?.meta?.mode}`);
 check('AI asks for a door tape measurement', !!doorRequest?.id);
+const ramp = insp.result?.observations?.find((o: any) => o.feature_id === 'ramp');
+check('citizen cannot withdraw the owner\'s finding', errCode(await call('withdrawObservations', { observationIds: [ramp?.id] }, citizen)) === 'PERMISSION_DENIED');
+check('owner withdraws a finding marked "Incorrect"', (await call('withdrawObservations', { observationIds: [ramp?.id], reason: 'marked incorrect' }, owner)).result?.status === 'withdrawn');
+check('withdrawn finding cannot be withdrawn again', errCode(await call('withdrawObservations', { observationIds: [ramp?.id] }, owner)) === 'CONFLICT');
+
+const doorItem = async () => (await call('getImprovementPlan', { venueId: VENUE }, owner)).result?.items?.find((i: any) => i.feature_id === 'door_clearance');
+check('owner checklist has the door item, status open', (await doorItem())?.status === 'open');
+check('citizen cannot see the owner checklist', errCode(await call('getImprovementPlan', { venueId: VENUE }, citizen)) === 'PERMISSION_DENIED');
+
+const ownUser = await fetch(`${FIRESTORE}/users/demo_owner`, { headers: { Authorization: `Bearer ${owner}` } });
+const ownDoc = await ownUser.json() as any;
+check('owner reads own users doc and finds the venue it owns', JSON.stringify(ownDoc.fields?.owns ?? '').includes(VENUE));
+check('owner cannot read another user\'s doc', (await fetch(`${FIRESTORE}/users/demo_citizen`, { headers: { Authorization: `Bearer ${owner}` } })).status === 403);
+
 check('owner cannot inspect a venue they do not own', errCode(await call('inspectContribution', { venueId: 'ven_le_jardin', section: 'entrance', reviewText: 'ok' }, owner)) === 'PERMISSION_DENIED');
 
 // 1:30 owner submits 82 cm, moderator approves
+const tape = await fetch(`${STORAGE}?name=${encodeURIComponent('media/demo_owner/tape_82.jpg')}`, {
+  method: 'POST', headers: { Authorization: `Bearer ${owner}`, 'Content-Type': 'image/jpeg' }, body: new Uint8Array([0xff, 0xd8, 0xff, 0xd9]),
+});
+check('owner uploads a photo of the tape', tape.ok, `HTTP ${tape.status}`);
 const key = randomUUID();
-const measurement = { venueId: VENUE, featureId: 'door_clearance', value: 82, unit: 'cm', method: 'tape_measure', measuredAt: new Date().toISOString().slice(0, 10), requestId: doorRequest?.id, idempotencyKey: key };
+const measurement = { mediaId: 'tape_82.jpg', venueId: VENUE, featureId: 'door_clearance', value: 82, unit: 'cm', method: 'tape_measure', measuredAt: new Date().toISOString().slice(0, 10), requestId: doorRequest?.id, idempotencyKey: key };
 const sub = await call('submitMeasurement', measurement, owner);
 const obsId = sub.result?.observationId;
 check('owner submits 82 cm -> pending observation', sub.result?.status === 'pending' && !!obsId, errCode(sub));
 check('same idempotencyKey does not create a second observation', (await call('submitMeasurement', measurement, owner)).result?.observationId === obsId);
 check('submitting is not verifying: still needs confirmation', (await atlasState(75)) === 'needs_confirmation');
+check('checklist door item is now resubmitted', (await doorItem())?.status === 'resubmitted');
+check('measurement with a photo that was never uploaded is refused', errCode(await call('submitMeasurement', { ...measurement, mediaId: 'missing.jpg', idempotencyKey: randomUUID() }, owner)) === 'NOT_FOUND');
 
 check('owner cannot approve their own evidence', errCode(await call('moderateObservation', { observationId: obsId, decision: 'approve', reason: 'mine' }, owner)) === 'PERMISSION_DENIED');
 check('citizen cannot list pending evidence', errCode(await call('listPendingEvidence', {}, citizen)) === 'PERMISSION_DENIED');
 check('guest cannot moderate', errCode(await call('moderateObservation', { observationId: obsId, decision: 'approve', reason: 'x' })) === 'UNAUTHENTICATED');
 
 const pending = await call('listPendingEvidence', { venueId: VENUE }, moderator);
-check('moderator sees the 82 cm measurement in the pending list', !!pending.result?.items?.some((o: any) => o.id === obsId && o.value === 82));
+check('moderator sees the 82 cm measurement with its tape photo', !!pending.result?.items?.some((o: any) => o.id === obsId && o.value === 82 && o.photoPath === 'media/demo_owner/tape_82.jpg'));
+check('withdrawn finding is not in the pending list', !pending.result?.items?.some((o: any) => o.id === ramp?.id));
 
 const approve = await call('moderateObservation', { observationId: obsId, decision: 'approve', reason: 'Tape measurement photo checked; independent demo moderator' }, moderator);
 check('moderator approves -> door verified 82 cm with expiry', approve.result?.feature?.state === 'verified_available' && approve.result?.feature?.value === 82 && !!approve.result?.feature?.validUntil, errCode(approve));
@@ -88,6 +111,8 @@ check('approved evidence cannot be approved twice', errCode(await call('moderate
 // 2:15 matching changed
 check('after: profile A (75 cm) matches', (await atlasState(75)) === 'matches');
 check('after: profile B (90 cm) is incompatible', (await atlasState(90)) === 'incompatible');
+check('approval supersedes the older AI "narrow door" finding', (approve.result?.superseded ?? []).length >= 1);
+check('after: door item leaves the owner checklist', !(await doorItem()));
 
 console.log(failures ? `\n${failures} step(s) FAILED` : '\nPASS: the full demo story works on the emulators');
 process.exit(failures ? 1 : 0);

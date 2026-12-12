@@ -6,11 +6,15 @@
 // validUntil (freshness), so it turns stale on its own.
 import type { FeatureDef, Registry } from '../ai/registry.js';
 import { appError } from '../common/errors.js';
-import { optDate, optString, optId, id } from '../common/input.js';
+import { optDate, optString, optId, id, mediaIdOf } from '../common/input.js';
 import type { Role } from '../common/auth.js';
 
 export type SourceType = 'photo' | 'review' | 'measurement';
-export type ObservationStatus = 'pending' | 'approved' | 'rejected';
+/**
+ * withdrawn = the submitter dropped it before a decision (e.g. marked an AI finding incorrect).
+ * superseded = an older pending report on the same feature, answered by evidence a moderator approved.
+ */
+export type ObservationStatus = 'pending' | 'approved' | 'rejected' | 'withdrawn' | 'superseded';
 export const METHODS = ['tape_measure', 'count', 'visit', 'photo'] as const;
 export type Method = (typeof METHODS)[number];
 
@@ -65,6 +69,8 @@ export interface MeasurementInput {
   measuredAt: string;
   method: Method;
   requestId: string | null;
+  /** Optional photo of the measurement (e.g. the tape), uploaded to media/{uid}/{mediaId}. */
+  mediaId: string | null;
   note: string | null;
   idempotencyKey: string | null;
 }
@@ -102,9 +108,26 @@ export function parseMeasurement(d: Record<string, unknown>, reg: Registry, now:
     measuredAt,
     method: d.method as Method,
     requestId: optId(d.requestId, 'requestId'),
+    mediaId: d.mediaId == null || d.mediaId === '' ? null : mediaIdOf(d.mediaId),
     note: optString(d.note, 'note', 500),
     idempotencyKey: optId(d.idempotencyKey, 'idempotencyKey'),
   };
+}
+
+// ------------------------------------------------------------ withdraw
+
+export function parseWithdraw(d: Record<string, unknown>): { observationIds: string[]; reason: string | null } {
+  if (!Array.isArray(d.observationIds) || d.observationIds.length === 0 || d.observationIds.length > 50) {
+    throw appError('INVALID_ARGUMENT', 'observationIds must list 1 to 50 ids');
+  }
+  const observationIds = [...new Set(d.observationIds.map((x, i) => id(x, `observationIds[${i}]`)))];
+  return { observationIds, reason: optString(d.reason, 'reason', 500) };
+}
+
+/** Only the submitter, only while pending. */
+export function checkCanWithdraw(obs: Pick<ObservationDoc, 'submittedBy' | 'status'>, uid: string): void {
+  if (obs.submittedBy !== uid) throw appError('PERMISSION_DENIED', 'You can only withdraw evidence you submitted');
+  if (obs.status !== 'pending') throw appError('CONFLICT', `This evidence was already ${obs.status}`);
 }
 
 // ------------------------------------------------------------ moderation

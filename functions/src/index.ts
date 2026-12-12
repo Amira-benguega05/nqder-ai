@@ -11,8 +11,8 @@ import { createAi, loadRegistry, SECTIONS, type ImageInput, type ProfileNeed, ty
 import { appError, withEnvelope } from './common/errors.js';
 import { obj, id, optId, mediaIdOf, optString } from './common/input.js';
 import { requireCaller, requireModerator } from './common/auth.js';
-import { parseMeasurement, parseModeration } from './evidence/rules.js';
-import { checkCanSubmit, findInspection, getVenue, listPending, moderate, saveInspection, saveMeasurement } from './evidence/store.js';
+import { parseMeasurement, parseModeration, parseWithdraw } from './evidence/rules.js';
+import { checkCanSubmit, findInspection, getVenue, improvementPlanFor, listPending, moderate, saveInspection, saveMeasurement, withdraw } from './evidence/store.js';
 import { findMatches as runMatching, type MatchQuery, type NeedInput } from './matching/engine.js';
 import { loadVenues } from './venues/source.js';
 
@@ -120,7 +120,8 @@ export const inspectContribution = onCall(
  * submitMeasurement: a measured value (e.g. door clear width 82 cm, tape
  * measure, date) -> one pending observation. Never sets verified state.
  *
- * Input: { venueId, featureId, value, unit, measuredAt, method, requestId?, note?, idempotencyKey? }
+ * Input: { venueId, featureId, value, unit, measuredAt, method, requestId?, mediaId?, note?, idempotencyKey? }
+ *   mediaId: optional photo of the measurement (e.g. the tape), uploaded first to media/{uid}/{mediaId}.
  *   numeric features: value number + the registry unit; other features: value true/false.
  *   method: tape_measure | count | visit | photo. requestId: the follow-up request it answers.
  * Who: any signed-in user; an owner account only for its own venue.
@@ -132,6 +133,39 @@ export const submitMeasurement = onCall(
     const m = parseMeasurement(obj(req.data), getRegistry(), new Date());
     checkCanSubmit(caller, await getVenue(m.venueId));
     return saveMeasurement(caller, m);
+  }),
+);
+
+/**
+ * withdrawObservations: the submitter drops their own pending observations,
+ * e.g. AI findings the owner marked "Incorrect" before sending (EF-02).
+ * All or nothing. Input: { observationIds: string[] (1-50), reason? }
+ */
+export const withdrawObservations = onCall(
+  { timeoutSeconds: 30 },
+  withEnvelope(async (req: CallableRequest) => {
+    const caller = requireCaller(req);
+    const { observationIds, reason } = parseWithdraw(obj(req.data));
+    return withdraw(caller, observationIds, reason);
+  }),
+);
+
+/**
+ * getImprovementPlan: the owner checklist (S5) for one venue: prioritized items
+ * with action, rationale, evidence needed, guideline reference and status
+ * (open | resubmitted). Template-based from M5's guideline library, no model call.
+ * Who: the venue's owner, or a moderator. Input: { venueId }
+ */
+export const getImprovementPlan = onCall(
+  { timeoutSeconds: 30 },
+  withEnvelope(async (req: CallableRequest) => {
+    const caller = requireCaller(req);
+    const venueId = id(obj(req.data).venueId, 'venueId');
+    const venue = await getVenue(venueId);
+    if (caller.role !== 'moderator' && venue.ownerId !== caller.uid) {
+      throw appError('PERMISSION_DENIED', 'Only the venue owner or a moderator can see its improvement plan');
+    }
+    return improvementPlanFor(venueId, getRegistry());
   }),
 );
 
