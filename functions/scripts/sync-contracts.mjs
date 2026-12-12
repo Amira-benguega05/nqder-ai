@@ -12,6 +12,8 @@ const files = {
   'features.json': 'contracts/features.json',
   'areas.json': 'contracts/areas.json',
   'guidelines.json': 'docs/sources/guidelines.json',
+  // Interim venue data for findMatches (VENUE_SOURCE=fixtures) until the M6 seed loader lands.
+  'venues.json': 'app/assets/fixtures/venues.json',
 };
 mkdirSync(resolve(functionsDir, 'shared'), { recursive: true });
 for (const [name, src] of Object.entries(files)) {

@@ -6,6 +6,9 @@ import '../../../core/state/app_state.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../contribute/contribute_screen.dart';
+import '../../../core/widgets/venue_photo.dart';
+import '../../../core/widgets/feature_icon.dart';
+import '../../../core/theme/app_icons.dart';
 
 /// S3: venue detail. Compatibility reasons, then every fact with its source,
 /// date and expiry, then community stars kept separate.
@@ -82,12 +85,14 @@ class _VenueScreenState extends State<VenueScreen> {
             onPressed: () => Navigator.of(context).push(MaterialPageRoute(
               builder: (_) => ContributeScreen(venue: v),
             )),
-            icon: const Icon(Icons.rate_review_outlined),
+            icon: const Icon(AppIcons.review),
             label: Text(s.addReview),
           ),
           body: ListView(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
             children: [
+              _Gallery(venueId: v.id),
+              const SizedBox(height: Space.xl),
               _Header(venue: v),
               if (data.match != null && data.match!.reasons.isNotEmpty) ...[
                 const SizedBox(height: 20),
@@ -105,8 +110,7 @@ class _VenueScreenState extends State<VenueScreen> {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.info_outline_rounded,
-                      size: 18, color: Tokens.inkSoft),
+                  const Icon(AppIcons.info, size: 18, color: Tokens.inkSoft),
                   const SizedBox(width: 8),
                   Expanded(
                       child: Text(s.notCertification,
@@ -178,7 +182,7 @@ class _Verdict extends StatelessWidget {
       decoration: BoxDecoration(
         color: Tokens.surface,
         borderRadius: BorderRadius.circular(Tokens.radiusL),
-        border: Border.all(color: style.fg, width: 2),
+        boxShadow: Tokens.shadow,
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -304,7 +308,7 @@ class _NeedRow extends StatelessWidget {
             padding: const EdgeInsetsDirectional.only(start: 40, top: 6),
             child: requested
                 ? Row(children: [
-                    const Icon(Icons.schedule_send_rounded,
+                    const Icon(AppIcons.requestSent,
                         size: 18, color: Tokens.inkSoft),
                     const SizedBox(width: 6),
                     Flexible(
@@ -312,7 +316,7 @@ class _NeedRow extends StatelessWidget {
                   ])
                 : TextButton.icon(
                     onPressed: onRequest,
-                    icon: const Icon(Icons.mark_email_unread_outlined),
+                    icon: const Icon(AppIcons.mail),
                     label: Text(s.requestInfo),
                     style: TextButton.styleFrom(padding: EdgeInsets.zero),
                   ),
@@ -322,8 +326,9 @@ class _NeedRow extends StatelessWidget {
   }
 }
 
-/// The evidence ledger: every registry feature, with state, value, source and
-/// dates. Unknown facts are listed, not hidden.
+/// Access at a glance: every registry feature as a tile (icon, name, state,
+/// value). Unknown facts are shown, not hidden. Tap a tile for its source,
+/// dates and note.
 class _Ledger extends StatelessWidget {
   const _Ledger({required this.venue});
   final Venue venue;
@@ -332,31 +337,127 @@ class _Ledger extends StatelessWidget {
   Widget build(BuildContext context) {
     final scope = AppScope.of(context);
     final features = scope.registry.features;
-    return Container(
-      decoration: BoxDecoration(
+    final rows = <Widget>[];
+    for (var i = 0; i < features.length; i += 2) {
+      rows.add(IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+                child: _FactTile(
+                    def: features[i], fact: venue.feature(features[i].id))),
+            const SizedBox(width: Space.m),
+            Expanded(
+              child: i + 1 < features.length
+                  ? _FactTile(
+                      def: features[i + 1],
+                      fact: venue.feature(features[i + 1].id))
+                  : const SizedBox(),
+            ),
+          ],
+        ),
+      ));
+      rows.add(const SizedBox(height: Space.m));
+    }
+    return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch, children: rows);
+  }
+}
+
+class _FactTile extends StatelessWidget {
+  const _FactTile({required this.def, required this.fact});
+  final FeatureDef def;
+  final VenueFeature fact;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    final state = fact.effectiveState(DateTime.now());
+    final style = StatusStyle.evidence(state);
+    final name = pickLang(def.labels, s.lang);
+    final value = _LedgerRow.valueText(s, def, fact);
+    final status = s.stateLabelFor(def, state);
+
+    return Semantics(
+      button: true,
+      label: [name, status, if (value != null) value].join(', '),
+      excludeSemantics: true,
+      child: Material(
         color: Tokens.surface,
         borderRadius: BorderRadius.circular(Tokens.radiusM),
-        border: Border.all(color: Tokens.line, width: 1.5),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < features.length; i++) ...[
-            if (i > 0) const Divider(),
-            _LedgerRow(def: features[i], fact: venue.feature(features[i].id)),
-          ],
-        ],
+        child: Ink(
+          decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(Tokens.radiusM),
+              boxShadow: Tokens.shadow,
+              color: Tokens.surface),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(Tokens.radiusM),
+            onTap: () => showModalBottomSheet<void>(
+              context: context,
+              isScrollControlled: true,
+              builder: (_) => SafeArea(
+                child: Padding(
+                  padding:
+                      const EdgeInsets.fromLTRB(Space.s, 0, Space.s, Space.xxl),
+                  child: _LedgerRow(def: def, fact: fact, large: true),
+                ),
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(Space.l),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(featureIcon(def.id), size: 26, color: Tokens.ink),
+                      const Spacer(),
+                      Container(
+                        width: 26,
+                        height: 26,
+                        decoration: BoxDecoration(
+                            color: Tokens.surface, shape: BoxShape.circle),
+                        child: Icon(style.icon, size: 15, color: style.fg),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: Space.m),
+                  Text(name,
+                      style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: Tokens.ink,
+                          height: 1.3)),
+                  const SizedBox(height: Space.xs),
+                  Text(status,
+                      style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: style.fg,
+                          height: 1.3)),
+                  if (value != null) ...[
+                    const SizedBox(height: Space.xs),
+                    Text(value,
+                        style: const TextStyle(
+                            fontSize: 14, color: Tokens.inkSoft, height: 1.3)),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
 }
 
 class _LedgerRow extends StatelessWidget {
-  const _LedgerRow({required this.def, required this.fact});
+  const _LedgerRow({required this.def, required this.fact, this.large = false});
   final FeatureDef def;
   final VenueFeature fact;
+  final bool large;
 
-  String? _value(S s) {
+  static String? valueText(S s, FeatureDef def, VenueFeature fact) {
     final v = fact.value;
     if (v == null) return null;
     if (v is bool) return v ? s.yes : s.no;
@@ -376,7 +477,7 @@ class _LedgerRow extends StatelessWidget {
     final now = DateTime.now();
     final state = fact.effectiveState(now);
     final style = StatusStyle.evidence(state);
-    final value = _value(s);
+    final value = valueText(s, def, fact);
     final note = pickLang(fact.note, s.lang);
 
     final dateLine = <String>[];
@@ -397,8 +498,18 @@ class _LedgerRow extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(pickLang(def.labels, s.lang), style: t.titleMedium),
-            const SizedBox(height: 8),
+            Row(
+              children: [
+                if (large) ...[
+                  Icon(featureIcon(def.id), size: 28, color: Tokens.sea),
+                  const SizedBox(width: Space.m),
+                ],
+                Expanded(
+                    child: Text(pickLang(def.labels, s.lang),
+                        style: large ? t.headlineSmall : t.titleMedium)),
+              ],
+            ),
+            const SizedBox(height: Space.m),
             StatusPill(label: s.stateLabelFor(def, state), style: style),
             if (value != null) ...[
               const SizedBox(height: 6),
@@ -445,11 +556,7 @@ class _Community extends StatelessWidget {
           Container(
             margin: const EdgeInsets.only(bottom: 10),
             padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Tokens.surface,
-              borderRadius: BorderRadius.circular(Tokens.radiusM),
-              border: Border.all(color: Tokens.line),
-            ),
+            decoration: Tokens.card(radius: Tokens.radiusM),
             child: MergeSemantics(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -461,8 +568,8 @@ class _Community extends StatelessWidget {
                         for (var i = 1; i <= 5; i++)
                           Icon(
                               i <= r.rating
-                                  ? Icons.star_rounded
-                                  : Icons.star_outline_rounded,
+                                  ? AppIcons.star
+                                  : AppIcons.starOutline,
                               size: 18,
                               color: const Color(0xFFB07800)),
                         if (r.visitDate != null) ...[
@@ -485,7 +592,7 @@ class _Community extends StatelessWidget {
           MergeSemantics(
             child: Row(
               children: [
-                const Icon(Icons.call_outlined, color: Tokens.sea),
+                const Icon(AppIcons.phone, color: Tokens.sea),
                 const SizedBox(width: 10),
                 Text('${s.contact}: ', style: t.titleMedium),
                 Directionality(
@@ -497,6 +604,68 @@ class _Community extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// Swipeable photos with a "1 / 3" counter; a calm placeholder when none.
+class _Gallery extends StatefulWidget {
+  const _Gallery({required this.venueId});
+  final String venueId;
+
+  @override
+  State<_Gallery> createState() => _GalleryState();
+}
+
+class _GalleryState extends State<_Gallery> {
+  int _page = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<List<String>>(
+      future: VenuePhotos.of(widget.venueId),
+      builder: (context, snap) {
+        final n = (snap.data ?? const []).length;
+        return AspectRatio(
+          aspectRatio: 4 / 3,
+          child: ExcludeSemantics(
+            child: Stack(
+              children: [
+                if (n <= 1)
+                  VenuePhoto(venueId: widget.venueId)
+                else
+                  PageView.builder(
+                    itemCount: n,
+                    onPageChanged: (i) => setState(() => _page = i),
+                    itemBuilder: (_, i) => Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 2),
+                      child: VenuePhoto(venueId: widget.venueId, index: i),
+                    ),
+                  ),
+                if (n > 1)
+                  PositionedDirectional(
+                    bottom: Space.m,
+                    end: Space.m,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: const Color(0xB317201E),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text('${_page + 1} / $n',
+                          textDirection: TextDirection.ltr,
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600)),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }
