@@ -334,9 +334,27 @@ class FixtureRepository implements NqderRepository {
           message: 'Photo consent missing',
           retryable: false);
     }
-    return SubmissionReceipt(
-        id: 'rev_${++_seq}', status: 'pending', submittedAt: _clock());
+    await _load();
+    final id = 'rev_${++_seq}';
+    _pendingReviews.add(PendingEvidence(
+      id: id,
+      venueId: venueId,
+      venueName: _venue(venueId).name,
+      featureId: '',
+      kind: 'review',
+      submittedBy: 'guest',
+      submitterRole: 'citizen',
+      submittedAt: _clock(),
+      rating: rating,
+      text: text,
+      measuredOn: visitDate,
+      hasPhoto: photo != null,
+    ));
+    return SubmissionReceipt(id: id, status: 'pending', submittedAt: _clock());
   }
+
+  final List<PendingEvidence> _pendingReviews = [];
+  final Map<String, Recognition> _recognitions = {};
 
   @override
   Future<SubmissionReceipt> requestInformation(
@@ -675,7 +693,7 @@ class FixtureRepository implements NqderRepository {
     final list = [for (final p in _pending.reversed) p.evidence];
     final measurements = list.where((e) => e.kind == 'measurement');
     final others = list.where((e) => e.kind != 'measurement');
-    return [...measurements, ...others];
+    return [...measurements, ...others, ..._pendingReviews];
   }
 
   @override
@@ -880,7 +898,142 @@ class FixtureRepository implements NqderRepository {
   Future<Recognition?> recognition(String venueId) async {
     await _load();
     await _wait();
-    return recognitionOf(_venue(venueId), _clock());
+    final r = _recognitions[venueId];
+    if (r == null || !r.activeAt(_clock())) return null;
+    // Ends on its own if a check in scope stops being verified.
+    final v = _venue(venueId);
+    final now = _clock();
+    final still = r.criteria.every((c) =>
+        v.feature(c.featureId).effectiveState(now) ==
+        EvidenceState.verifiedAvailable);
+    return still ? r : null;
+  }
+
+  @override
+  Future<Recognition> issueRecognition({
+    required String moderatorId,
+    required String venueId,
+    required List<String> scope,
+    required String reason,
+  }) async {
+    await _load();
+    await _wait();
+    if (moderatorId != DemoAccounts.moderator) {
+      throw const ApiError(
+          code: 'PERMISSION_DENIED',
+          message: 'Moderator role required',
+          retryable: false);
+    }
+    if (reason.trim().isEmpty) {
+      throw const ApiError(
+          code: 'INVALID_ARGUMENT',
+          message: 'reason is required',
+          retryable: false);
+    }
+    final v = _venue(venueId);
+    final eligible = recognitionOf(v, _clock());
+    final inScope = [
+      for (final f in eligible?.criteria ?? const <VenueFeature>[])
+        if (scope.contains(f.featureId)) f
+    ];
+    if (scope.isEmpty || inScope.length != scope.toSet().length) {
+      throw const ApiError(
+          code: 'CONFLICT',
+          message: 'Every check in scope must be verified and fresh',
+          retryable: false);
+    }
+    final r = Recognition(
+      id: 'rec_${++_seq}',
+      criteria: inScope,
+      verifiedAt: _clock(),
+      expiresAt: inScope
+          .map((f) => f.validUntil!)
+          .reduce((a, b) => a.isBefore(b) ? a : b),
+    );
+    _recognitions[venueId] = r;
+    return r;
+  }
+
+  @override
+  Future<void> revokeRecognition({
+    required String moderatorId,
+    required String recognitionId,
+    required String reason,
+  }) async {
+    await _wait();
+    if (reason.trim().isEmpty) {
+      throw const ApiError(
+          code: 'INVALID_ARGUMENT',
+          message: 'reason is required',
+          retryable: false);
+    }
+    _recognitions.removeWhere((_, r) => r.id == recognitionId);
+  }
+
+  @override
+  Future<AuditEvent> moderateReview({
+    required String moderatorId,
+    required String reviewId,
+    required bool publish,
+    required String reason,
+  }) async {
+    await _load();
+    await _wait();
+    if (moderatorId != DemoAccounts.moderator) {
+      throw const ApiError(
+          code: 'PERMISSION_DENIED',
+          message: 'Moderator role required',
+          retryable: false);
+    }
+    if (reason.trim().isEmpty) {
+      throw const ApiError(
+          code: 'INVALID_ARGUMENT',
+          message: 'reason is required',
+          retryable: false);
+    }
+    final i = _pendingReviews.indexWhere((r) => r.id == reviewId);
+    if (i < 0)
+      throw const ApiError(
+          code: 'NOT_FOUND', message: 'Unknown review', retryable: false);
+    final p = _pendingReviews.removeAt(i);
+    if (publish) {
+      final v = _venue(p.venueId);
+      final reviews = [
+        Review(rating: p.rating!, text: p.text ?? '', visitDate: p.measuredOn),
+        ...v.reviews
+      ];
+      final mean = reviews.isEmpty
+          ? 0.0
+          : ((v.rating.mean * v.rating.count + p.rating!) /
+                      (v.rating.count + 1) *
+                      10)
+                  .round() /
+              10;
+      _replace(Venue(
+        id: v.id,
+        name: v.name,
+        type: v.type,
+        areaId: v.areaId,
+        address: v.address,
+        contact: v.contact,
+        fictional: v.fictional,
+        rating: RatingSummary(
+            mean: mean,
+            count: v.rating.count + 1,
+            lastVisit: p.measuredOn ?? v.rating.lastVisit),
+        features: v.features,
+        reviews: reviews,
+      ));
+    }
+    final event = AuditEvent(
+      actorId: moderatorId,
+      action: publish ? 'review.publish' : 'review.reject',
+      targetId: reviewId,
+      timestamp: _clock(),
+      reason: reason.trim(),
+    );
+    audit.add(event);
+    return event;
   }
 
   /// Scoped recognition: verified physical criteria with review and expiry

@@ -100,8 +100,11 @@ What goes to the server (Firebase mode):
   first to `media/{uid}/{mediaId}`); findings marked wrong are dropped with
   `withdrawObservations`; `submitMeasurement` (with `requestId` and an optional photo);
   `getImprovementPlan`.
-- Moderator: `listPendingEvidence` (with the photo), `moderateObservation`.
-- Still local: writing a citizen review and "ask the venue" (no callable yet).
+- Moderator: `listPendingEvidence` (evidence and reviews, with photos),
+  `moderateObservation`, `moderateReview`, `issueRecognition`, `revokeRecognition`.
+- Citizen reviews: `submitReview` (pending until published).
+- Recognition: read from `venues/{id}.recognition`, hidden once `expiresAt` has passed.
+- Still local: "ask the venue" (no callable yet).
 
 End-to-end check on the emulators (from the repo root, with the functions built):
 `firebase emulators:start`, then in `functions/`: `npm run seed && npm run demo:accounts`,

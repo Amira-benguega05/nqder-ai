@@ -93,6 +93,29 @@ abstract class NqderRepository {
     bool? present,
     required String reason,
   });
+
+  /// Publish or reject a pending experience review (moderator).
+  Future<AuditEvent> moderateReview({
+    required String moderatorId,
+    required String reviewId,
+    required bool publish,
+    required String reason,
+  });
+
+  /// Scoped recognition (moderator): only checks verified available and
+  /// still fresh; expires with the earliest of them.
+  Future<Recognition> issueRecognition({
+    required String moderatorId,
+    required String venueId,
+    required List<String> scope,
+    required String reason,
+  });
+
+  Future<void> revokeRecognition({
+    required String moderatorId,
+    required String recognitionId,
+    required String reason,
+  });
 }
 
 /// Demo accounts until Firebase Auth is wired. Roles are enforced by the

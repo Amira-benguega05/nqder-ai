@@ -6,6 +6,7 @@ import '../../../core/state/app_state.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../contribute/contribute_screen.dart';
+import '../../../core/l10n/owner_strings.dart';
 import '../../../core/widgets/venue_photo.dart';
 import '../../../core/widgets/feature_icon.dart';
 import '../../../core/theme/app_icons.dart';
@@ -22,9 +23,10 @@ class VenueScreen extends StatefulWidget {
 }
 
 class _VenueData {
-  const _VenueData(this.venue, this.match);
+  const _VenueData(this.venue, this.match, this.recognition);
   final Venue venue;
   final VenueMatch? match;
+  final Recognition? recognition;
 }
 
 class _VenueScreenState extends State<VenueScreen> {
@@ -39,7 +41,13 @@ class _VenueScreenState extends State<VenueScreen> {
       widget.filters.copyWith(clearArea: true, clearCategory: true),
     );
     final match = matches.where((m) => m.venue.id == widget.venueId);
-    return _VenueData(venue, match.isEmpty ? null : match.first);
+    Recognition? rec;
+    try {
+      rec = await repo.recognition(widget.venueId);
+    } catch (_) {
+      rec = null; // the badge is optional; the page still works without it
+    }
+    return _VenueData(venue, match.isEmpty ? null : match.first, rec);
   }
 
   @override
@@ -94,6 +102,10 @@ class _VenueScreenState extends State<VenueScreen> {
               _Gallery(venueId: v.id),
               const SizedBox(height: Space.xl),
               _Header(venue: v),
+              if (data.recognition != null) ...[
+                const SizedBox(height: Space.m),
+                _RecognitionBadge(recognition: data.recognition!),
+              ],
               if (data.match != null && data.match!.reasons.isNotEmpty) ...[
                 const SizedBox(height: 20),
                 _Verdict(
@@ -666,6 +678,41 @@ class _GalleryState extends State<_Gallery> {
           ),
         );
       },
+    );
+  }
+}
+
+/// Scoped recognition issued by a moderator (hidden once expired).
+class _RecognitionBadge extends StatelessWidget {
+  const _RecognitionBadge({required this.recognition});
+  final Recognition recognition;
+
+  @override
+  Widget build(BuildContext context) {
+    final scope = AppScope.of(context);
+    final s = S.of(context);
+    final criteria = recognition.criteria
+        .map((c) => scope.registry.featureLabel(c.featureId, s.lang))
+        .join(s.sep);
+    return Container(
+      padding: const EdgeInsets.all(Space.m),
+      decoration: BoxDecoration(
+          color: Tokens.okBg,
+          borderRadius: BorderRadius.circular(Tokens.radiusM)),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(AppIcons.medalFill, color: Tokens.okFg, size: 22),
+          const SizedBox(width: Space.s),
+          Expanded(
+            child: Text(
+              '${s.verifiedFor(criteria)}${s.sep}${s.activeUntil(formatDate(recognition.expiresAt, s.lang))}',
+              style:
+                  const TextStyle(color: Tokens.ink, fontSize: 15, height: 1.4),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

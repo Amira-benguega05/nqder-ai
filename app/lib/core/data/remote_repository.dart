@@ -16,7 +16,9 @@ import 'repository.dart';
 /// inspectContribution (photo uploaded first to media/{uid}/{mediaId}),
 /// withdrawObservations, submitMeasurement, getImprovementPlan,
 /// listPendingEvidence, moderateObservation, the owner's venues (users/{uid}).
-/// Still local until a callable exists: submitReview, requestInformation.
+/// submitReview, moderateReview, issueRecognition, revokeRecognition, and the
+/// badge from venue.recognition (hidden once expired).
+/// Still local until a callable exists: requestInformation.
 /// The registry (features, areas, categories) ships with the app.
 class RemoteRepository extends FixtureRepository {
   RemoteRepository(
@@ -191,9 +193,92 @@ class RemoteRepository extends FixtureRepository {
     return [for (final v in owns) await venue(v)];
   }
 
+  /// venue.recognition, issued by a moderator; hidden once expired.
   @override
-  Future<Recognition?> recognition(String venueId) async =>
-      FixtureRepository.recognitionOf(await venue(venueId), DateTime.now());
+  Future<Recognition?> recognition(String venueId) async {
+    final doc = await _db.doc('venues/$venueId').get();
+    final r = doc.data()?['recognition'];
+    if (r is! Map) return null;
+    final expires = DateTime.tryParse('${r['expiresAt']}');
+    if (expires == null || !expires.isAfter(DateTime.now())) return null;
+    final scope = (r['scope'] as List? ?? const []).cast<String>();
+    final v = await venue(venueId);
+    return Recognition(
+      id: r['id'] as String?,
+      criteria: [
+        for (final f in v.features)
+          if (scope.contains(f.featureId)) f
+      ],
+      verifiedAt: DateTime.tryParse('${r['issuedAt']}') ?? DateTime.now(),
+      expiresAt: expires,
+    );
+  }
+
+  @override
+  Future<Recognition> issueRecognition({
+    required String moderatorId,
+    required String venueId,
+    required List<String> scope,
+    required String reason,
+  }) async {
+    await _call('issueRecognition',
+        {'venueId': venueId, 'scope': scope, 'reason': reason});
+    return (await recognition(venueId))!;
+  }
+
+  @override
+  Future<void> revokeRecognition({
+    required String moderatorId,
+    required String recognitionId,
+    required String reason,
+  }) async {
+    await _call('revokeRecognition',
+        {'recognitionId': recognitionId, 'reason': reason});
+  }
+
+  // ------------------------------------------------------------ reviews
+
+  @override
+  Future<SubmissionReceipt> submitReview({
+    required String venueId,
+    required int rating,
+    required String text,
+    required DateTime visitDate,
+    EvidencePhoto? photo,
+  }) async {
+    final mediaId = photo == null ? null : await _upload(photo);
+    final res = await _call('submitReview', {
+      'venueId': venueId,
+      'rating': rating,
+      'text': text,
+      'visitDate': visitDate.toIso8601String(),
+      if (mediaId != null) 'mediaId': mediaId,
+      if (mediaId != null) 'photoConsent': photo!.consent,
+      'idempotencyKey': _key(),
+    });
+    return _receipt(res['reviewId'] as String? ?? '');
+  }
+
+  @override
+  Future<AuditEvent> moderateReview({
+    required String moderatorId,
+    required String reviewId,
+    required bool publish,
+    required String reason,
+  }) async {
+    await _call('moderateReview', {
+      'reviewId': reviewId,
+      'decision': publish ? 'publish' : 'reject',
+      'reason': reason,
+    });
+    return AuditEvent(
+      actorId: _auth.currentUser?.uid ?? moderatorId,
+      action: publish ? 'review.publish' : 'review.reject',
+      targetId: reviewId,
+      timestamp: DateTime.now(),
+      reason: reason,
+    );
+  }
 
   // ------------------------------------------------------------ owner evidence
 
@@ -339,6 +424,24 @@ class RemoteRepository extends FixtureRepository {
           photoPath: i['photoPath'] as String?,
           polarity: i['polarity'] as String?,
           quote: i['quote'] as String?,
+        ),
+      for (final r
+          in (res['reviews'] as List? ?? const []).cast<Map<String, dynamic>>())
+        PendingEvidence(
+          id: r['id'] as String,
+          venueId: r['venueId'] as String,
+          venueName: (r['venueName'] as String?) ?? (r['venueId'] as String),
+          featureId: '',
+          kind: 'review',
+          submittedBy: (r['authorUid'] as String?) ?? '',
+          submitterRole: (r['authorRole'] as String?) ?? 'citizen',
+          submittedAt: DateTime.tryParse(r['createdAt'] as String? ?? '') ??
+              DateTime.now(),
+          measuredOn: DateTime.tryParse(r['visitDate'] as String? ?? ''),
+          rating: (r['rating'] as num?)?.toInt(),
+          text: r['text'] as String?,
+          hasPhoto: r['photoPath'] != null,
+          photoPath: r['photoPath'] as String?,
         ),
     ];
   }

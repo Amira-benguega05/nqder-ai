@@ -10,6 +10,8 @@ import '../../core/state/app_state.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/common.dart';
 import '../auth/sign_in_screen.dart';
+import 'recognition_section.dart';
+import 'review_card.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/theme/app_icons.dart';
 
@@ -88,9 +90,14 @@ class _ModerationScreenState extends State<ModerationScreen> {
                 )
               else
                 for (final e in items) ...[
-                  _PendingCard(key: ValueKey(e.id), evidence: e),
+                  if (e.kind == 'review')
+                    PendingReviewCard(key: ValueKey(e.id), review: e)
+                  else
+                    _PendingCard(key: ValueKey(e.id), evidence: e),
                   const SizedBox(height: 12),
                 ],
+              const SizedBox(height: 40),
+              const RecognitionSection(),
             ],
           );
         },

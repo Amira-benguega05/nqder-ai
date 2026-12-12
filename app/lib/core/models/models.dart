@@ -500,13 +500,15 @@ class PendingEvidence {
     this.polarity,
     this.photoPath,
     this.quote,
+    this.rating,
+    this.text,
   });
 
   final String id;
   final String venueId;
   final String venueName;
   final String featureId;
-  final String kind; // measurement | observation
+  final String kind; // measurement | observation | review
   final String submittedBy;
   final String submitterRole; // owner | citizen
   final DateTime submittedAt;
@@ -523,6 +525,10 @@ class PendingEvidence {
   /// Storage path of the photo (moderators may read it).
   final String? photoPath;
   final String? quote;
+
+  /// kind == review: the experience review waiting to be published.
+  final int? rating;
+  final String? text;
 }
 
 enum ModerationDecision { approve, reject }
@@ -552,8 +558,14 @@ class Recognition {
   const Recognition(
       {required this.criteria,
       required this.verifiedAt,
-      required this.expiresAt});
+      required this.expiresAt,
+      this.id});
   final List<VenueFeature> criteria;
   final DateTime verifiedAt;
   final DateTime expiresAt;
+
+  /// Issued by a moderator (needed to revoke it).
+  final String? id;
+
+  bool activeAt(DateTime now) => expiresAt.isAfter(now);
 }

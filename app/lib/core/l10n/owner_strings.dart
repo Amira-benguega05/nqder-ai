@@ -132,6 +132,22 @@ extension OwnerStrings on S {
   String get photoAttached => tr('photoAttached');
   String get selfReviewError => tr('selfReviewError');
   String get presenceLabel => tr('presenceLabel');
+  String get reviewKind => tr('reviewKind');
+  String get publishReview => tr('publishReview');
+  String get reviewPublished => tr('reviewPublished');
+  String get reviewRejected => tr('reviewRejected');
+  String get reviewReasonHint => tr('reviewReasonHint');
+  String get recognitionsTitle => tr('recognitionsTitle');
+  String get recognitionsIntro => tr('recognitionsIntro');
+  String get recognitionNoneShort => tr('recognitionNoneShort');
+  String activeUntil(String d) => tr('activeUntil').replaceAll('{d}', d);
+  String get scopeLabel => tr('scopeLabel');
+  String get eligibleNone => tr('eligibleNone');
+  String get issueRecognition => tr('issueRecognition');
+  String get revokeRecognition => tr('revokeRecognition');
+  String get recognitionIssued => tr('recognitionIssued');
+  String get recognitionRevoked => tr('recognitionRevoked');
+  String verifiedFor(String c) => tr('verifiedFor').replaceAll('{c}', c);
   String get valuePresent => tr('valuePresent');
   String get valueAbsent => tr('valueAbsent');
   String get presenceRequired => tr('presenceRequired');
@@ -753,6 +769,80 @@ const ownerStrings = <String, Map<String, String>>{
     'fr': 'Photo jointe',
     'ar': 'صورة مرفقة',
     'en': 'Photo attached'
+  },
+  'reviewKind': {'fr': 'Avis', 'ar': 'رأي', 'en': 'Review'},
+  'publishReview': {'fr': 'Publier', 'ar': 'نشر', 'en': 'Publish'},
+  'reviewPublished': {
+    'fr': 'Avis publié. Il compte maintenant dans les étoiles.',
+    'ar': 'تم نشر الرأي. أصبح يُحسب في النجوم.',
+    'en': 'Review published. It now counts in the stars.',
+  },
+  'reviewRejected': {
+    'fr': 'Avis refusé.',
+    'ar': 'تم رفض الرأي.',
+    'en': 'Review rejected.'
+  },
+  'reviewReasonHint': {
+    'fr': 'Ex. Avis respectueux, sans information privée',
+    'ar': 'مثال: رأي محترم، بدون معلومات خاصة',
+    'en': 'E.g. Respectful, no private information',
+  },
+  'recognitionsTitle': {
+    'fr': 'Reconnaissances',
+    'ar': 'الاعترافات',
+    'en': 'Recognitions'
+  },
+  'recognitionsIntro': {
+    'fr':
+        'Limitée aux critères vérifiés et encore valides. Elle expire avec la preuve la plus ancienne.',
+    'ar': 'تقتصر على المعايير المحققة والصالحة. تنتهي مع أقدم دليل.',
+    'en':
+        'Limited to checks that are verified and still valid. It expires with the oldest evidence.',
+  },
+  'recognitionNoneShort': {
+    'fr': 'Aucune reconnaissance',
+    'ar': 'لا يوجد اعتراف',
+    'en': 'No recognition'
+  },
+  'activeUntil': {
+    'fr': 'Active jusqu’au {d}',
+    'ar': 'سارٍ حتى {d}',
+    'en': 'Active until {d}'
+  },
+  'scopeLabel': {
+    'fr': 'Critères inclus',
+    'ar': 'المعايير المشمولة',
+    'en': 'Checks included'
+  },
+  'eligibleNone': {
+    'fr': 'Aucun critère vérifié et encore valide pour l’instant.',
+    'ar': 'لا يوجد معيار محقق وصالح حالياً.',
+    'en': 'No check is verified and still valid yet.',
+  },
+  'issueRecognition': {
+    'fr': 'Délivrer la reconnaissance',
+    'ar': 'منح الاعتراف',
+    'en': 'Issue recognition'
+  },
+  'revokeRecognition': {
+    'fr': 'Retirer la reconnaissance',
+    'ar': 'سحب الاعتراف',
+    'en': 'Revoke recognition'
+  },
+  'recognitionIssued': {
+    'fr': 'Reconnaissance délivrée.',
+    'ar': 'تم منح الاعتراف.',
+    'en': 'Recognition issued.'
+  },
+  'recognitionRevoked': {
+    'fr': 'Reconnaissance retirée.',
+    'ar': 'تم سحب الاعتراف.',
+    'en': 'Recognition revoked.'
+  },
+  'verifiedFor': {
+    'fr': 'Vérifié par un modérateur : {c}',
+    'ar': 'تحقق منه مشرف: {c}',
+    'en': 'Checked by a moderator: {c}',
   },
   'presenceLabel': {
     'fr': 'Ce que montre la preuve',
