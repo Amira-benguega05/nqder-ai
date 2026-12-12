@@ -10,6 +10,7 @@
     "build": "npm run sync:contracts && tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.scripts.json --noEmit",
     "test": "node --import tsx --test test/*.test.mts",
+    "seed": "FIRESTORE_EMULATOR_HOST=${FIRESTORE_EMULATOR_HOST:-127.0.0.1:8080} tsx scripts/seed.mts",
     "ai:smoke": "tsx scripts/ai/smoke.mts",
     "ai:inspect": "tsx scripts/ai/inspect.mts",
     "ai:search": "tsx scripts/ai/search.mts",

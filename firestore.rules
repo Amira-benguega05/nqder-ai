@@ -1,7 +1,40 @@
 rules_version = '2';
 
+// The app reads public data directly; every write goes through callables
+// (Admin SDK, which bypasses these rules and does its own role checks).
+// Roles come from the `role` custom claim set by the server: citizen | owner | moderator.
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isModerator() {
+      return request.auth != null && request.auth.token.role == 'moderator';
+    }
+
+    // Shared vocabulary: feature registry, areas, categories.
+    match /feature_catalog/{id} { allow read: if true; }
+    match /areas/{id}           { allow read: if true; }
+    match /categories/{id}      { allow read: if true; }
+
+    // Public venue doc with publicSummary (one read per venue, no joins).
+    match /venues/{venueId} {
+      allow read: if true;
+
+      // Full evidence records (reviewer ids, evidence ids): moderator or the venue owner.
+      match /features/{featureId} {
+        allow read: if isModerator()
+          || (request.auth != null
+              && get(/databases/$(database)/documents/venues/$(venueId)).data.ownerId == request.auth.uid);
+      }
+    }
+
+    // Published reviews are public; pending ones only for their author and moderators.
+    match /reviews/{reviewId} {
+      allow read: if resource.data.moderationState == 'published'
+        || isModerator()
+        || (request.auth != null && resource.data.authorUid == request.auth.uid);
+    }
+
+    // Everything else (observations, media, improvements, recognitions,
+    // audit_events, users) stays server-only until its endpoint defines access.
     match /{document=**} {
       allow read, write: if false;
     }
