@@ -8,6 +8,7 @@ import type { FeatureDef, Registry } from '../ai/registry.js';
 import { appError } from '../common/errors.js';
 import { optDate, optString, optId, id, mediaIdOf } from '../common/input.js';
 import type { Role } from '../common/auth.js';
+import { effectiveState, type VenueFeature } from '../matching/engine.js';
 
 export type SourceType = 'photo' | 'review' | 'measurement';
 /**
@@ -214,4 +215,45 @@ export function decideApproval(
     unit: null,
     validUntil: addDays(now, freshnessDays),
   };
+}
+
+// ------------------------------------------------------------ conflicts
+
+/** Snapshot of the verified state a conflict suspends; restored if every contradicting report is rejected or withdrawn. */
+export interface ConflictInfo {
+  prior: { state: string; value: unknown; unit: string | null; reviewedAt: string | null; validUntil: string | null; reviewerId: string | null };
+  observationIds: string[];
+  since: string;
+}
+
+/** Measurement noise allowed before a number counts as a contradiction (cm: 3 cm or 5%; counts: none). */
+export function tolerance(def: Pick<FeatureDef, 'unit'>, verified: number): number {
+  return def.unit === 'cm' ? Math.max(3, 0.05 * Math.abs(verified)) : 0;
+}
+
+/**
+ * Does this report contradict the feature's verified, fresh state?
+ * Numbers must differ beyond the tolerance; other features need a clear
+ * polarity (or a true/false measurement) against the verified outcome.
+ * Vague reports ("narrow door" with no number) and preferences never do.
+ * For a feature already conflicting, compare with the suspended verified state.
+ */
+export function contradicts(
+  feature: (VenueFeature & { conflict?: ConflictInfo | null }) | undefined,
+  obs: Pick<ObservationDoc, 'value' | 'polarity'>,
+  def: Pick<FeatureDef, 'type' | 'unit' | 'preferenceOnly'>,
+  now: Date,
+): boolean {
+  if (!feature || def.preferenceOnly) return false;
+  const base: VenueFeature = feature.state === 'conflicting' && feature.conflict
+    ? ({ ...feature, ...feature.conflict.prior, featureId: feature.featureId } as VenueFeature)
+    : feature;
+  const state = effectiveState(base, now);
+  if (state !== 'verified_available' && state !== 'verified_unavailable') return false;
+  if (def.type === 'numeric') {
+    if (typeof obs.value !== 'number' || typeof base.value !== 'number') return false;
+    return Math.abs(obs.value - base.value) > tolerance(def, base.value);
+  }
+  const says = typeof obs.value === 'boolean' ? (obs.value ? 'positive' : 'negative') : obs.polarity;
+  return (state === 'verified_available' && says === 'negative') || (state === 'verified_unavailable' && says === 'positive');
 }
