@@ -108,7 +108,7 @@ export interface MatchOptions {
 
 const DEFAULT_COMPARISONS: Record<string, Comparison> = { stairs: 'lte' };
 const DEFAULT_PREFERENCE_ONLY = ['quiet_hours'];
-const STATES: EvidenceState[] = [
+export const EVIDENCE_STATES: EvidenceState[] = [
   'unknown', 'ai_observed', 'user_reported', 'verified_available',
   'verified_unavailable', 'conflicting', 'stale', 'not_applicable',
 ];
@@ -117,7 +117,7 @@ const STATE_RANK: Record<MatchState, number> = { matches: 0, needs_confirmation:
 /** verified_* past validUntil becomes stale; anything unrecognised is unknown. */
 export function effectiveState(f: VenueFeature | undefined, now: Date): EvidenceState {
   if (!f) return 'unknown';
-  const s = (STATES as string[]).includes(f.state) ? (f.state as EvidenceState) : 'unknown';
+  const s = (EVIDENCE_STATES as string[]).includes(f.state) ? (f.state as EvidenceState) : 'unknown';
   if ((s === 'verified_available' || s === 'verified_unavailable') && f.validUntil) {
     const until = new Date(f.validUntil);
     if (!Number.isNaN(until.getTime()) && until.getTime() < now.getTime()) return 'stale';
