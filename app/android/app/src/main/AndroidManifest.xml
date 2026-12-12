@@ -1,7 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Sign-in and the backend callables. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Demo on the laptop emulators (http://<laptop IP>:5001 etc.): Android blocks plain HTTP
+         unless allowed. Production Firebase is HTTPS only, so this only matters for the emulators. -->
     <application
+        android:usesCleartextTraffic="true"
         android:label="Nqder AI"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">

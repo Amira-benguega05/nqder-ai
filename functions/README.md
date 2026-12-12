@@ -108,7 +108,24 @@ FirebaseAuth.instance.useAuthEmulator(host, 9099);
 FirebaseStorage.instance.useStorageEmulator(host, 9199);
 ```
 
-`host` is `10.0.2.2` on the Android emulator, or the computer's LAN IP on a phone (start the emulators with `"host": "0.0.0.0"` in `firebase.json` for that).
+`host` is `10.0.2.2` on the Android emulator, or the laptop's LAN IP on a real phone.
+
+## Demo on a phone (Spark plan, no billing)
+
+The phone talks to the emulators on the laptop over Wi-Fi. `firebase.json` binds them to `0.0.0.0`, and the Android app allows plain HTTP (`usesCleartextTraffic`) because the emulators do not use HTTPS.
+
+1. Laptop and phone on the same network (your own hotspot is safest: venue Wi-Fi often blocks device-to-device traffic).
+2. Laptop IP: `ipconfig getifaddr en0` (macOS). It changes with the network: rebuild the APK if it does.
+3. `firebase emulators:start` from the repo root; allow incoming connections if macOS asks (Java and Node).
+4. `cd functions && npm run smoke` once: seeds the venues and demo accounts (and checks everything, 50 checks).
+5. Build and install the app (in `app/`):
+   ```bash
+   flutter build apk --release --dart-define=USE_EMULATORS=true --dart-define=EMULATOR_HOST=<laptop IP>
+   ```
+   No `firebase_config.json` needed for this mode.
+6. Check from the phone's browser: `http://<laptop IP>:4000` shows the Emulator UI.
+
+Data in the emulators is lost when they stop. Re-run step 4 after every restart.
 
 ## Deploy
 
