@@ -1,0 +1,200 @@
+{
+ "_note": "Real venue photos collected from the web by M6 (Algiers area), anonymized by M1 on 2026-12-12: all detected text (venue names, signs, phone numbers) and faces pixelated with macOS Vision (tools/anonymize.swift), missed items pixelated by hand after a visual check, downscaled to max 1280 px, re-encoded with no metadata. Venue names are not kept anywhere in the repo. Labels are M6's and describe the venue, not always what the photo shows. Photo rights stay with their original authors: use for testing and the hackathon demo only, labelled as anonymized real photos; never as photos of the app's fictional venues' real state.",
+ "excluded": {
+  "stock photo of a wheelchair user": "a person is the subject",
+  "w20": "street view: signs cover most of the image once blurred",
+  "w25": "storefront with a person: unusable once anonymized"
+ },
+ "photos": [
+  {
+   "id": "w01",
+   "file": "w01.jpg",
+   "section": "interior",
+   "m6_label": "wide entrance",
+   "manual_boxes": 0
+  },
+  {
+   "id": "w02",
+   "file": "w02.jpg",
+   "section": "interior",
+   "m6_label": "venue",
+   "manual_boxes": 0
+  },
+  {
+   "id": "w03",
+   "file": "w03.jpg",
+   "section": "entrance",
+   "m6_label": "not many steps",
+   "manual_boxes": 0
+  },
+  {
+   "id": "w04",
+   "file": "w04.jpg",
+   "section": "interior",
+   "m6_label": "open place",
+   "manual_boxes": 0
+  },
+  {
+   "id": "w05",
+   "file": "w05.jpg",
+   "section": "seating",
+   "m6_label": "ramp and adjustable seats",
+   "manual_boxes": 0
+  },
+  {
+   "id": "w06",
+   "file": "w06.jpg",
+   "section": "seating",
+   "m6_label": "adjustable seats",
+   "manual_boxes": 0
+  },
+  {
+   "id": "w07",
+   "file": "w07.jpg",
+   "section": "interior",
+   "m6_label": "open wide doors entrance",
+   "manual_boxes": 0
+  },
+  {
+   "id": "w08",
+   "file": "w08.jpg",
+   "section": "wc",
+   "m6_label": "toilet access",
+   "manual_boxes": 0
+  },
+  {
+   "id": "w09",
+   "file": "w09.jpg",
+   "section": "entrance",
+   "m6_label": "wide entrance + ramp",
+   "manual_boxes": 1
+  },
+  {
+   "id": "w10",
+   "file": "w10.jpg",
+   "section": "interior",
+   "m6_label": "wide spaces for movement",
+   "manual_boxes": 0
+  },
+  {
+   "id": "w11",
+   "file": "w11.jpg",
+   "section": "seating",
+   "m6_label": "adjustable seats",
+   "manual_boxes": 0
+  },
+  {
+   "id": "w12",
+   "file": "w12.jpg",
+   "section": "entrance",
+   "m6_label": "ramp wide entrance",
+   "manual_boxes": 0
+  },
+  {
+   "id": "w13",
+   "file": "w13.jpg",
+   "section": "entrance",
+   "m6_label": "wide entrance",
+   "manual_boxes": 0
+  },
+  {
+   "id": "w14",
+   "file": "w14.jpg",
+   "section": "wc",
+   "m6_label": "toilets",
+   "manual_boxes": 0
+  },
+  {
+   "id": "w15",
+   "file": "w15.jpg",
+   "section": "entrance",
+   "m6_label": "unlabelled",
+   "manual_boxes": 0
+  },
+  {
+   "id": "w16",
+   "file": "w16.jpg",
+   "section": "wc",
+   "m6_label": "toilet",
+   "manual_boxes": 0
+  },
+  {
+   "id": "w17",
+   "file": "w17.jpg",
+   "section": "seating",
+   "m6_label": "unlabelled",
+   "manual_boxes": 0
+  },
+  {
+   "id": "w18",
+   "file": "w18.jpg",
+   "section": "entrance",
+   "m6_label": "wide entrance + ramp",
+   "manual_boxes": 1
+  },
+  {
+   "id": "w19",
+   "file": "w19.jpg",
+   "section": "seating",
+   "m6_label": "adjustable seats",
+   "manual_boxes": 0
+  },
+  {
+   "id": "w21",
+   "file": "w21.jpg",
+   "section": "entrance",
+   "m6_label": "venue",
+   "manual_boxes": 2
+  },
+  {
+   "id": "w22",
+   "file": "w22.jpg",
+   "section": "entrance",
+   "m6_label": "ramp",
+   "manual_boxes": 0
+  },
+  {
+   "id": "w23",
+   "file": "w23.jpg",
+   "section": "entrance",
+   "m6_label": "ramp, not wide entrance",
+   "manual_boxes": 0
+  },
+  {
+   "id": "w24",
+   "file": "w24.jpg",
+   "section": "interior",
+   "m6_label": "adjustable seats",
+   "manual_boxes": 1
+  },
+  {
+   "id": "w26",
+   "file": "w26.jpg",
+   "section": "wc",
+   "m6_label": "toilets",
+   "manual_boxes": 0
+  },
+  {
+   "id": "w27",
+   "file": "w27.jpg",
+   "section": "wc",
+   "m6_label": "toilets",
+   "manual_boxes": 0
+  },
+  {
+   "id": "w28",
+   "file": "w28.jpg",
+   "section": "entrance",
+   "m6_label": "unlabelled",
+   "manual_boxes": 0
+  },
+  {
+   "id": "w29",
+   "file": "w29.jpg",
+   "section": "interior",
+   "m6_label": "wide spaces + adjustable seats",
+   "manual_boxes": 0
+  }
+ ],
+ "_labels": "m6_label describes the venue (from M6's file names), not what the photo shows. Per-photo visible-content labels are in labels_visible.json (written by M1 after seeing the AI outputs, reviewed and approved by M1 on 2026-12-12)."
+}

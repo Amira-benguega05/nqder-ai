@@ -1,0 +1,260 @@
+{
+  "meta": {
+    "project": "Nqder AI",
+    "owner": "M6",
+    "version": "1.0",
+    "created": "2026-12-11",
+    "synthetic": true,
+    "note": "All profiles, restaurants, ratings and measurements are fictional test data. Numeric needs are illustrative user choices, not legal dimensions. Feature IDs are placeholders until checked against features.json.",
+    "evaluation_date": "2026-12-11",
+    "matching_rule": "verified fail > unknown / stale / conflicting > documented match. Evidence with validUntil before evaluation_date is stale. Numeric comparison is inclusive (value >= need). Ratings never override an unmet essential."
+  },
+  "features": [
+    { "id": "ramp_present", "label": "Ramp at entrance", "type": "boolean" },
+    { "id": "door_clearance_cm", "label": "Wide entrance (clear door width)", "type": "number", "unit": "cm" },
+    { "id": "wc_accessible", "label": "Toilet supported (accessible WC)", "type": "boolean" },
+    { "id": "adjustable_seating", "label": "Adjustable chairs", "type": "boolean" },
+    { "id": "quiet_hours", "label": "Quiet hours", "type": "boolean" }
+  ],
+  "cases": [
+    {
+      "id": "wc-01",
+      "synthetic": true,
+      "profile": {
+        "id": "profile_c",
+        "mobility_aid": "manual_wheelchair",
+        "essential": [
+          { "feature": "ramp_present", "op": "eq", "value": true },
+          { "feature": "door_clearance_cm", "op": "gte", "value": 75 }
+        ],
+        "preferred": []
+      },
+      "venue": { "id": "ven_el_manar", "type": "restaurant", "area": "Alger Centre" },
+      "seed": {
+        "ramp_present": { "value": true, "status": "verified", "validUntil": "2027-06-30" },
+        "door_clearance_cm": { "value": 82, "status": "verified", "validUntil": "2027-06-30" }
+      },
+      "expected": {
+        "match": true,
+        "result": "compatible",
+        "reasons": ["ramp verified", "82 cm >= 75 cm"]
+      }
+    },
+    {
+      "id": "wc-02",
+      "synthetic": true,
+      "profile": {
+        "id": "profile_d",
+        "mobility_aid": "power_wheelchair",
+        "essential": [
+          { "feature": "ramp_present", "op": "eq", "value": true },
+          { "feature": "door_clearance_cm", "op": "gte", "value": 90 }
+        ],
+        "preferred": []
+      },
+      "venue": { "id": "ven_bab_el_oued_grill", "type": "restaurant", "area": "Bab El Oued" },
+      "seed": {
+        "ramp_present": { "value": true, "status": "verified", "validUntil": "2027-06-30" },
+        "door_clearance_cm": { "value": 85, "status": "verified", "validUntil": "2027-06-30" }
+      },
+      "expected": {
+        "match": false,
+        "result": "incompatible",
+        "reasons": ["door verified at 85 cm; 85 cm < 90 cm (verified fail)"]
+      }
+    },
+    {
+      "id": "wc-03",
+      "synthetic": true,
+      "profile": {
+        "id": "profile_e",
+        "mobility_aid": "manual_wheelchair",
+        "essential": [
+          { "feature": "ramp_present", "op": "eq", "value": true },
+          { "feature": "wc_accessible", "op": "eq", "value": true }
+        ],
+        "preferred": []
+      },
+      "venue": { "id": "ven_el_biar_terrasse", "type": "restaurant", "area": "El Biar" },
+      "seed": {
+        "ramp_present": { "value": true, "status": "verified", "validUntil": "2027-06-30" },
+        "wc_accessible": { "value": null, "status": "unknown", "validUntil": null }
+      },
+      "expected": {
+        "match": false,
+        "result": "unconfirmed",
+        "reasons": ["wc_accessible unknown; unknown never passes"]
+      }
+    },
+    {
+      "id": "wc-04",
+      "synthetic": true,
+      "profile": {
+        "id": "profile_f",
+        "mobility_aid": "manual_wheelchair",
+        "essential": [
+          { "feature": "ramp_present", "op": "eq", "value": true },
+          { "feature": "door_clearance_cm", "op": "gte", "value": 80 }
+        ],
+        "preferred": [
+          { "feature": "quiet_hours", "op": "eq", "value": true }
+        ]
+      },
+      "venue": { "id": "ven_hydra_riviera", "type": "restaurant", "area": "Hydra" },
+      "seed": {
+        "ramp_present": { "value": true, "status": "verified", "validUntil": "2027-06-30" },
+        "door_clearance_cm": { "value": 88, "status": "verified", "validUntil": "2027-06-30" },
+        "quiet_hours": { "value": true, "status": "verified", "validUntil": "2027-03-31", "note_date": "2026-11-20" }
+      },
+      "expected": {
+        "match": true,
+        "result": "compatible",
+        "reasons": ["ramp verified", "88 cm >= 80 cm", "quiet note dated 2026-11-20 raises ranking"]
+      }
+    },
+    {
+      "id": "wc-05",
+      "synthetic": true,
+      "profile": {
+        "id": "profile_g",
+        "mobility_aid": "power_wheelchair",
+        "essential": [
+          { "feature": "ramp_present", "op": "eq", "value": true }
+        ],
+        "preferred": []
+      },
+      "venue": { "id": "ven_kouba_saveurs", "type": "restaurant", "area": "Kouba" },
+      "seed": {
+        "ramp_present": { "value": true, "status": "verified", "validUntil": "2026-09-30" }
+      },
+      "expected": {
+        "match": false,
+        "result": "unconfirmed",
+        "reasons": ["ramp evidence validUntil 2026-09-30 has passed (stale); needs re-verification"]
+      }
+    },
+    {
+      "id": "wc-06",
+      "synthetic": true,
+      "profile": {
+        "id": "profile_h",
+        "mobility_aid": "manual_wheelchair",
+        "essential": [
+          { "feature": "adjustable_seating", "op": "eq", "value": true },
+          { "feature": "wc_accessible", "op": "eq", "value": true }
+        ],
+        "preferred": []
+      },
+      "venue": { "id": "ven_didouche_jasmin", "type": "restaurant", "area": "Didouche" },
+      "seed": {
+        "adjustable_seating": { "value": true, "status": "verified", "validUntil": "2027-06-30" },
+        "wc_accessible": { "value": true, "status": "verified", "validUntil": "2027-06-30" }
+      },
+      "expected": {
+        "match": true,
+        "result": "compatible",
+        "reasons": ["adjustable chairs verified", "accessible WC verified"]
+      }
+    },
+    {
+      "id": "wc-07",
+      "synthetic": true,
+      "profile": {
+        "id": "profile_i",
+        "mobility_aid": "manual_wheelchair",
+        "essential": [
+          { "feature": "adjustable_seating", "op": "eq", "value": true }
+        ],
+        "preferred": []
+      },
+      "venue": { "id": "ven_hussein_dey_brasserie", "type": "restaurant", "area": "Hussein Dey" },
+      "seed": {
+        "adjustable_seating": { "value": false, "status": "verified", "validUntil": "2027-06-30" }
+      },
+      "expected": {
+        "match": false,
+        "result": "incompatible",
+        "reasons": ["adjustable chairs verified unavailable (verified fail)"]
+      }
+    },
+    {
+      "id": "wc-08",
+      "synthetic": true,
+      "profile": {
+        "id": "profile_j",
+        "mobility_aid": "power_wheelchair",
+        "essential": [
+          { "feature": "ramp_present", "op": "eq", "value": true },
+          { "feature": "door_clearance_cm", "op": "gte", "value": 85 },
+          { "feature": "wc_accessible", "op": "eq", "value": true }
+        ],
+        "preferred": []
+      },
+      "venue": { "id": "ven_bologhine_corniche", "type": "restaurant", "area": "Bologhine" },
+      "seed": {
+        "ramp_present": {
+          "value": null,
+          "status": "conflicting",
+          "validUntil": null,
+          "sources": ["owner photo shows a ramp", "citizen review says the ramp is blocked"]
+        },
+        "door_clearance_cm": { "value": 90, "status": "verified", "validUntil": "2027-06-30" },
+        "wc_accessible": { "value": true, "status": "verified", "validUntil": "2027-06-30" }
+      },
+      "expected": {
+        "match": false,
+        "result": "unconfirmed",
+        "reasons": ["ramp evidence conflicting (photo vs review); conflict never passes"]
+      }
+    },
+    {
+      "id": "wc-09",
+      "synthetic": true,
+      "profile": {
+        "id": "profile_k",
+        "mobility_aid": "manual_wheelchair",
+        "essential": [
+          { "feature": "door_clearance_cm", "op": "gte", "value": 80 }
+        ],
+        "preferred": []
+      },
+      "venue": { "id": "ven_bir_mourad_table", "type": "restaurant", "area": "Bir Mourad Raïs" },
+      "seed": {
+        "door_clearance_cm": { "value": 80, "status": "verified", "validUntil": "2027-06-30" }
+      },
+      "expected": {
+        "match": true,
+        "result": "compatible",
+        "reasons": ["boundary case: 80 cm >= 80 cm (inclusive comparison)"]
+      }
+    },
+    {
+      "id": "wc-10",
+      "synthetic": true,
+      "profile": {
+        "id": "profile_l",
+        "mobility_aid": "manual_wheelchair",
+        "essential": [
+          { "feature": "ramp_present", "op": "eq", "value": true },
+          { "feature": "wc_accessible", "op": "eq", "value": true }
+        ],
+        "preferred": []
+      },
+      "venue": {
+        "id": "ven_dely_ibrahim_etoile",
+        "type": "restaurant",
+        "area": "Dely Ibrahim",
+        "rating": { "mean": 5.0, "count": 12, "synthetic": true }
+      },
+      "seed": {
+        "ramp_present": { "value": true, "status": "verified", "validUntil": "2027-06-30" },
+        "wc_accessible": { "value": false, "status": "verified", "validUntil": "2027-06-30" }
+      },
+      "expected": {
+        "match": false,
+        "result": "incompatible",
+        "reasons": ["accessible WC verified unavailable (verified fail)", "five-star rating does not override an unmet essential"]
+      }
+    }
+  ]
+}

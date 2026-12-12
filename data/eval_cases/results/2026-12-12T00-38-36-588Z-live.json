@@ -1,0 +1,578 @@
+{
+  "mode": "live",
+  "ids": null,
+  "model": "gemini-3.5-flash-lite",
+  "createdAt": "2026-12-12T00:38:36.588Z",
+  "files": [
+    "web_inspect.json"
+  ],
+  "search": {
+    "n": 0,
+    "exact": null,
+    "fields": {},
+    "fallbacks": 0,
+    "results": []
+  },
+  "inspect": {
+    "n": 27,
+    "passRate": 1,
+    "recall": null,
+    "precisionOnLabelledFeatures": null,
+    "mustNotViolations": 0,
+    "requestCoverage": 1,
+    "fallbacks": 0,
+    "results": [
+      {
+        "id": "w01",
+        "file": "web_inspect.json",
+        "language": null,
+        "category": null,
+        "pass": true,
+        "mode": "live",
+        "latencyMs": 2776,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "interior_circulation:positive",
+          "accessible_seating:positive"
+        ],
+        "requests": [
+          "interior_circulation/measurement",
+          "accessible_seating/photo"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "w02",
+        "file": "web_inspect.json",
+        "language": null,
+        "category": null,
+        "pass": true,
+        "mode": "live",
+        "latencyMs": 4801,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "interior_circulation:positive"
+        ],
+        "requests": [
+          "interior_circulation/measurement"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "w03",
+        "file": "web_inspect.json",
+        "language": null,
+        "category": null,
+        "pass": true,
+        "mode": "live",
+        "latencyMs": 2394,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "step_free_entrance:negative",
+          "door_clearance:uncertain"
+        ],
+        "requests": [
+          "door_clearance/measurement"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "w04",
+        "file": "web_inspect.json",
+        "language": null,
+        "category": null,
+        "pass": true,
+        "mode": "live",
+        "latencyMs": 2581,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "step_free_entrance:positive",
+          "accessible_seating:positive"
+        ],
+        "requests": [
+          "door_clearance/measurement",
+          "interior_circulation/photo",
+          "interior_circulation/measurement"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "w05",
+        "file": "web_inspect.json",
+        "language": null,
+        "category": null,
+        "pass": true,
+        "mode": "live",
+        "latencyMs": 8000,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "accessible_seating:uncertain",
+          "interior_circulation:uncertain"
+        ],
+        "requests": [
+          "interior_circulation/measurement",
+          "accessible_seating/measurement"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "w06",
+        "file": "web_inspect.json",
+        "language": null,
+        "category": null,
+        "pass": true,
+        "mode": "live",
+        "latencyMs": 2903,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "accessible_seating:uncertain",
+          "interior_circulation:uncertain"
+        ],
+        "requests": [
+          "accessible_seating/measurement",
+          "interior_circulation/measurement"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "w07",
+        "file": "web_inspect.json",
+        "language": null,
+        "category": null,
+        "pass": true,
+        "mode": "live",
+        "latencyMs": 8742,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "interior_circulation:positive",
+          "accessible_seating:positive"
+        ],
+        "requests": [
+          "interior_circulation/measurement",
+          "accessible_seating/measurement"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "w08",
+        "file": "web_inspect.json",
+        "language": null,
+        "category": null,
+        "pass": true,
+        "mode": "live",
+        "latencyMs": 8100,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "accessible_wc:uncertain"
+        ],
+        "requests": [
+          "accessible_wc/photo",
+          "accessible_wc/measurement"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "w09",
+        "file": "web_inspect.json",
+        "language": null,
+        "category": null,
+        "pass": true,
+        "mode": "live",
+        "latencyMs": 4371,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "step_free_entrance:uncertain",
+          "door_clearance:uncertain"
+        ],
+        "requests": [
+          "step_free_entrance/photo",
+          "door_clearance/measurement"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "w10",
+        "file": "web_inspect.json",
+        "language": null,
+        "category": null,
+        "pass": true,
+        "mode": "live",
+        "latencyMs": 2247,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "interior_circulation:positive",
+          "accessible_seating:uncertain"
+        ],
+        "requests": [
+          "interior_circulation/measurement",
+          "accessible_seating/photo"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "w11",
+        "file": "web_inspect.json",
+        "language": null,
+        "category": null,
+        "pass": true,
+        "mode": "live",
+        "latencyMs": 7154,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "accessible_seating:uncertain",
+          "interior_circulation:uncertain"
+        ],
+        "requests": [
+          "accessible_seating/measurement",
+          "interior_circulation/measurement"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "w12",
+        "file": "web_inspect.json",
+        "language": null,
+        "category": null,
+        "pass": true,
+        "mode": "live",
+        "latencyMs": 2227,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "step_free_entrance:uncertain"
+        ],
+        "requests": [
+          "step_free_entrance/photo",
+          "door_clearance/measurement"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "w13",
+        "file": "web_inspect.json",
+        "language": null,
+        "category": null,
+        "pass": true,
+        "mode": "live",
+        "latencyMs": 2758,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "step_free_entrance:negative",
+          "door_clearance:uncertain"
+        ],
+        "requests": [
+          "door_clearance/measurement"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "w14",
+        "file": "web_inspect.json",
+        "language": null,
+        "category": null,
+        "pass": true,
+        "mode": "live",
+        "latencyMs": 2278,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "accessible_wc:uncertain"
+        ],
+        "requests": [
+          "accessible_wc/photo",
+          "accessible_wc/measurement"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "w15",
+        "file": "web_inspect.json",
+        "language": null,
+        "category": null,
+        "pass": true,
+        "mode": "live",
+        "latencyMs": 2382,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "step_free_entrance:uncertain",
+          "accessible_seating:positive"
+        ],
+        "requests": [
+          "step_free_entrance/photo",
+          "door_clearance/measurement"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "w16",
+        "file": "web_inspect.json",
+        "language": null,
+        "category": null,
+        "pass": true,
+        "mode": "live",
+        "latencyMs": 1874,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "accessible_wc:uncertain"
+        ],
+        "requests": [
+          "accessible_wc/photo",
+          "accessible_wc/measurement"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "w17",
+        "file": "web_inspect.json",
+        "language": null,
+        "category": null,
+        "pass": true,
+        "mode": "live",
+        "latencyMs": 1728,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "accessible_seating:positive"
+        ],
+        "requests": [
+          "accessible_seating/measurement"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "w18",
+        "file": "web_inspect.json",
+        "language": null,
+        "category": null,
+        "pass": true,
+        "mode": "live",
+        "latencyMs": 2146,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "step_free_entrance:uncertain",
+          "door_clearance:uncertain"
+        ],
+        "requests": [
+          "door_clearance/measurement",
+          "step_free_entrance/photo"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "w19",
+        "file": "web_inspect.json",
+        "language": null,
+        "category": null,
+        "pass": true,
+        "mode": "live",
+        "latencyMs": 2341,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "accessible_seating:uncertain",
+          "interior_circulation:uncertain"
+        ],
+        "requests": [
+          "accessible_seating/measurement",
+          "interior_circulation/measurement"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "w21",
+        "file": "web_inspect.json",
+        "language": null,
+        "category": null,
+        "pass": true,
+        "mode": "live",
+        "latencyMs": 2477,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "step_free_entrance:positive",
+          "door_clearance:uncertain"
+        ],
+        "requests": [
+          "door_clearance/measurement"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "w22",
+        "file": "web_inspect.json",
+        "language": null,
+        "category": null,
+        "pass": true,
+        "mode": "live",
+        "latencyMs": 2561,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "step_free_entrance:positive",
+          "door_clearance:uncertain"
+        ],
+        "requests": [
+          "door_clearance/measurement"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "w23",
+        "file": "web_inspect.json",
+        "language": null,
+        "category": null,
+        "pass": true,
+        "mode": "live",
+        "latencyMs": 2569,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "step_free_entrance:positive",
+          "door_clearance:uncertain"
+        ],
+        "requests": [
+          "door_clearance/measurement"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "w24",
+        "file": "web_inspect.json",
+        "language": null,
+        "category": null,
+        "pass": true,
+        "mode": "live",
+        "latencyMs": 2245,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "interior_circulation:positive",
+          "accessible_seating:uncertain"
+        ],
+        "requests": [
+          "interior_circulation/measurement"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "w26",
+        "file": "web_inspect.json",
+        "language": null,
+        "category": null,
+        "pass": true,
+        "mode": "live",
+        "latencyMs": 2145,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "accessible_wc:uncertain"
+        ],
+        "requests": [
+          "accessible_wc/photo",
+          "door_clearance/measurement",
+          "accessible_wc/measurement"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "w27",
+        "file": "web_inspect.json",
+        "language": null,
+        "category": null,
+        "pass": true,
+        "mode": "live",
+        "latencyMs": 1795,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "accessible_wc:uncertain"
+        ],
+        "requests": [
+          "accessible_wc/photo",
+          "accessible_wc/measurement"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "w28",
+        "file": "web_inspect.json",
+        "language": null,
+        "category": null,
+        "pass": true,
+        "mode": "live",
+        "latencyMs": 2509,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "step_free_entrance:positive",
+          "door_clearance:uncertain"
+        ],
+        "requests": [
+          "door_clearance/measurement"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "w29",
+        "file": "web_inspect.json",
+        "language": null,
+        "category": null,
+        "pass": true,
+        "mode": "live",
+        "latencyMs": 2814,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "interior_circulation:positive",
+          "accessible_seating:positive"
+        ],
+        "requests": [
+          "interior_circulation/measurement"
+        ],
+        "rejected": []
+      }
+    ]
+  }
+}

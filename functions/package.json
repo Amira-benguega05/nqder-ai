@@ -18,7 +18,8 @@
     "ai:search": "tsx scripts/ai/search.mts",
     "ai:eval": "tsx scripts/ai/eval.mts",
     "ai:fixtures": "tsx scripts/ai/fixtures.mts",
-    "ai:console": "tsx scripts/ai/console.mts"
+    "ai:console": "tsx scripts/ai/console.mts",
+    "ai:score-web": "tsx scripts/ai/score-web.mts"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

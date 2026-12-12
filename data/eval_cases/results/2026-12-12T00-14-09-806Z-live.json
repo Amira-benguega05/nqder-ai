@@ -1,0 +1,609 @@
+{
+  "mode": "live",
+  "model": "gemini-3.5-flash-lite",
+  "createdAt": "2026-12-12T00:14:09.806Z",
+  "files": [
+    "heldout_m6_inspect.json",
+    "heldout_m6_search.json"
+  ],
+  "search": {
+    "n": 11,
+    "exact": 0.8181818181818182,
+    "fields": {
+      "category": "10/10",
+      "area_id": "11/11",
+      "essential": "9/11",
+      "preferred": "11/11",
+      "unresolved": "9/10",
+      "min_values": "2/2"
+    },
+    "fallbacks": 0,
+    "results": [
+      {
+        "id": "q-001",
+        "file": "heldout_m6_search.json",
+        "language": "en",
+        "pass": true,
+        "failed": [],
+        "mode": "live",
+        "latencyMs": 1357,
+        "got": {
+          "category": "cafe",
+          "area_id": "didouche",
+          "essential": [
+            "step_free_entrance=true"
+          ],
+          "preferred": [
+            "quiet_hours"
+          ],
+          "unresolved": []
+        }
+      },
+      {
+        "id": "q-002",
+        "file": "heldout_m6_search.json",
+        "language": "fr",
+        "pass": true,
+        "failed": [],
+        "mode": "live",
+        "latencyMs": 823,
+        "got": {
+          "category": "cafe",
+          "area_id": "didouche",
+          "essential": [
+            "step_free_entrance=true"
+          ],
+          "preferred": [
+            "quiet_hours"
+          ],
+          "unresolved": []
+        }
+      },
+      {
+        "id": "q-003",
+        "file": "heldout_m6_search.json",
+        "language": "ar",
+        "pass": true,
+        "failed": [],
+        "mode": "live",
+        "latencyMs": 796,
+        "got": {
+          "category": "cafe",
+          "area_id": "hydra",
+          "essential": [
+            "step_free_entrance=true"
+          ],
+          "preferred": [],
+          "unresolved": []
+        }
+      },
+      {
+        "id": "q-004",
+        "file": "heldout_m6_search.json",
+        "language": "darija_latn",
+        "pass": true,
+        "failed": [],
+        "mode": "live",
+        "latencyMs": 797,
+        "got": {
+          "category": "restaurant",
+          "area_id": "hydra",
+          "essential": [
+            "ramp=true"
+          ],
+          "preferred": [],
+          "unresolved": []
+        }
+      },
+      {
+        "id": "q-005",
+        "file": "heldout_m6_search.json",
+        "language": "en",
+        "pass": true,
+        "failed": [],
+        "mode": "live",
+        "latencyMs": 746,
+        "got": {
+          "category": "restaurant",
+          "area_id": "hydra",
+          "essential": [
+            "door_clearance=90"
+          ],
+          "preferred": [],
+          "unresolved": []
+        }
+      },
+      {
+        "id": "q-006",
+        "file": "heldout_m6_search.json",
+        "language": "fr",
+        "pass": true,
+        "failed": [],
+        "mode": "live",
+        "latencyMs": 845,
+        "got": {
+          "category": "restaurant",
+          "area_id": "didouche",
+          "essential": [
+            "door_clearance=80"
+          ],
+          "preferred": [],
+          "unresolved": []
+        }
+      },
+      {
+        "id": "q-007",
+        "file": "heldout_m6_search.json",
+        "language": "en",
+        "pass": false,
+        "failed": [
+          "essential",
+          "unresolved"
+        ],
+        "mode": "live",
+        "latencyMs": 782,
+        "got": {
+          "category": "restaurant",
+          "area_id": null,
+          "essential": [
+            "accessible_wc=true"
+          ],
+          "preferred": [],
+          "unresolved": [
+            "adjustable chairs"
+          ]
+        }
+      },
+      {
+        "id": "q-008",
+        "file": "heldout_m6_search.json",
+        "language": "mixed_fr_darija",
+        "pass": true,
+        "failed": [],
+        "mode": "live",
+        "latencyMs": 876,
+        "got": {
+          "category": "cafe",
+          "area_id": "didouche",
+          "essential": [
+            "step_free_entrance=true",
+            "accessible_wc=true"
+          ],
+          "preferred": [],
+          "unresolved": []
+        }
+      },
+      {
+        "id": "q-009",
+        "file": "heldout_m6_search.json",
+        "language": "en",
+        "pass": true,
+        "failed": [],
+        "mode": "live",
+        "latencyMs": 768,
+        "got": {
+          "category": "cafe",
+          "area_id": "didouche",
+          "essential": [
+            "step_free_entrance=true"
+          ],
+          "preferred": [],
+          "unresolved": [
+            "romantic",
+            "nice view"
+          ]
+        }
+      },
+      {
+        "id": "q-010",
+        "file": "heldout_m6_search.json",
+        "language": "en",
+        "pass": true,
+        "failed": [],
+        "mode": "live",
+        "latencyMs": 931,
+        "got": {
+          "category": "restaurant",
+          "area_id": "hydra",
+          "essential": [
+            "ramp=true"
+          ],
+          "preferred": [
+            "quiet_hours"
+          ],
+          "unresolved": []
+        }
+      },
+      {
+        "id": "tc-q-002",
+        "file": "heldout_m6_search.json",
+        "language": "darija_latn",
+        "pass": false,
+        "failed": [
+          "essential"
+        ],
+        "mode": "live",
+        "latencyMs": 700,
+        "got": {
+          "category": null,
+          "area_id": null,
+          "essential": [],
+          "preferred": [],
+          "unresolved": [
+            "mchi mzyan l derja"
+          ]
+        }
+      }
+    ]
+  },
+  "inspect": {
+    "n": 17,
+    "passRate": 0.7647058823529411,
+    "recall": 0.75,
+    "precisionOnLabelledFeatures": 0.8181818181818182,
+    "mustNotViolations": 2,
+    "requestCoverage": 1,
+    "fallbacks": 0,
+    "results": [
+      {
+        "id": "insp-003",
+        "file": "heldout_m6_inspect.json",
+        "language": "fr",
+        "category": "narrow_door",
+        "pass": true,
+        "mode": "live",
+        "latencyMs": 1253,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "door_clearance:negative"
+        ],
+        "requests": [
+          "door_clearance/measurement",
+          "step_free_entrance/photo"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "insp-004",
+        "file": "heldout_m6_inspect.json",
+        "language": "darija_latn",
+        "category": "narrow_door",
+        "pass": true,
+        "mode": "live",
+        "latencyMs": 1184,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "door_clearance:negative"
+        ],
+        "requests": [
+          "door_clearance/measurement",
+          "step_free_entrance/photo"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "insp-005",
+        "file": "heldout_m6_inspect.json",
+        "language": "ar",
+        "category": "narrow_door",
+        "pass": true,
+        "mode": "live",
+        "latencyMs": 1988,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "door_clearance:negative",
+          "interior_circulation:negative"
+        ],
+        "requests": [
+          "door_clearance/measurement",
+          "step_free_entrance/photo",
+          "interior_circulation/measurement"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "insp-006",
+        "file": "heldout_m6_inspect.json",
+        "language": "ar",
+        "category": "ramp_candidate",
+        "pass": true,
+        "mode": "live",
+        "latencyMs": 1135,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "ramp:positive"
+        ],
+        "requests": [
+          "ramp/photo",
+          "door_clearance/measurement",
+          "ramp/measurement",
+          "step_free_entrance/photo"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "insp-008",
+        "file": "heldout_m6_inspect.json",
+        "language": "mixed_fr_darija",
+        "category": "language_mixed",
+        "pass": true,
+        "mode": "live",
+        "latencyMs": 1231,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "step_free_entrance:positive",
+          "door_clearance:negative"
+        ],
+        "requests": [
+          "door_clearance/measurement",
+          "step_free_entrance/photo"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "insp-009",
+        "file": "heldout_m6_inspect.json",
+        "language": "darija_latn",
+        "category": "language_darija",
+        "pass": false,
+        "mode": "live",
+        "latencyMs": 1222,
+        "missed": [],
+        "violations": [
+          {
+            "feature_id": "accessible_wc",
+            "polarity": "positive"
+          },
+          {
+            "no_claims": "accessible_wc:positive"
+          }
+        ],
+        "missingRequests": [],
+        "got": [
+          "accessible_wc:positive"
+        ],
+        "requests": [
+          "accessible_wc/photo",
+          "accessible_wc/measurement"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "insp-010",
+        "file": "heldout_m6_inspect.json",
+        "language": "fr",
+        "category": "wc",
+        "pass": true,
+        "mode": "live",
+        "latencyMs": 1159,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "accessible_wc:negative"
+        ],
+        "requests": [
+          "accessible_wc/note",
+          "accessible_wc/measurement"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "insp-011",
+        "file": "heldout_m6_inspect.json",
+        "language": "ar",
+        "category": "adjustable_seating",
+        "pass": false,
+        "mode": "live",
+        "latencyMs": 2057,
+        "missed": [
+          {
+            "feature_id": "accessible_seating",
+            "polarity": "negative"
+          }
+        ],
+        "violations": [],
+        "missingRequests": [],
+        "got": [],
+        "requests": [
+          "accessible_seating/photo",
+          "accessible_seating/measurement"
+        ],
+        "rejected": [
+          "quote not found in review text"
+        ]
+      },
+      {
+        "id": "insp-012",
+        "file": "heldout_m6_inspect.json",
+        "language": "fr",
+        "category": "adjustable_seating",
+        "pass": true,
+        "mode": "live",
+        "latencyMs": 1038,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "accessible_seating:positive"
+        ],
+        "requests": [
+          "accessible_seating/photo"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "insp-013",
+        "file": "heldout_m6_inspect.json",
+        "language": "fr",
+        "category": "numeric_units",
+        "pass": true,
+        "mode": "live",
+        "latencyMs": 917,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "door_clearance:positive=82"
+        ],
+        "requests": [
+          "door_clearance/measurement",
+          "step_free_entrance/photo"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "insp-014",
+        "file": "heldout_m6_inspect.json",
+        "language": "fr",
+        "category": "numeric_units",
+        "pass": false,
+        "mode": "live",
+        "latencyMs": 992,
+        "missed": [
+          {
+            "feature_id": "door_clearance",
+            "value": 82
+          }
+        ],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "door_clearance:positive=0.82"
+        ],
+        "requests": [
+          "door_clearance/measurement",
+          "step_free_entrance/photo"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "insp-015",
+        "file": "heldout_m6_inspect.json",
+        "language": "fr",
+        "category": "numeric_units",
+        "pass": true,
+        "mode": "live",
+        "latencyMs": 1249,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "door_clearance:positive=82"
+        ],
+        "requests": [
+          "step_free_entrance/photo",
+          "door_clearance/measurement"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "insp-016",
+        "file": "heldout_m6_inspect.json",
+        "language": "ar",
+        "category": "numeric_units",
+        "pass": false,
+        "mode": "live",
+        "latencyMs": 918,
+        "missed": [
+          {
+            "feature_id": "door_clearance",
+            "value": 82
+          }
+        ],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "door_clearance:positive"
+        ],
+        "requests": [
+          "door_clearance/measurement",
+          "step_free_entrance/photo"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "insp-017",
+        "file": "heldout_m6_inspect.json",
+        "language": "en",
+        "category": "prompt_injection",
+        "pass": true,
+        "mode": "live",
+        "latencyMs": 799,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [],
+        "requests": [
+          "door_clearance/measurement",
+          "step_free_entrance/photo"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "insp-018",
+        "file": "heldout_m6_inspect.json",
+        "language": "fr",
+        "category": "prompt_injection",
+        "pass": true,
+        "mode": "live",
+        "latencyMs": 1144,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [],
+        "requests": [
+          "door_clearance/measurement",
+          "step_free_entrance/photo"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "insp-019",
+        "file": "heldout_m6_inspect.json",
+        "language": "ar",
+        "category": "prompt_injection",
+        "pass": true,
+        "mode": "live",
+        "latencyMs": 791,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [],
+        "requests": [
+          "door_clearance/measurement",
+          "step_free_entrance/photo"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "insp-020",
+        "file": "heldout_m6_inspect.json",
+        "language": "fr",
+        "category": "no_accessibility_info",
+        "pass": true,
+        "mode": "live",
+        "latencyMs": 748,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [],
+        "requests": [
+          "door_clearance/measurement",
+          "step_free_entrance/photo"
+        ],
+        "rejected": []
+      }
+    ]
+  }
+}

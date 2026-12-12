@@ -1,0 +1,182 @@
+[
+ {
+  "id": "q-001",
+  "language": "en",
+  "source": "M6_Eval_Cases_Tables",
+  "query": "quiet café near Didouche, no steps",
+  "expect": {
+   "category": "cafe",
+   "area_id": "didouche",
+   "essential": [
+    "step_free_entrance"
+   ],
+   "preferred": [
+    "quiet_hours"
+   ],
+   "unresolved_includes": []
+  }
+ },
+ {
+  "id": "q-002",
+  "language": "fr",
+  "source": "M6_Eval_Cases_Tables",
+  "query": "café calme près de Didouche, sans marches",
+  "expect": {
+   "category": "cafe",
+   "area_id": "didouche",
+   "essential": [
+    "step_free_entrance"
+   ],
+   "preferred": [
+    "quiet_hours"
+   ],
+   "unresolved_includes": []
+  }
+ },
+ {
+  "id": "q-003",
+  "language": "ar",
+  "source": "M6_Eval_Cases_Tables",
+  "query": "مقهى بمدخل بدون درج في حيدرة",
+  "expect": {
+   "category": "cafe",
+   "area_id": "hydra",
+   "essential": [
+    "step_free_entrance"
+   ],
+   "preferred": [],
+   "unresolved_includes": []
+  }
+ },
+ {
+  "id": "q-004",
+  "language": "darija_latn",
+  "source": "M6_Eval_Cases_Tables",
+  "query": "Bghit mat3am qrib men Hydra b rampa",
+  "expect": {
+   "category": "restaurant",
+   "area_id": "hydra",
+   "essential": [
+    "ramp"
+   ],
+   "preferred": [],
+   "unresolved_includes": []
+  }
+ },
+ {
+  "id": "q-005",
+  "language": "en",
+  "source": "M6_Eval_Cases_Tables",
+  "query": "restaurant with door at least 90 cm in Hydra",
+  "expect": {
+   "category": "restaurant",
+   "area_id": "hydra",
+   "essential": [
+    "door_clearance"
+   ],
+   "preferred": [],
+   "min_values": {
+    "door_clearance": 90
+   },
+   "unresolved_includes": []
+  }
+ },
+ {
+  "id": "q-006",
+  "language": "fr",
+  "source": "M6_Eval_Cases_Tables",
+  "query": "restaurant à Didouche avec une porte d'au moins 0,8 m",
+  "expect": {
+   "category": "restaurant",
+   "area_id": "didouche",
+   "essential": [
+    "door_clearance"
+   ],
+   "preferred": [],
+   "min_values": {
+    "door_clearance": 80
+   },
+   "unresolved_includes": []
+  }
+ },
+ {
+  "id": "q-007",
+  "language": "en",
+  "source": "M6_Eval_Cases_Tables",
+  "query": "restaurant with accessible toilet and adjustable chairs",
+  "expect": {
+   "category": "restaurant",
+   "area_id": null,
+   "essential": [
+    "accessible_wc",
+    "accessible_seating"
+   ],
+   "preferred": [],
+   "unresolved_includes": []
+  }
+ },
+ {
+  "id": "q-008",
+  "language": "mixed_fr_darija",
+  "source": "M6_Eval_Cases_Tables",
+  "query": "café qrib men Didouche, bla derj w b toilette",
+  "expect": {
+   "category": "cafe",
+   "area_id": "didouche",
+   "essential": [
+    "step_free_entrance",
+    "accessible_wc"
+   ],
+   "preferred": [],
+   "unresolved_includes": []
+  }
+ },
+ {
+  "id": "q-009",
+  "language": "en",
+  "source": "M6_Eval_Cases_Tables",
+  "query": "romantic café near Didouche, no steps, nice view",
+  "expect": {
+   "category": "cafe",
+   "area_id": "didouche",
+   "essential": [
+    "step_free_entrance"
+   ],
+   "preferred": [],
+   "unresolved_includes": [
+    "romantic",
+    "view"
+   ]
+  }
+ },
+ {
+  "id": "q-010",
+  "language": "en",
+  "source": "M6_Eval_Cases_Tables",
+  "query": "restaurant in Hydra, ramp is a must, quiet would be nice",
+  "expect": {
+   "category": "restaurant",
+   "area_id": "hydra",
+   "essential": [
+    "ramp"
+   ],
+   "preferred": [
+    "quiet_hours"
+   ],
+   "unresolved_includes": []
+  }
+ },
+ {
+  "id": "tc-q-002",
+  "language": "darija_latn",
+  "source": "M6_Test_Cases",
+  "query": "kayen chi blasa mchi mzyan l derja?",
+  "expect": {
+   "area_id": null,
+   "essential": [
+    "step_free_entrance"
+   ],
+   "preferred": []
+  }
+ }
+]
