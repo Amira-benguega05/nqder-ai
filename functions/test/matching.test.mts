@@ -163,3 +163,10 @@ test('demo story: after moderator verifies 82 cm, profile A (75) matches and B (
   assert.equal(evaluateVenue(after, A, NOW).state, 'matches');
   assert.equal(evaluateVenue(after, B, NOW).state, 'incompatible');
 });
+
+test('quiet_hours preference sent as true counts as "quiet"', () => {
+  const v = venue('q', [{ featureId: 'quiet_hours', state: 'user_reported', value: 'quiet' }]);
+  const r = evaluateVenue(v, q([], [{ feature_id: 'quiet_hours', value: true }]), NOW);
+  assert.equal(r.reasons[0].outcome, 'pass');
+  assert.equal(r.preferredSatisfied, 1);
+});

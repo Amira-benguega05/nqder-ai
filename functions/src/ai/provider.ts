@@ -135,6 +135,9 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
  * caller falls back. On a rate limit we wait before the retry (2 s, or what the
  * provider asks if that is at most 5 s). If the provider asks for longer, we do
  * not retry: the person gets the fallback at once instead of a frozen screen.
+ * After a timeout we do not retry either: a second wait of AI_TIMEOUT_MS could
+ * outlast the callable's own deadline (parseSearch: 30 s), and then the person
+ * would get an error instead of the recorded or keyword fallback.
  */
 export async function withOneRetry<T>(
   fn: () => Promise<T>,
@@ -144,7 +147,7 @@ export async function withOneRetry<T>(
   try {
     return { value: await fn(), attempts: 1 };
   } catch (e) {
-    if (e instanceof AiError && !e.retryable) throw e;
+    if (e instanceof AiError && (!e.retryable || e.code === 'timeout')) throw e;
     if (e instanceof AiError && e.code === 'rate_limited') {
       const ms = e.retryAfterMs ?? RATE_LIMIT_WAIT_MS;
       if (ms > RATE_LIMIT_MAX_WAIT_MS) throw e;

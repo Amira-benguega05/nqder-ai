@@ -5,7 +5,7 @@ import { createAi } from '../../src/ai/index.js';
 
 const ai = createAi();
 console.log(`provider=${ai.provider.name} model=${ai.provider.model ?? '-'}`);
-if (ai.provider.name === 'mock') console.log('NOTE: mock mode. Set AI_PROVIDER=gemini and GEMINI_API_KEY in functions/.env for live calls.');
+if (ai.provider.name === 'mock') console.log('NOTE: mock mode. Put GEMINI_API_KEY in functions/.secret.local and run with AI_PROVIDER=gemini for live calls.');
 
 const s = await ai.parseSearch({ query: 'quiet café near Didouche, no steps' });
 console.log('\nparseSearch:', s.meta.mode, `${s.meta.latencyMs}ms`, s.meta.error ?? '');

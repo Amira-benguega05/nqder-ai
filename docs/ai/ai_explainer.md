@@ -56,7 +56,7 @@ Live model `gemini-3.5-flash-lite`, 11 Dec 2026, file `data/eval_cases/results/2
 
 ## Privacy, keys, cost
 
-- Free tier of Google Gemini (AI Studio). Key only on the server (`functions/.env` / Firebase secret), never in the app, Git or slides.
+- Free tier of Google Gemini (AI Studio). Key only on the server (Firebase secret; `functions/.secret.local` for local runs), never in the app, Git or slides.
 - Photos must be consented or staged, with no faces or plates (consent text in `trust.md`). On the free tier Google may use inputs to improve its models, which is one more reason to send only consented photos. A paid tier or another provider is a configuration change (`AI_PROVIDER`, `AI_MODEL`).
 - No training, no fine-tuning, no vector database, no image generation (spec boundary).
 

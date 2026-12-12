@@ -32,44 +32,39 @@ failures never throw: the result comes back with `meta.mode = "fallback"`.
 The core (`src/ai/`) has no `import.meta` and compiles as CommonJS or ESM, so
 it drops into the Firebase TypeScript template as is.
 
-## For M2: Firebase (Functions v2 + TypeScript)
+## Firebase integration (M2, done)
 
-```ts
-// functions/src/index.ts (M2)
-import { onCall, HttpsError } from 'firebase-functions/v2/https';
-import { defineSecret } from 'firebase-functions/params';
-import { getStorage } from 'firebase-admin/storage';
-import { createAi, toErrorEnvelope } from './ai/index.js';
+The callables live in `functions/src/index.ts`: `parseSearch` (guests allowed, 30 s),
+`inspectContribution` (signed in, 60 s, photo read from Storage at `media/{uid}/{mediaId}`)
+and `findMatches` (`src/matching/engine.ts`). Every failure leaves through
+`withEnvelope` (`src/common/errors.ts`) as `HttpsError` with
+`details = { code, message, retryable }`; the app reads it from
+`FirebaseFunctionsException.details`. AI errors map as follows:
 
-const GEMINI_API_KEY = defineSecret('GEMINI_API_KEY'); // exposed to the AI module as process.env.GEMINI_API_KEY
-let ai: ReturnType<typeof createAi> | undefined;
-const getAi = () => (ai ??= createAi()); // create lazily, after the secret is available
+| AI module | Envelope code | retryable |
+|---|---|---|
+| invalid input (`invalid_output`, not retryable) | `INVALID_ARGUMENT` | false |
+| `config` (no key) | `AI_UNAVAILABLE` | true |
+| anything else | `AI_UNAVAILABLE` / `AI_INVALID_OUTPUT` | true |
 
-export const inspectContribution = onCall({ secrets: [GEMINI_API_KEY], timeoutSeconds: 60 }, async (req) => {
-  // 1. auth + role check (owner of venue or citizen), 2. load image bytes from Storage by mediaId
-  const { venueId, section, reviewText, mediaId } = req.data;
-  let image = null;
-  if (mediaId) {
-    const [bytes] = await getStorage().bucket().file(`media/${mediaId}`).download(); // your storage path
-    image = { mimeType: 'image/jpeg', base64: bytes.toString('base64') };
-  }
-  try {
-    const result = await getAi().inspectContribution({ venueId, section, reviewText, image, mediaId });
-    // 3. write result.observations to observations/ with status "pending" + result.meta (model/prompt version)
-    return result;
-  } catch (e) {
-    const env = toErrorEnvelope(e);
-    throw new HttpsError(env.code === 'invalid_argument' ? 'invalid-argument' : 'internal', env.message, env);
-  }
-});
-
-export const parseSearch = onCall({ secrets: [GEMINI_API_KEY] }, async (req) => getAi().parseSearch(req.data));
-```
+In practice only invalid input reaches the app as an error: Gemini outages,
+timeouts and bad model output come back as normal results with
+`meta.mode = "recorded" | "fallback"`, which the app must label.
+`toErrorEnvelope` (`src/ai/index.ts`) gives the same codes for code that runs
+without Firebase (console, scripts). Still to wire: a checklist callable around
+`ai.improvementPlan(...)`, and saving `result.meta` with pending observations (BE-04).
 
 Setup:
-- Env/secret: set `AI_PROVIDER=gemini` and `AI_MODEL=gemini-3.5-flash-lite` in `functions/.env` (non-secret).
-  Key: `firebase functions:secrets:set GEMINI_API_KEY` (deploy, needs Blaze) or put
-  `GEMINI_API_KEY=...` in `functions/.secret.local` for the emulator. Never in Git or Flutter.
+- Key: `firebase functions:secrets:set GEMINI_API_KEY` (deploy, needs Blaze) or
+  `GEMINI_API_KEY=...` in `functions/.secret.local` (local scripts + emulator). Never in Git or Flutter.
+- `functions/.env` holds plain settings only (`AI_MODEL`, `AI_TIMEOUT_MS`, `VENUE_SOURCE`).
+  **Firebase uploads it at deploy**: no key there (deploy fails when a name is both a secret
+  and a plain variable) and no `AI_PROVIDER=mock` (the deployed AI would be fake). Leave
+  `AI_PROVIDER` out: live Gemini is used whenever the key is set.
+- Local mock mode: `AI_PROVIDER=mock` (or `offline`) in `functions/.env.local`, read by the
+  scripts and the emulator only. Load order for scripts: shell > `.secret.local` > `.env.local` > `.env`.
+- Timeouts: one retry on failure, but **no retry after a timeout**, so the recorded/keyword
+  fallback arrives within `AI_TIMEOUT_MS` (+ a few seconds), inside parseSearch's 30 s deadline.
 - Shared files: deploy uploads only `functions/`, so `npm run build` first runs
   `npm run sync:contracts`, copying `contracts/features.json`, `contracts/areas.json`
   and `docs/sources/guidelines.json` into `functions/shared/` (git-ignored). Use
@@ -119,7 +114,9 @@ Offline and mock runs are free; each live run is one Gemini call.
 ```bash
 cd functions
 npm install
-cp .env.example .env          # set AI_PROVIDER=gemini and GEMINI_API_KEY for live calls
+cp .env.example .env          # plain settings only (uploaded at deploy)
+echo 'GEMINI_API_KEY=...' > .secret.local   # your key, never committed or deployed
+echo 'AI_PROVIDER=mock' > .env.local        # free local runs; AI_PROVIDER=gemini npm run ... for live
 npm test                      # guardrail tests (offline)
 npm run typecheck             # core + scripts
 npm run ai:eval               # offline eval on data/eval_cases (add --live for real calls, 1 call per case)
@@ -130,6 +127,6 @@ npm run ai:fixtures           # regenerate contracts/fixtures/ai.*.json
 ```
 
 Provider: Google Gemini free tier (key from aistudio.google.com). The model name
-is a setting (`AI_MODEL`); keys stay in `functions/.env`, never in Git or the app.
+is a setting (`AI_MODEL`); the key stays in `functions/.secret.local` / Firebase secrets, never in Git or the app.
 Free-tier inputs may be used by Google to improve its models: send only
 consented or staged photos.

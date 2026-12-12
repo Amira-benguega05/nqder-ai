@@ -108,7 +108,7 @@ export interface MatchOptions {
 
 const DEFAULT_COMPARISONS: Record<string, Comparison> = { stairs: 'lte' };
 const DEFAULT_PREFERENCE_ONLY = ['quiet_hours'];
-const STATES: EvidenceState[] = [
+export const EVIDENCE_STATES: EvidenceState[] = [
   'unknown', 'ai_observed', 'user_reported', 'verified_available',
   'verified_unavailable', 'conflicting', 'stale', 'not_applicable',
 ];
@@ -117,7 +117,7 @@ const STATE_RANK: Record<MatchState, number> = { matches: 0, needs_confirmation:
 /** verified_* past validUntil becomes stale; anything unrecognised is unknown. */
 export function effectiveState(f: VenueFeature | undefined, now: Date): EvidenceState {
   if (!f) return 'unknown';
-  const s = (STATES as string[]).includes(f.state) ? (f.state as EvidenceState) : 'unknown';
+  const s = (EVIDENCE_STATES as string[]).includes(f.state) ? (f.state as EvidenceState) : 'unknown';
   if ((s === 'verified_available' || s === 'verified_unavailable') && f.validUntil) {
     const until = new Date(f.validUntil);
     if (!Number.isNaN(until.getTime()) && until.getTime() < now.getTime()) return 'stale';
@@ -179,8 +179,10 @@ function evaluateNeed(need: MergedNeed, f: VenueFeature | undefined, now: Date, 
   // never enough to pass an essential (they are never essential, see mergeNeeds).
   if (opts.preferenceOnly.includes(need.feature_id)) {
     const usable = state === 'user_reported' || state === 'verified_available';
-    if (usable && typeof need.value === 'string' && f?.value === need.value) return r('pass', 'preference_reported');
-    if (usable && f?.value != null && f.value !== need.value) return r('fail', 'preference_not_met');
+    // value true means "the usual good value": quiet for quiet_hours.
+    const wanted = need.value === true ? 'quiet' : need.value;
+    if (usable && typeof wanted === 'string' && f?.value === wanted) return r('pass', 'preference_reported');
+    if (usable && f?.value != null && f.value !== wanted) return r('fail', 'preference_not_met');
     return r('unknown', state === 'stale' ? 'stale' : 'unknown');
   }
 
