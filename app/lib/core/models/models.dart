@@ -80,9 +80,11 @@ class Need {
         minValue: clearMin ? null : (minValue ?? this.minValue),
       );
 
+  /// findMatches need: a number in the feature's unit, "quiet" for the
+  /// preference-only quiet_hours (true would never match it), else true.
   Map<String, dynamic> toJson() => {
         'feature_id': featureId,
-        'value': minValue ?? true,
+        'value': minValue ?? (featureId == 'quiet_hours' ? 'quiet' : true),
       };
 }
 

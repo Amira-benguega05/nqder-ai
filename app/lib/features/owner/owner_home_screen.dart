@@ -6,6 +6,7 @@ import '../../core/l10n/strings.dart';
 import '../../core/state/app_state.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/common.dart';
+import '../auth/sign_in_screen.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/venue_photo.dart';
 import 'checklist_screen.dart';
@@ -86,6 +87,7 @@ class _OwnerHomeScreenState extends State<OwnerHomeScreen> {
     return NqderPage(
       title: s.ownerTitle,
       large: true,
+      actions: const [SignOutButton()],
       body: FutureBuilder<_OwnerData>(
         future: _future,
         builder: (context, snap) {
@@ -122,7 +124,12 @@ class _OwnerBody extends StatelessWidget {
       padding:
           const EdgeInsets.fromLTRB(Space.xxl, Space.s, Space.xxl, Space.xxxl),
       children: [
-        Text(s.ownerSignedIn(v.name), style: t.bodyMedium),
+        Text(
+          scope.auth.isDemo
+              ? s.ownerSignedIn(v.name)
+              : s.signedInAs(scope.auth.user?.email ?? ''),
+          style: t.bodyMedium,
+        ),
         const SizedBox(height: 12),
         Container(
           decoration: Tokens.card(),

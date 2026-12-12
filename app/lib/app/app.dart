@@ -7,11 +7,18 @@ import '../core/state/app_state.dart';
 import '../core/theme/app_theme.dart';
 import '../core/widgets/common.dart';
 import 'shell.dart';
+import '../core/auth/auth_service.dart';
 
 class NqderApp extends StatefulWidget {
   const NqderApp(
-      {super.key, required this.repository, this.initialLanguage = 'fr'});
+      {super.key,
+      required this.repository,
+      this.auth,
+      this.initialLanguage = 'fr'});
   final NqderRepository repository;
+
+  /// Firebase sign-in when configured; demo accounts otherwise.
+  final AuthService? auth;
   final String initialLanguage;
 
   @override
@@ -22,6 +29,7 @@ class _NqderAppState extends State<NqderApp> {
   late final locale = LocaleController(widget.initialLanguage);
   final profile = ProfileController();
   final changes = DataChanges();
+  late final AuthService auth = widget.auth ?? DemoAuthService();
   late Future<Registry> _registry = _loadRegistry();
 
   Future<Registry> _loadRegistry() async {
@@ -82,6 +90,7 @@ class _NqderAppState extends State<NqderApp> {
             profile: profile,
             registry: snap.data!,
             changes: changes,
+            auth: auth,
             child: app,
           );
         },

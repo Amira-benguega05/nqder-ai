@@ -7,6 +7,7 @@ import '../../core/l10n/strings.dart';
 import '../../core/state/app_state.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/common.dart';
+import '../auth/sign_in_screen.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/theme/app_icons.dart';
 
@@ -56,6 +57,7 @@ class _ModerationScreenState extends State<ModerationScreen> {
     return NqderPage(
       title: s.modTitle,
       large: true,
+      actions: const [SignOutButton()],
       body: FutureBuilder<List<PendingEvidence>>(
         future: _future,
         builder: (context, snap) {
@@ -67,7 +69,12 @@ class _ModerationScreenState extends State<ModerationScreen> {
             padding: const EdgeInsets.fromLTRB(
                 Space.xxl, Space.s, Space.xxl, Space.xxxl),
             children: [
-              Text(s.modSignedIn, style: t.bodyMedium),
+              Text(
+                  AppScope.of(context).auth.isDemo
+                      ? s.modSignedIn
+                      : s.signedInAs(
+                          AppScope.of(context).auth.user?.email ?? ''),
+                  style: t.bodyMedium),
               const SizedBox(height: 6),
               Text(s.modIntro, style: t.bodyLarge),
               const SizedBox(height: 20),

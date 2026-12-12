@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../auth/auth_service.dart';
+
 import '../data/repository.dart';
 import '../l10n/strings.dart';
 import '../models/models.dart';
@@ -86,6 +88,7 @@ class AppScope extends InheritedWidget {
     required this.profile,
     required this.registry,
     required this.changes,
+    required this.auth,
     required super.child,
   });
 
@@ -94,6 +97,7 @@ class AppScope extends InheritedWidget {
   final ProfileController profile;
   final Registry registry;
   final DataChanges changes;
+  final AuthService auth;
 
   static AppScope of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<AppScope>();

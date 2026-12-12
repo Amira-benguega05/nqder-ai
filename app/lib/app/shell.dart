@@ -6,6 +6,8 @@ import '../core/theme/app_theme.dart';
 import '../features/citizen/needs/needs_screen.dart';
 import '../features/moderation/moderation_screen.dart';
 import '../features/owner/owner_home_screen.dart';
+import '../features/auth/sign_in_screen.dart';
+import '../core/auth/auth_service.dart';
 import '../core/theme/app_icons.dart';
 
 /// One app, three modes (spec page 1): citizen, establishment and a minimal
@@ -26,7 +28,11 @@ class _AppShellState extends State<AppShell> {
     return Scaffold(
       body: IndexedStack(
         index: _index,
-        children: const [NeedsScreen(), OwnerHomeScreen(), ModerationScreen()],
+        children: const [
+          NeedsScreen(),
+          RoleGate(role: AppRole.owner, child: OwnerHomeScreen()),
+          RoleGate(role: AppRole.moderator, child: ModerationScreen()),
+        ],
       ),
       bottomNavigationBar: DecoratedBox(
         decoration: const BoxDecoration(

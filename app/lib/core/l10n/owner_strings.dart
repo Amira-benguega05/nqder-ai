@@ -4,6 +4,27 @@ import 'strings.dart';
 /// Establishment and moderation copy. Fixed texts (consent, AI label,
 /// non-certification, recognition) follow docs/product_decisions/trust.md.
 extension OwnerStrings on S {
+  String get signInOwnerTitle => tr('signInOwnerTitle');
+  String get signInModTitle => tr('signInModTitle');
+  String get signInOwnerIntro => tr('signInOwnerIntro');
+  String get signInModIntro => tr('signInModIntro');
+  String get emailLabel => tr('emailLabel');
+  String get passwordLabel => tr('passwordLabel');
+  String get showPassword => tr('showPassword');
+  String get hidePassword => tr('hidePassword');
+  String get signIn => tr('signIn');
+  String get signingIn => tr('signingIn');
+  String get signOut => tr('signOut');
+  String get emailInvalid => tr('emailInvalid');
+  String get passwordRequired => tr('passwordRequired');
+  String authError(String code, {String role = ''}) =>
+      tr('authErr_$code').replaceAll('{r}', role);
+  String get demoModeTitle => tr('demoModeTitle');
+  String get demoModeBody => tr('demoModeBody');
+  String get continueDemo => tr('continueDemo');
+  String signedInAs(String who) => tr('signedInAs').replaceAll('{e}', who);
+  String get roleOwner => tr('roleOwner');
+  String get roleModerator => tr('roleModerator');
   String get modeCitizen => tr('modeCitizen');
   String get modeOwner => tr('modeOwner');
   String get modeModerator => tr('modeModerator');
@@ -103,6 +124,122 @@ extension OwnerStrings on S {
 }
 
 const ownerStrings = <String, Map<String, String>>{
+  'signInOwnerTitle': {
+    'fr': 'Espace établissement',
+    'ar': 'فضاء المؤسسة',
+    'en': 'Venue space'
+  },
+  'signInModTitle': {
+    'fr': 'Espace modération',
+    'ar': 'فضاء المراجعة',
+    'en': 'Moderation space'
+  },
+  'signInOwnerIntro': {
+    'fr':
+        'Connectez-vous avec le compte de votre établissement. Les citoyens n’ont pas besoin de compte.',
+    'ar': 'سجّل الدخول بحساب مؤسستك. المواطنون لا يحتاجون إلى حساب.',
+    'en': 'Sign in with your venue’s account. Citizens don’t need an account.',
+  },
+  'signInModIntro': {
+    'fr':
+        'Réservé aux modérateurs indépendants. Chaque décision est enregistrée.',
+    'ar': 'مخصص للمشرفين المستقلين. كل قرار يُسجَّل.',
+    'en': 'For independent moderators only. Every decision is recorded.',
+  },
+  'emailLabel': {
+    'fr': 'Adresse email',
+    'ar': 'البريد الإلكتروني',
+    'en': 'Email address'
+  },
+  'passwordLabel': {
+    'fr': 'Mot de passe',
+    'ar': 'كلمة المرور',
+    'en': 'Password'
+  },
+  'showPassword': {
+    'fr': 'Afficher le mot de passe',
+    'ar': 'إظهار كلمة المرور',
+    'en': 'Show password'
+  },
+  'hidePassword': {
+    'fr': 'Masquer le mot de passe',
+    'ar': 'إخفاء كلمة المرور',
+    'en': 'Hide password'
+  },
+  'signIn': {'fr': 'Se connecter', 'ar': 'تسجيل الدخول', 'en': 'Sign in'},
+  'signingIn': {
+    'fr': 'Connexion…',
+    'ar': 'جارٍ تسجيل الدخول…',
+    'en': 'Signing in…'
+  },
+  'signOut': {'fr': 'Se déconnecter', 'ar': 'تسجيل الخروج', 'en': 'Sign out'},
+  'emailInvalid': {
+    'fr': 'Entrez une adresse email valide.',
+    'ar': 'أدخل بريداً إلكترونياً صحيحاً.',
+    'en': 'Enter a valid email address.'
+  },
+  'passwordRequired': {
+    'fr': 'Entrez votre mot de passe.',
+    'ar': 'أدخل كلمة المرور.',
+    'en': 'Enter your password.'
+  },
+  'authErr_wrong-credentials': {
+    'fr': 'Email ou mot de passe incorrect.',
+    'ar': 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
+    'en': 'Wrong email or password.',
+  },
+  'authErr_no-role': {
+    'fr': 'Ce compte n’a pas le rôle {r}. Demandez à l’équipe de l’ajouter.',
+    'ar': 'هذا الحساب لا يملك دور {r}. اطلب من الفريق إضافته.',
+    'en': 'This account doesn’t have the {r} role. Ask the team to add it.',
+  },
+  'authErr_too-many-requests': {
+    'fr': 'Trop d’essais. Réessayez dans quelques minutes.',
+    'ar': 'محاولات كثيرة. أعد المحاولة بعد بضع دقائق.',
+    'en': 'Too many attempts. Try again in a few minutes.',
+  },
+  'authErr_network': {
+    'fr': 'Pas de connexion internet. Vérifiez-la et réessayez.',
+    'ar': 'لا يوجد اتصال بالإنترنت. تحقق منه وأعد المحاولة.',
+    'en': 'No internet connection. Check it and try again.',
+  },
+  'authErr_unknown': {
+    'fr': 'Connexion impossible. Réessayez.',
+    'ar': 'تعذر تسجيل الدخول. أعد المحاولة.',
+    'en': 'Couldn’t sign in. Try again.'
+  },
+  'authErr_demo-mode': {
+    'fr': 'Aucun serveur connecté : utilisez le compte de démonstration.',
+    'ar': 'لا يوجد خادم متصل: استعمل الحساب التجريبي.',
+    'en': 'No server connected: use the demo account.',
+  },
+  'demoModeTitle': {
+    'fr': 'Mode démo',
+    'ar': 'الوضع التجريبي',
+    'en': 'Demo mode'
+  },
+  'demoModeBody': {
+    'fr':
+        'Aucun serveur n’est connecté : l’application utilise des données de démonstration.',
+    'ar': 'لا يوجد خادم متصل: يستعمل التطبيق بيانات تجريبية.',
+    'en': 'No server is connected: the app uses demo data.',
+  },
+  'continueDemo': {
+    'fr': 'Continuer avec le compte de démonstration',
+    'ar': 'المتابعة بالحساب التجريبي',
+    'en': 'Continue with the demo account',
+  },
+  'signedInAs': {
+    'fr': 'Connecté : {e}',
+    'ar': 'متصل: {e}',
+    'en': 'Signed in: {e}'
+  },
+  'roleOwner': {
+    'fr': 'propriétaire',
+    'ar': 'صاحب المؤسسة',
+    'en': 'venue owner'
+  },
+  'roleModerator': {'fr': 'modérateur', 'ar': 'مشرف', 'en': 'moderator'},
   'modeCitizen': {'fr': 'Citoyen', 'ar': 'مواطن', 'en': 'Citizen'},
   'modeOwner': {'fr': 'Établissement', 'ar': 'المؤسسة', 'en': 'Venue'},
   'modeModerator': {'fr': 'Modération', 'ar': 'المراجعة', 'en': 'Moderation'},

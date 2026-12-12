@@ -76,3 +76,31 @@ TalkBack (M6, DT-05).
 
 Readex Pro (SIL Open Font License, `assets/fonts/OFL.txt`), chosen for reading
 ease in both Latin and Arabic.
+
+
+## Sign-in and backend
+
+Citizens never need an account. The Établissement and Modération tabs ask for
+a sign-in; the role comes from the server (ID token custom claim
+`role: "owner"` or `role: "moderator"`), the app only reads it.
+
+Three ways to run:
+
+| Mode | Command | What happens |
+| --- | --- | --- |
+| Demo (default) | `flutter run` | No server. Local data, "Continue with the demo account" on the sign-in screens. |
+| Emulators | `flutter run --dart-define=USE_EMULATORS=true` (Android emulator: add `--dart-define=EMULATOR_HOST=10.0.2.2`) | Firebase Auth and Functions emulators (`firebase emulators:start --only auth,functions`). |
+| Real project | `flutter run --dart-define-from-file=firebase_config.json` | Copy `firebase_config.example.json` to `firebase_config.json` (git-ignored) and fill it from the Firebase console. |
+
+What goes to the server today:
+
+- `parseSearch` (the AI) when Firebase is on.
+- `findMatches` only with `REMOTE_MATCHING=true`. It stays local by default
+  because moderation still runs on local data: until BE-04 stores verified
+  evidence (VENUE_SOURCE=firestore), the server would not see a moderator's
+  approval and the demo story would not update.
+- Owner and moderator actions still use local demo data until their
+  callables exist.
+
+`test/backend_contract_test.dart` checks the app against a real
+`findMatches` response from the emulator.

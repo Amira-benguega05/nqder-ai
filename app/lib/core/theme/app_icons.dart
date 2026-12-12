@@ -128,6 +128,14 @@ abstract final class AppIcons {
       fontFamily: 'PhosphorRegular', fontPackage: 'phosphor_flutter');
   static const add = IconData(0xe3d4,
       fontFamily: 'PhosphorBold', fontPackage: 'phosphor_flutter');
+  static const signOut = IconData(0xe42a,
+      fontFamily: 'PhosphorRegular',
+      fontPackage: 'phosphor_flutter',
+      matchTextDirection: true);
+  static const eye = IconData(0xe220,
+      fontFamily: 'PhosphorRegular', fontPackage: 'phosphor_flutter');
+  static const eyeSlash = IconData(0xe224,
+      fontFamily: 'PhosphorRegular', fontPackage: 'phosphor_flutter');
   static const wheelchair = IconData(0xe4e8,
       fontFamily: 'PhosphorRegular', fontPackage: 'phosphor_flutter');
   static const steps = IconData(0xe8ec,

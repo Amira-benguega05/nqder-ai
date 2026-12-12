@@ -44,15 +44,29 @@ void main() {
     ));
     await settle(tester);
 
+    // The venue space is behind a sign-in (demo account offline).
     await tester.tap(find.text('Établissement').last);
+    await settle(tester);
+    expect(find.text('Espace établissement'), findsOneWidget);
+    expect(find.text('Mode démo'), findsOneWidget);
+    await tester.tap(find.text('Continuer avec le compte de démonstration'));
     await settle(tester);
     expect(find.text('Mon établissement'), findsWidgets);
     expect(find.text('Café Atlas'), findsOneWidget);
     expect(find.text('Nouvelle inspection'), findsOneWidget);
 
+    // Signing in as owner does not open the moderation space.
     await tester.tap(find.text('Modération').last);
     await settle(tester);
+    expect(find.text('Espace modération'), findsOneWidget);
+    await tester.tap(find.text('Continuer avec le compte de démonstration'));
+    await settle(tester);
     expect(find.text('Preuves à vérifier'), findsOneWidget);
+
+    // Signing out closes it again.
+    await tester.tap(find.byTooltip('Se déconnecter'));
+    await settle(tester);
+    expect(find.text('Espace modération'), findsOneWidget);
     await tester.binding.setSurfaceSize(null);
   });
 
