@@ -1,5 +1,5 @@
 // Arabic (MSA) text for owner-facing instructions, keyed by stable IDs.
-// STATUS: to validate by a native speaker (same rule as docs/product_decisions/trust.md).
+// STATUS: checked by a native speaker on the team (12 Dec 2026), all texts in this file.
 // Guideline snippets in docs/sources/guidelines.json (M5) have fr/en only; the
 // Arabic lives here, keyed by snippet id, so M5's file is untouched. If M5 adds
 // an "ar" field to a snippet, that value wins.

@@ -64,7 +64,7 @@ Live model `gemini-3.5-flash-lite`, 11 Dec 2026, file `data/eval_cases/results/2
 
 - Small sample; no real venue audit or user testing yet.
 - Lite model chosen for the free quota and speed; a larger model is a config change if quality is not enough.
-- Darija coverage is tested on a few phrasings only; Arabic instructions are **to validate by a native speaker**.
+- Darija coverage is tested on a few phrasings only; Arabic instructions were checked by a native speaker on the team (12 Dec 2026).
 - Thresholds are the user's own numbers; the AI and the app apply no legal dimension.
 
 ## Likely jury questions: short answers
