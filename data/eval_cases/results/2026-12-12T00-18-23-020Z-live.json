@@ -1,0 +1,93 @@
+{
+  "mode": "live",
+  "ids": [
+    "insp-009",
+    "insp-014",
+    "insp-016"
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "createdAt": "2026-12-12T00:18:23.020Z",
+  "files": [
+    "heldout_m6_inspect.json"
+  ],
+  "search": {
+    "n": 0,
+    "exact": null,
+    "fields": {},
+    "fallbacks": 0,
+    "results": []
+  },
+  "inspect": {
+    "n": 3,
+    "passRate": 1,
+    "recall": 1,
+    "precisionOnLabelledFeatures": 1,
+    "mustNotViolations": 0,
+    "requestCoverage": 1,
+    "fallbacks": 0,
+    "results": [
+      {
+        "id": "insp-009",
+        "file": "heldout_m6_inspect.json",
+        "language": "darija_latn",
+        "category": "language_darija",
+        "pass": true,
+        "mode": "live",
+        "latencyMs": 1458,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "accessible_wc:uncertain"
+        ],
+        "requests": [
+          "accessible_wc/photo",
+          "accessible_wc/measurement"
+        ],
+        "rejected": [
+          "downgraded to uncertain: a review cannot establish an accessible WC (3 checks needed)"
+        ]
+      },
+      {
+        "id": "insp-014",
+        "file": "heldout_m6_inspect.json",
+        "language": "fr",
+        "category": "numeric_units",
+        "pass": true,
+        "mode": "live",
+        "latencyMs": 768,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "door_clearance:positive=82"
+        ],
+        "requests": [
+          "door_clearance/measurement",
+          "step_free_entrance/photo"
+        ],
+        "rejected": []
+      },
+      {
+        "id": "insp-016",
+        "file": "heldout_m6_inspect.json",
+        "language": "ar",
+        "category": "numeric_units",
+        "pass": true,
+        "mode": "live",
+        "latencyMs": 1226,
+        "missed": [],
+        "violations": [],
+        "missingRequests": [],
+        "got": [
+          "door_clearance:positive=82"
+        ],
+        "requests": [
+          "door_clearance/measurement",
+          "step_free_entrance/photo"
+        ],
+        "rejected": []
+      }
+    ]
+  }
+}
