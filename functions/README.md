@@ -24,7 +24,7 @@ In a second terminal:
 
 ```bash
 cd functions
-npm run smoke      # seeds venues, creates demo accounts, runs the full demo story (42 checks)
+npm run smoke      # seeds venues, creates demo accounts, runs the full demo story (50 checks)
 ```
 
 `PASS: the full demo story works on the emulators` means the backend is ready.
@@ -71,16 +71,18 @@ Errors are `HttpsError` with `details = { code, message, retryable }`; codes: `U
 |---|---|---|---|
 | `parseSearch` | anyone | `{ query, profile? }` | editable draft filters |
 | `findMatches` | anyone | `{ category?, area_id?, essential[], preferred[] }` | venues with `matches / needs_confirmation / incompatible` and reasons |
-| `inspectContribution` | signed in; owner only own venue | `{ venueId, section, reviewText?, mediaId?, idempotencyKey? }` | pending observations + requests (with ids) |
-| `withdrawObservations` | submitter | `{ observationIds[], reason? }` | drops own pending findings |
-| `submitMeasurement` | signed in; owner only own venue | `{ venueId, featureId, value, unit, measuredAt, method, requestId?, mediaId?, note?, idempotencyKey? }` | pending observation |
+| `inspectContribution` | signed in; owner only own venue | `{ venueId, section, reviewText?, mediaId?, idempotencyKey? }` | pending observations + requests (with ids), `conflicts: [featureId]` |
+| `withdrawObservations` | submitter | `{ observationIds[], reason? }` | drops own pending findings, `restored: [featureId]` |
+| `submitMeasurement` | signed in; owner only own venue | `{ venueId, featureId, value, unit, measuredAt, method, requestId?, mediaId?, note?, idempotencyKey? }` | pending observation, `conflict: true/false` |
 | `getImprovementPlan` | venue owner, moderator | `{ venueId }` | owner checklist, item status `open / resubmitted` |
 | `listPendingEvidence` | moderator | `{ venueId?, limit? }` | `items` (observations) + `reviews` |
-| `moderateObservation` | moderator, not own submission/venue | `{ observationId, decision: approve/reject, reason, value?, unit? }` | new feature state + audit id |
+| `moderateObservation` | moderator, not own submission/venue | `{ observationId, decision: approve/reject, reason, value?, unit? }` | new feature state + audit id, `superseded`, `restored` (on reject) |
 | `submitReview` | signed in, not the venue owner | `{ venueId, rating 1-5, text, visitDate, mediaId?, photoConsent?, idempotencyKey? }` | pending review |
 | `moderateReview` | moderator, not own review/venue | `{ reviewId, decision: publish/reject, reason }` | publish recomputes stars |
 | `issueRecognition` | moderator, not own venue | `{ venueId, scope[featureId], reason }` | scoped, expiring recognition |
 | `revokeRecognition` | moderator | `{ recognitionId, reason }` | revoked |
+
+Conflicts: a new report that credibly contradicts a fresh verified value (a number off by more than 3 cm or 5% for widths, any difference for counts, or a clear opposite yes/no) sets the feature to `conflicting`: matching says needs confirmation and the owner checklist shows it. Vague reports ("narrow door") and preferences never do. Rejecting or withdrawing every contradicting report restores the verified value (`restored`); approving evidence on the feature settles it.
 
 Photos: upload first to Storage `media/{uid}/{mediaId}` (image, < 6 MB), then pass `mediaId`.
 
